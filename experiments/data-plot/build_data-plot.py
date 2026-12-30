@@ -8,11 +8,9 @@ No parser/rendering script at runtime. GSUB validates explicit, closed
 expressions, changes tokens to chart glyphs, and restores unmatched tokens.
 The underlying characters, including the brackets, never change.
 
-The two real gvar axes affect the charts only: wdth 75–125 changes
-horizontal dimensions and advance widths; wght 100–900 changes strokes
-and bars. Inter prose stays at the regular base. Bars and rings have
-integer resolution; line values are rounded to the closest 5 percentage
-points, which keeps the segment table small.
+Static chart glyphs leave the Inter prose at the regular base.
+Bars and rings have integer resolution; line values are rounded to the
+closest 5 percentage points, which keeps the segment table small.
 
 Limits: lowercase keywords, no internal spaces or leading zeroes, 1–12
 integer values 0–100 for bars/line, 1 value for ring. An incomplete,
@@ -27,19 +25,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent / "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-from fontTools.fontBuilder import FontBuilder
-from fontTools.otlLib.builder import buildStatTable
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from smartot_helpers import add_glyph, glyph_for, letters_of, load, rename
 
 ADV_BAR, ADV_LINE = 220, 260
 Y_BAR, H_BAR = 65, 650
 Y_LINE, H_LINE = 105, 600
 RING_CX, RING_CY, RING_R = 350, 370, 310
-WEIGHT_THICKNESS = (28, 54, 100)
-BAR_WIDTH = (82, 138, 184)
-RING_WIDTH = (52, 94, 155)
+STROKE = 54
+BAR_WIDTH = 138
+RING_WIDTH = 94
 
 
 def polygon(pen, points):
@@ -75,9 +70,9 @@ def arc(pen, start, end, outer, inner):
         polygon(pen, pts(outer)+list(reversed(pts(inner))))
 
 
-def make_outline(draw, weight):
+def make_outline(draw):
     pen = TTGlyphPen(None)
-    draw(pen, weight)
+    draw(pen)
     return pen.glyph()
 
 
@@ -108,73 +103,52 @@ def q(v):
 def build_data_plot(base_path, out_path, family):
     f = load(base_path)
     assert f["head"].unitsPerEm == 1000
-    variations = {}
     glyf = f["glyf"]
 
-    def variable_glyph(name, adv, draw):
-        """Generate gvar deltas while keeping the left phantom at x=0.
-
-        Width changes x coordinates and the right phantom (advance).
-        Weight changes stroke geometry only. Their independent deltas
-        remain compatible at all corners of the design space.
-        """
-        default = make_outline(draw, 1)
-        default.recalcBounds(glyf)
-        add_glyph(f, name, default, adv, getattr(default,"xMin",0))
-        coords = list(default.coordinates) if hasattr(default,"coordinates") else []
-        var = []
-        for value, support in ((0.75,(-1,-1,0)),(1.25,(0,1,1))):
-            delta = [(round(x*value)-x,0) for x,y in coords]
-            delta += [(0,0),(round(adv*value)-adv,0),(0,0),(0,0)]
-            var.append(TupleVariation({"wdth":support},delta))
-        for weight, support in ((0,(-1,-1,0)),(2,(0,1,1))):
-            other = make_outline(draw, weight)
-            oc = list(other.coordinates) if hasattr(other,"coordinates") else []
-            assert len(oc)==len(coords)
-            assert getattr(other,"endPtsOfContours",[])==getattr(default,"endPtsOfContours",[])
-            delta = [(xx-x, yy-y) for (x,y),(xx,yy) in zip(coords,oc)] + [(0,0)]*4
-            var.append(TupleVariation({"wght":support},delta))
-        variations[name] = var
+    def chart_glyph(name, adv, draw):
+        outline = make_outline(draw)
+        outline.recalcBounds(glyf)
+        add_glyph(f, name, outline, adv, getattr(outline,"xMin",0))
 
     # Temporary numeric/prefix glyphs are never visible: valid tokens
     # become graphs; any unconsumed token is restored to its input glyphs.
     for v in range(101):
         add_glyph(f,token(v),TTGlyphPen(None).glyph(),0)
     for n in ("bar","line","ring"):
-        variable_glyph("plot.start."+n,55,lambda pen,w:None)
-    variable_glyph("plot.end",55,lambda pen,w:None)
-    variable_glyph("plot.separator",0,lambda pen,w:None)
+        chart_glyph("plot.start."+n,55,lambda pen:None)
+    chart_glyph("plot.end",55,lambda pen:None)
+    chart_glyph("plot.separator",0,lambda pen:None)
 
     for v in range(101):
-        def draw_bar(pen, weight, v=v):
+        def draw_bar(pen, v=v):
             # A continuous thin horizontal datum, even for zero.
             rect(pen,0,Y_BAR-14,ADV_BAR,Y_BAR)
             if v:
-                half=BAR_WIDTH[weight]/2
+                half=BAR_WIDTH/2
                 rect(pen,ADV_BAR/2-half,Y_BAR,ADV_BAR/2+half,
                      Y_BAR+H_BAR*v/100)
-        variable_glyph(bar(v),ADV_BAR,draw_bar)
-        def draw_ring(pen,weight,v=v):
+        chart_glyph(bar(v),ADV_BAR,draw_bar)
+        def draw_ring(pen,v=v):
             fraction=v/100
-            arc(pen,0,fraction,RING_R,RING_R-RING_WIDTH[weight])
+            arc(pen,0,fraction,RING_R,RING_R-RING_WIDTH)
             arc(pen,fraction,1,RING_R,RING_R-20)
-        variable_glyph(ring(v),700,draw_ring)
+        chart_glyph(ring(v),700,draw_ring)
 
     for a in range(0,101,5):
         h0=Y_LINE+H_LINE*a/100
         for b in range(0,101,5):
             h1=Y_LINE+H_LINE*b/100
-            def draw_segment(pen,weight,h0=h0,h1=h1):
-                t=WEIGHT_THICKNESS[weight]/2
+            def draw_segment(pen,h0=h0,h1=h1):
+                t=STROKE/2
                 # Extend with a short flat overlap at each join so
                 # rasterisation cannot reveal hairline seams between glyphs.
                 polygon(pen,[(-8,h0-t),(0,h0-t),(ADV_LINE,h1-t),
                              (ADV_LINE+8,h1-t),(ADV_LINE+8,h1+t),
                              (ADV_LINE,h1+t),(0,h0+t),(-8,h0+t)])
-            variable_glyph(segment(a,b),ADV_LINE,draw_segment)
-        def draw_point(pen,weight,h0=h0):
-            circle(pen,0,h0,WEIGHT_THICKNESS[weight]/2)
-        variable_glyph(point(a),70,draw_point)
+            chart_glyph(segment(a,b),ADV_LINE,draw_segment)
+        def draw_point(pen,h0=h0):
+            circle(pen,0,h0,STROKE/2)
+        chart_glyph(point(a),70,draw_point)
 
     # Build small finite-state substitutions: tokenize the number first,
     # activate the prefix only if the entire bracketed list is valid,
@@ -249,17 +223,6 @@ def build_data_plot(base_path, out_path, family):
     fea+="feature calt { lookup PlotTokenize; lookup PlotActivate; lookup PlotBars; lookup PlotRings; lookup PlotLines; lookup PlotPunctuation; lookup PlotRestore; lookup PlotRestoreSingle; } calt;\n"
     addOpenTypeFeaturesFromString(f,fea,tables={"GSUB"})
 
-    # Create real variable data on the existing Inter-based static font.
-    fb=FontBuilder(font=f)
-    fb.setupFvar([("wdth",75,100,125,"Chart width"),
-                  ("wght",100,400,900,"Chart weight")],[])
-    fb.setupGvar(variations)
-    buildStatTable(f,[
-        dict(tag="wdth",name="Chart width",ordering=0,
-             values=[dict(value=100,name="Normal",flags=2)]),
-        dict(tag="wght",name="Chart weight",ordering=1,
-             values=[dict(value=400,name="Regular",flags=2)]),
-    ])
     rename(f,family)
     f.save(out_path)
     return out_path
@@ -272,21 +235,21 @@ def make_proof(font_path, out_path):
     title=ImageFont.truetype(font_path,32)
     draw.text((64,45),"SmartOT DataPlot — inline data made of glyphs",font=title,fill=(30,30,30))
     labels=ImageFont.truetype(font_path,22)
-    draw.text((64,93),"Type a closed expression, then adjust the chart's width and weight.",
+    draw.text((64,93),"Type a closed expression. The charts are made entirely of glyphs.",
               font=labels,fill=(100,100,100))
-    examples=("bars[20,55,80,40,100]","line[10,40,25,90,65]","ring[73]")
-    cols=(310,705,1060)
-    for x,example in zip(cols,examples):
-        draw.text((x,155),example,font=labels,fill=(100,100,100),features=["-calt"])
-    for i,(width,weight) in enumerate(((75,100),(100,400),(125,900))):
-        y=248+155*i
-        draw.line((64,y-36,1216,y-36),fill=(234,234,234),width=1)
-        draw.text((64,y+12),f"Width {width}",font=labels,fill=(70,70,70))
-        draw.text((64,y+42),f"Weight {weight}",font=labels,fill=(70,70,70))
-        font=ImageFont.truetype(font_path,108)
-        font.set_variation_by_axes([width,weight])
+    groups=(
+      ("bars[20,55,80,40,100]","line[10,40,25,90,65]","ring[73]"),
+      ("bars[100,70,30,0]","line[100,50,5,50]","ring[25]"),
+      ("bars[0,25,50,75,100]","line[0,25,50,75,100]","ring[100]"),
+    )
+    cols=(64,492,922)
+    chart_font=ImageFont.truetype(font_path,102)
+    for i,examples in enumerate(groups):
+        y=154+180*i
+        draw.line((64,y-12,1216,y-12),fill=(234,234,234),width=1)
         for x,example in zip(cols,examples):
-            draw.text((x,y),example,font=font,fill=(20,20,20))
+            draw.text((x,y),example,font=labels,fill=(100,100,100),features=["-calt"])
+            draw.text((x,y+37),example,font=chart_font,fill=(20,20,20))
     img.save(out_path)
 
 

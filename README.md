@@ -237,7 +237,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Battleship** | Seed digit 1–6 hides two ships on a 5×5 sea above it; type coordinates to fire, red hits, pale misses, sink both to win. | `3b5c5d5d4e4` |
 | **LightsOut** | Seed digit 1–6 lights a 5×5 grid above it; press cells by coordinate to toggle them and their neighbours, all off wins. | `3c3a1e5` |
 | **CSVChart** | label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens. | `Jan,10 Feb,40 Mar,70 May,100` |
-| **DataPlot** | Closed integer expressions become inline bars, sparklines or percentage rings, with true chart width and weight axes. Inspired by [Datatype](https://franktisellano.github.io/datatype/), independently built. | `bars[20,55,80] line[10,40,25] ring[73]` |
+| **DataPlot** | Closed integer expressions become inline bars, sparklines or percentage rings. Inspired by [Datatype](https://franktisellano.github.io/datatype/), independently built. | `bars[20,55,80] line[10,40,25] ring[73]` |
 | **WorldMap** | Type a city and a dotted world map appears above it, red dot where the city is. | `Praha, London, New York, Tokyo` |
 | **Timeline** | Years plot on a shared 1900-2030 axis above the text, marker snapped to five years. | `1969 1989 2004 2026` |
 | **Periodic** | Element symbol summons a mini periodic table above it, its cell highlighted. | `H He Fe Cu Au` |
@@ -264,9 +264,7 @@ Builders take `--base`, `--out`, `--family`. The base font
 UPM 1000; builder metrics assume UPM 1000. The Variable axes group also needs
 `base/Inter-Variable.ttf` (Inter variable, OFL, from google/fonts) — calt
 cannot move variation coordinates, so those experiments instance duplicate
-glyph sets at axis values and substitute them in context. DataPlot is a true
-variable font built from the static base, with `wdth` and `wght` axes that
-control only the charts, selected with sliders in its specimen. The QR builder
+glyph sets at axis values and substitute them in context. The QR builder
 needs `segno` at build time. Shared glyph/COLR helpers live in
 `src/smartot_helpers.py`. The experiment registry (slug, name, group, tech, description, how, limits,
 sample, keywords) is `experiments.json`, mirrored into

@@ -1103,12 +1103,12 @@
   "slug": "data-plot",
   "name": "DataPlot",
   "group": "Data & tables",
-  "tech": "Axis",
-  "desc": "Closed data expressions become inline bars, continuous sparklines and percentage rings; adjust chart width and weight with real variable-font axes.",
-  "how": "1. Type bars[20,55,80], line[10,40,25] or ring[73] — the closing bracket completes the chart.\n2. The font converts the integer tokens into chart glyphs, not an image or a JavaScript-rendered graph.\n3. Drag Chart width and Chart weight below the editor to change the density and stroke thickness using the font’s wdth and wght axes; ordinary text keeps its original outlines.\n4. Disable the smart layer to see or edit the original expression; restarting it restores the charts. Copying always returns the original text. Inspired by the inline chart-font concept of Datatype, with a different syntax and independently drawn graphs.",
-  "limits": "Lowercase bars, line or ring; no spaces inside brackets, signs, decimals or leading zeroes. Bars/line accept 1–12 values from 0 to 100; ring accepts one. Bars and rings show integer values, line rounds to the nearest 5 percentage points. Malformed or unfinished expressions stay literal. Expressions must shape in one run; wrapping or style breaks can interrupt them. Variable axes need a variable-font renderer; defaults remain usable otherwise. The charts have no colour palette.",
+  "tech": "Glyphs",
+  "desc": "Closed data expressions become inline bars, continuous sparklines and percentage rings.",
+  "how": "1. Type bars[20,55,80], line[10,40,25] or ring[73] — the closing bracket completes the chart.\n2. The font converts the integer tokens into chart glyphs, not an image or a JavaScript-rendered graph.\n3. Disable the smart layer to see or edit the original expression; re-enable it to restore the charts. Copying always returns the original text. Inspired by the inline chart-font concept of Datatype, with a different syntax and independently drawn graphs.",
+  "limits": "Lowercase bars, line or ring; no spaces inside brackets, signs, decimals or leading zeroes. Bars/line accept 1–12 values from 0 to 100; ring accepts one. Bars and rings show integer values, line rounds to the nearest 5 percentage points. Malformed or unfinished expressions stay literal. Expressions must shape in one run; wrapping or style breaks can interrupt them. The charts have no colour palette.",
   "sample": "bars[20,55,80,40,100]\nline[10,40,25,90,65]\nring[73]",
-  "keywords": "datatype chart data bars bar line sparkline donut ring percentage variable width weight gvar font native graph"
+  "keywords": "datatype chart data bars bar line sparkline donut ring percentage font native graph"
  },
  {
   "slug": "worldmap",
