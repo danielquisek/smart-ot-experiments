@@ -205,7 +205,8 @@ body.detail .tech-chips{display:none}
 <button class="brand" id="brandBtn" type="button"><span class="dot"></span>Smart OT</button>
 <button class="menu-btn" id="menuBtn" type="button" aria-label="Open experiment menu"><i data-lucide="menu"></i>Experiments</button><span class="top-links"><a href="https://github.com/danielquisek/smart-ot-experiments"><i data-lucide="github"></i>GitHub</a></span>
 </div>
-<div class="chips tech-chips" id="homeTechChips"></div>
+<div class="chips tech-chips" id="homeGroupChips"></div>
+<div class="chips tech-chips" id="homeTechChips" style="margin-top:8px"></div>
 <div id="home"></div>
 <div class="layout" id="detail">
 <div class="backdrop" id="backdrop"></div>
@@ -1905,13 +1906,15 @@ function renderTechChips(){
   }
 }
 function renderChips(){
-  $("chips").innerHTML = "";
-  for (const g of groups()){
-    const b = document.createElement("button");
-    b.className = "chip"; b.textContent = g;
-    b.setAttribute("aria-pressed", g === groupFilter);
-    b.onclick = () => { groupFilter = g; renderChips(); renderList(); };
-    $("chips").appendChild(b);
+  for (const id of ["chips", "homeGroupChips"]){
+    const box = $(id); if (!box) continue; box.innerHTML = "";
+    for (const g of groups()){
+      const b = document.createElement("button");
+      b.className = "chip"; b.textContent = g;
+      b.setAttribute("aria-pressed", g === groupFilter);
+      b.onclick = () => { groupFilter = g; renderChips(); renderList(); renderHome(); if (window.lucide) lucide.createIcons(); };
+      box.appendChild(b);
+    }
   }
 }
 function visible(){
