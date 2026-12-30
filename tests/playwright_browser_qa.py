@@ -179,8 +179,8 @@ class BrowserQA:
             print(f"{slug}: {rec.get('status','FAILED')}",flush=True)
             write_report(self.out,self.report) # preserve partial evidence even on runner timeout
 
-    def edges(self):
-        for slug,cases in EDGE_CASES.items():
+    def edges(self, edge_cases=EDGE_CASES):
+        for slug,cases in edge_cases.items():
             for i,(text,expected,label) in enumerate(cases):
                 rec={"slug":slug,"input":text,"case":label,"expect_difference":expected}
                 self.report["edges"].append(rec)
@@ -248,6 +248,101 @@ class BrowserQA:
                         assert_ok(self.page.locator("#plotWidth,#plotWeight").count()==0,"DataPlot has unexpected axes controls")
                     rec["status"]="checked"
                 except Exception as exc:self.record_failure(f"{slug}-edge-{i}",exc,rec)
+
+    def _home_editor(self,slug):
+        # A fresh document prevents homeState or a pre-existing shaped run
+        # from influencing the independent reference.
+        self.page.goto(self.url,wait_until="domcontentloaded",timeout=25000)
+        self.page.reload(wait_until="domcontentloaded",timeout=25000)
+        sample=self.page.locator(f'.home-sample[data-slug="{slug}"]')
+        sample.wait_for()
+        sample.scroll_into_view_if_needed()
+        family="SmartOT-"+BY_SLUG[slug]["name"]
+        faces=self.page.evaluate("""async ({family,text})=>{
+            const f=await document.fonts.load('32px "'+family+'"',text);
+            return f.map(x=>x.status);
+        }""",{"family":family,"text":BY_SLUG[slug]["sample"]})
+        assert_ok(faces and all(x=="loaded" for x in faces),"home FontFace not loaded")
+        self.page.wait_for_function(
+            "([slug,family])=>getComputedStyle(document.querySelector('.home-sample[data-slug='+JSON.stringify(slug)+']')).fontFamily.includes(family)",
+            arg=[slug,family])
+        toggle=sample.locator("..").locator(".home-toggle input")
+        toggle.check()
+        self.wait_frame()
+        return sample,toggle
+
+    def _home_snapshot(self,sample):
+        overlay=sample.locator("..").locator(".home-toggle")
+        saved=overlay.evaluate("(e)=>{const v=e.style.visibility;e.style.visibility='hidden';return v;}")
+        try:
+            sample.evaluate("(e)=>{e.blur();e.scrollTop=0;e.scrollLeft=0;}")
+            self.wait_frame()
+            return sample.screenshot(animations="disabled",caret="hide",timeout=12000)
+        finally:
+            overlay.evaluate("(e,v)=>{e.style.visibility=v;}",saved)
+
+    def home_edges(self):
+        # The Home card is contenteditable, unlike the detail textarea.
+        # Test all former failing positives and all malformed controls
+        # independently; do not infer Home semantics from detail success.
+        self.report["home_edges"]=[]
+        for slug in ("rounder","expiry","wordle","data-plot"):
+            for i,(text,expected,label) in enumerate(EDGE_CASES[slug]):
+                rec={"slug":slug,"input":text,"case":label,"expect_difference":expected}
+                self.report["home_edges"].append(rec)
+                name=f"home-{slug}-{i}"
+                try:
+                    sample,toggle=self._home_editor(slug)
+                    sample.fill("")
+                    for ch in text:
+                        self.page.keyboard.insert_text(ch)
+                    rec["live_raw"]=sample.text_content()
+                    a=self._home_snapshot(sample)
+                    toggle.uncheck();b=self._home_snapshot(sample)
+                    toggle.check();restored=self._home_snapshot(sample)
+                    sample,toggle=self._home_editor(slug)
+                    sample.fill(text)
+                    rec["fresh_raw"]=sample.text_content()
+                    fresh_on=self._home_snapshot(sample)
+                    toggle.uncheck();fresh_off=self._home_snapshot(sample)
+                    rec["live_delta"]=compare_png(a,b)
+                    rec["fresh_delta"]=compare_png(fresh_on,fresh_off)
+                    rec["live_vs_fresh_on"]=compare_png(a,fresh_on)
+                    rec["live_vs_fresh_off"]=compare_png(b,fresh_off)
+                    rec["toggle_restore_delta"]=compare_png(a,restored)
+                    # Verify text separately from rendering; in particular
+                    # don't silently normalize a contenteditable NBSP.
+                    assert_ok(rec["live_raw"]==text and rec["fresh_raw"]==text,
+                              f"raw contenteditable mismatch: {rec['live_raw']!r}, {rec['fresh_raw']!r}, expected {text!r}")
+                    for suffix,delta,want,before,after in (
+                        ("live",rec["live_delta"],expected,a,b),
+                        ("fresh",rec["fresh_delta"],expected,fresh_on,fresh_off),
+                        ("typing",rec["live_vs_fresh_on"],False,a,fresh_on),
+                        ("literal",rec["live_vs_fresh_off"],False,b,fresh_off),
+                        ("toggle",rec["toggle_restore_delta"],False,a,restored)):
+                        if delta["changed"]!=want:
+                            self.visual_flag(f"{name}-{suffix}",f"{label}: {suffix} expected visual difference {want}",before,after)
+                    rec["status"]="checked"
+                except Exception as exc:self.record_failure(name,exc,rec)
+
+    def new_experiment_edges(self):
+        # All positive and negative contracts below were first verified
+        # through actual HarfBuzz shaping of the committed TTF. PixelCanvas
+        # and Turtle have an intentional calt-off specimen font-size change,
+        # so only check positive live/fresh equivalence for those two.
+        cases={
+            "carry":[("add[5+7]",True,"bounded carry"),("add[5+77]",False,"unequal width")],
+            "pathwriter":[("path[Hello ↗world ↘again]",True,"path changes direction"),("path[Hello ↗]",False,"trailing arrow")],
+            "equation":[("sqrt(x^2+y^2)",True,"root group"),("sqrt(x",False,"unclosed group without script")],
+            "nested":[("x = ([a + b})]",True,"malformed stack marked"),("abc",False,"literal ordinary text")],
+            "circuit":[("AND(1,0)>NOT()>OR(1)",True,"chained gate"),("AND(1,2)",False,"invalid digit")],
+            "rewrite":[("rewrite[/>-|2026/12/30]",True,"replacement"),("rewrite[/>-|2026/12/30",False,"unclosed replacement")],
+            "nonogram":[("nono[01010/11111/10101/11111/01010]",True,"5x5 clues"),("nono[01010/11111/10101/11111/0101]",False,"short last row")],
+            "word-search":[("find[CAT]:CATX/ABCT/TAXA/XCAT",True,"listed term and grid"),("find[CAT]:CATX/ABCT/TAXA/XCA",False,"short last row")],
+            "turtle":[("turtle[FFLFRF]",True,"closed route")],
+            "pixelcanvas":[(BY_SLUG["pixelcanvas"]["sample"],True,"8x8 canvas")],
+        }
+        self.edges({slug:rows for slug,rows in cases.items() if slug in BY_SLUG})
 
     def sudoku_boundaries(self):
         rec={};self.report["sudoku_boundaries"]=rec
@@ -435,6 +530,8 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--browser",choices=("chromium","firefox","webkit"),required=True)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--home-edges",action="store_true",help="exercise independent Home card rendering contracts")
+    parser.add_argument("--new-edges",action="store_true",help="exercise additional new experiment live input contracts")
     parser.add_argument("--smoke",action="store_true",help="skip exhaustive registry loop for local debugging")
     args=parser.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     report={"engine":args.browser,"coverage_label":"Linux WebKit surrogate, not Safari/iOS" if args.browser=="webkit" else "Playwright bundled desktop engine",
@@ -450,7 +547,10 @@ def main():
             runner=BrowserQA(args.browser,page,out,report,url)
             runner.home()
             if not args.smoke:runner.all_specimens()
-            runner.edges();runner.sudoku_boundaries();runner.palettes();runner.independent_render_checks();runner.clipboard();runner.mobile_layout()
+            runner.edges()
+            if args.home_edges:runner.home_edges()
+            if args.new_edges:runner.new_experiment_edges()
+            runner.sudoku_boundaries();runner.palettes();runner.independent_render_checks();runner.clipboard();runner.mobile_layout()
             report["requested_font_assets"]=sorted(runner.local_requests)
             context.close();browser.close()
     except Exception as exc:
