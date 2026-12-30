@@ -69,7 +69,7 @@ nav{position:sticky;top:96px;background:color-mix(in srgb,var(--surface) 82%,tra
 #list{counter-reset:exp;max-height:calc(100vh - 300px);overflow:auto;padding:4px 2px;scrollbar-width:thin}
 @media(max-width:860px){#list{max-height:340px}}
 nav h3{font-size:13px;font-weight:700;color:var(--ink-3);margin:22px 0 8px;padding-left:14px}
-nav .exp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:8px 14px;border-radius:var(--pill);cursor:pointer;font-size:15px;font-family:inherit;transition:background .15s,transform .15s}
+nav .exp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:8px 14px;border-radius:var(--pill);cursor:pointer;font-size:16px;font-family:inherit;transition:background .15s,transform .15s}
 nav .exp::before{counter-increment:exp;content:counter(exp,decimal-leading-zero);font-size:13px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums}
 nav .exp:hover{background:var(--surface-2);transform:translateX(3px)}
 nav .exp[aria-current="true"]{background:var(--accent-soft);font-weight:700}
