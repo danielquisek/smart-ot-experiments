@@ -1056,9 +1056,10 @@ async function loadCode(){
 }
 $("codeBox").addEventListener("toggle", () => { if ($("codeBox").open) loadCode(); });
 $("copyCode").onclick = async () => {
-  try { await navigator.clipboard.writeText($("code").textContent); $("copyCode").textContent = "Copied"; }
-  catch (e) { $("copyCode").textContent = "Copy failed"; }
-  setTimeout(() => $("copyCode").textContent = "Copy code", 1500);
+  try { await navigator.clipboard.writeText($("code").textContent); $("copyCode").innerHTML = '<i data-lucide="check"></i>Copied'; }
+  catch (e) { $("copyCode").innerHTML = '<i data-lucide="x"></i>Copy failed'; }
+  if (window.lucide) lucide.createIcons();
+  setTimeout(() => { $("copyCode").innerHTML = '<i data-lucide="copy"></i>Copy code'; if (window.lucide) lucide.createIcons(); }, 1500);
 };
 $("search").addEventListener("input", e => { query = e.target.value; renderList(); });
 $("calt").addEventListener("change", applyFont);
