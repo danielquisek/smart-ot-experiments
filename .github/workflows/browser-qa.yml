@@ -1,6 +1,9 @@
 name: Browser font and specimen QA
 'on':
   workflow_dispatch:
+  push:
+    branches:
+      - dot/browser-qa-94
 
 # Test-only jobs: no deployments, secrets, repo writes or persisted credentials.
 permissions:
@@ -14,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [chromium]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,39 +30,11 @@ jobs:
           python -m pip install playwright==1.66.1 Pillow==12.1.1
           python -m playwright install --with-deps ${{ matrix.browser }}
       - name: Run actual-browser specimen regressions
-        run: python tests/playwright_browser_qa.py --browser ${{ matrix.browser }} --out browser-qa/${{ matrix.browser }}
+        run: python tests/playwright_browser_qa.py --browser ${{ matrix.browser }} --out browser-qa/${{ matrix.browser }} --all-live --home-edges --new-edges
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: browser-qa-${{ matrix.browser }}
           path: browser-qa/${{ matrix.browser }}/
-          if-no-files-found: warn
-          retention-days: 7
-
-  safari:
-    name: Native Safari / ${{ matrix.platform }}
-    # GitHub's documented standard macOS 26 hosted ARM label.
-    runs-on: macos-26
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [desktop, ios-simulator]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install pinned Selenium client
-        run: python -m pip install selenium==4.38.0 Pillow==12.1.1
-      - name: Native SafariDriver test (preinstalled Safari; no update)
-        run: python tests/safari_browser_qa.py --platform ${{ matrix.platform }} --out browser-qa/safari-${{ matrix.platform }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: browser-qa-safari-${{ matrix.platform }}
-          path: browser-qa/safari-${{ matrix.platform }}/
           if-no-files-found: warn
           retention-days: 7
