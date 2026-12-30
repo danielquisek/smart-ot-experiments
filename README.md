@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (147)
+## Experiments (146)
 
 ### Early readers & writers
 
@@ -47,7 +47,6 @@ substitution still happens, colour flagging disappears.
 | **Rhyme** | Rhyme-capable word endings highlighted orange. | `night light bright, day way stay` |
 | **Spacing** | Beginner spacing: word space ×2.2, wider sentence punctuation. | `The cat sat. Then it ran.` |
 | **Syllable** | Czech syllables alternate ink/blue, incl. diphthongs and syllabic r/l. | `Babička peče buchty, Petr běží do parku.` |
-| **BDPQ** | b/d/p/q redrawn as non-mirror shapes, colour-coded. | `b d p q   bd pq db qp` |
 
 ### Language learners
 

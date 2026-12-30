@@ -15,7 +15,6 @@ EXPERIMENTS = [
     ("rhyme", "Rhyme"),
     ("spacing", "Spacing"),
     ("syllable", "Syllable"),
-    ("bdpq", "BDPQ"),
     ("falsefriends", "FalseFriends"),
     ("gender", "Gender"),
     ("cases", "Cases"),
