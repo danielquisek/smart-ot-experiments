@@ -2418,7 +2418,7 @@ $("sheetClose").onclick = closeMenu;
     nav.style.transition = "transform .25s ease";
     if (dist > 90){
       nav.style.transform = "translateY(105%)";
-      setTimeout(() => { closeMenu(); nav.style.transform=""; nav.style.transition=""; nav.style.animation=""; }, 250);
+      setTimeout(() => { document.body.classList.remove("menu-open"); nav.style.transform=""; nav.style.transition=""; nav.style.animation=""; }, 250);
     } else {
       nav.style.transform = "translateY(0)";
       setTimeout(() => { nav.style.transform=""; nav.style.transition=""; nav.style.animation=""; }, 260);
