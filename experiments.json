@@ -331,6 +331,22 @@
   ]
  },
  {
+  "slug": "rewrite",
+  "name": "Rewrite",
+  "group": "Writing & proofing",
+  "tech": "Glyphs",
+  "desc": "Choose a source and target character; the font rewrites each matching body character in blue, with the original text still intact.",
+  "how": "Type rewrite[/>-|2026/12/30] and the date is drawn as 2026-12-30. Try rewrite[ >-|First Last] to draw a hyphen in place of each ordinary space. A validated delimiter starts two finite-state OpenType GSUB passes: one propagates the selected source character and marks matches, the other propagates the selected target and draws it at each mark. The temporary state is then removed. The rule and underlying text remain exactly as typed; only the displayed glyphs change, not the source. Blue marks each replacement (except an invisible space).",
+  "limits": "Exact case-sensitive rewrite[S>T|body] syntax: S and T each one ASCII letter (A–Z or a–z), digit, ordinary space, or one of . , - _ / : @ ? !. Body is 1–32 characters from the same alphabet, including ordinary spaces. The token must not touch a letter, mark, number or connector punctuation within its shaping run. One left-to-right pass only; no recursive rules, arbitrary strings, deletions, or insertions. Replacing with an ordinary space draws a space, not deletion. All text is still copyable in its original form; visual masking is not redaction or security.",
+  "sample": "rewrite[/>-|2026/12/30]\nrewrite[ >-|First Last]\nrewrite[0>X|Ref 000 123]",
+  "keywords": "rewrite substitution find replace string normalization punctuation GSUB finite state",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
+ },
+ {
   "slug": "rounder",
   "name": "Rounder",
   "group": "Numbers & conversions",

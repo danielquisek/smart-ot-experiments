@@ -21,7 +21,7 @@ CATEGORIES = {
     "Typography & font technology": "Kern Ligature Guides Anatomy FeatureExplorer AxisDemo SelfSpecimen ZWJ Gradients AnimatedSVG VariableCOLR ModeSwitch",
     "Games & puzzles": "FEN Chess Sudoku Wordle TicTacToe Snake Mastermind Minesweeper ConnectFour Battleship LightsOut CapitalQuiz FlagQuiz Hangman Maze",
     "Numbers & conversions": "Rounder Magnitude Autogroup SigFigs Scientific Prefix Dimensions Temp Units Shoes Aspect Paper Pace Tempo Recipe PricePerUnit ScaleBar PriceWeight MagnitudeWeight TemperatureWeight",
-    "Writing & proofing": "Lint Proof Mask Redact Legal LocQA Entities Icons Rarity Haiku Highlighter",
+    "Writing & proofing": "Lint Proof Mask Redact Legal LocQA Entities Icons Rarity Haiku Highlighter Rewrite",
     "Code & markup": "Syntax Markdown Log Diff SemVer CodeMono Nested",
     "Identifiers & encodings": "Checksum IBAN IPGuard QR Barcode Morse Braille Stego PWStrength",
     "Time & place": "DateTime Moon Timezone Calendar WorldMap Timeline AirportCodes Distance Compass Expiry",
@@ -30,8 +30,8 @@ CATEGORIES = {
 }
 CATEGORY_NAMES = [name for members in CATEGORIES.values() for name in members.split()]
 COUNTS = Counter(CATEGORY_NAMES)
-if any(n != 1 for n in COUNTS.values()) or len(COUNTS) != 160:
-    raise ValueError(f"Taxonomy requires 160 distinct names; got {COUNTS}")
+if any(n != 1 for n in COUNTS.values()) or len(COUNTS) != 161:
+    raise ValueError(f"Taxonomy requires 161 distinct names; got {COUNTS}")
 CATEGORY = {name: group for group, members in CATEGORIES.items() for name in members.split()}
 
 # Reviewed behaviors, not inferred merely from the presence of GSUB/GPOS.
@@ -42,7 +42,7 @@ STATEFUL = set("""Autogroup AxisDemo Barcode Bounce Brainfuck Burn CapitalQuiz C
  Magnitude MagnitudeWeight Markdown Mastermind Math Medical Melt Minesweeper PWStrength
  Redact Rounder SemVer SigFigs Snake Stego Syntax TemperatureWeight TicTacToe
  Volume Wave WhisperShout Wind Battleship LightsOut Carry Equation
- Turtle PixelCanvas Nested PathWriter Circuit""".split())
+ Turtle PixelCanvas Nested PathWriter Circuit Rewrite""".split())
 # Deliberate advances, geometry/offsets or positioning demonstrations.
 POSITIONING = set("""Spacing Kern Ligature Guides Tracing Autogroup Rounder Gravity Wave
  Melt Wind Echo Buoyancy Bounce HeadingOptical QuoteSlant CodeMono ReadingLevel

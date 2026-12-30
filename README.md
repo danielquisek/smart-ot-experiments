@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (160)
+## Experiments (161)
 
 Stretching the technology: interpreters, automata, physics and materials in a font.
 
@@ -165,6 +165,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 
 | Experiment | What it does | Try typing |
 |---|---|---|
+| **Rewrite** | User-selected single-character substitution: a two-pass GSUB machine draws replacements on the original text (visual only, not redaction). | `rewrite[/>-\|2026/12/30]` |
 | **Lint** | Czech typographic checks: single-letter prepositions, double spaces, straight quotes and more flag red. | `V Praze a v Brně se to řešilo. Řekl "ahoj" , šel 3-5 km...` |
 | **Proof** | Doubled words (CZ/EN/DE/ES/FR), mixed decimal separators and spacing slips flag red. | `the the cat, der der Hund` |
 | **Mask** | Every glyph renders as a dot; spaces and text layer survive. Visual only, not security. | `MojeHeslo123!` |

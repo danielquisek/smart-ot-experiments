@@ -26,6 +26,7 @@ EXPERIMENTS = [
     ("translate", "Translate"),
     ("circuit", "Circuit"),
     ("math", "Math"),
+    ("rewrite", "Rewrite"),
     ("carry", "Carry"),
     ("equation", "Equation"),
     ("rounder", "Rounder"),
