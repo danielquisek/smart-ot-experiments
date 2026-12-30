@@ -18,7 +18,7 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, word_guard
 
 DICT = {
     "though": "dou", "through": "srú", "enough": "inaf", "island": "ajlend",
@@ -100,7 +100,15 @@ def build_pronounce(base_path, out_path, family):
     opening = spaces + [g for g in (glyph_for(f, c) for c in
                         "([{„“‚‘\"") if g]
     fea = f"@bnd = [{' '.join(boundary)}];\n@open = [{' '.join(opening)}];\n"
+    fea += f"@wordGuard = [{' '.join(word_guard(f))}];\n"
     fea += "lookup PronounceAbove {\n"
+    # Capitalised forms can begin a text run, but cannot begin inside
+    # another word (including a word with an accented first character).
+    for form in variants:
+        if form == form.lower():
+            continue
+        rest = " ".join(glyph_for(f, ch) for ch in form[1:])
+        fea += f"  ignore sub @wordGuard {glyph_for(f, form[0])}' {rest} @bnd;\n"
     for form, name in variants.items():
         rest = " ".join(glyph_for(f, ch) for ch in form[1:])
         pre = "@open " if form == form.lower() else ""

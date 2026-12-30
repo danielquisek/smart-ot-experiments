@@ -33,7 +33,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, rect_glyph, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, rect_glyph, set_colr, rename, word_guard
 
 import segno
 
@@ -131,8 +131,7 @@ def build_qr(base_path, out_path, family):
     spaces = [g for g in (glyph_for(f, " "), glyph_for(f, " ")) if g]
     boundary = spaces + [glyph_for(f, c) for c in ".,!?;:)]}\"/”’"
                          if glyph_for(f, c)]
-    guard = [glyph_for(f, c) for c in
-             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    guard = word_guard(f)
     fea = f"@bnd = [{' '.join(boundary)}];\n"
     fea += f"@guard = [{' '.join(sorted({g for g in guard if g}))}];\n"
     fea += "lookup QrAbove {\n"

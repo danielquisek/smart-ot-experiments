@@ -24,7 +24,7 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, word_guard
 
 BLUE = (0x00, 0x57, 0xB8, 0xFF)
 SCALE = 0.38
@@ -92,8 +92,7 @@ def build_shoes(base_path, out_path, family):
     spaces = [g for g in (glyph_for(f, " "), glyph_for(f, " ")) if g]
     boundary = spaces + [g for g in (glyph_for(f, c) for c in
                          ".,!?;:)]}\"-–/”’") if g]
-    guard = [glyph_for(f, c) for c in
-             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    guard = word_guard(f)
     digits = [glyph_for(f, c) for c in "0123456789"]
     seps = [glyph_for(f, c) for c in ".,"]
     fea = f"@bnd = [{' '.join(boundary)}];\n"

@@ -10,7 +10,7 @@ per experiment, group navigation, search/filter, a live palette changer that
 rewrites the font's CPAL table in your browser, and the builder code for
 every experiment.
 
-> Experiments, not products. A font cannot compute, so most of these are
+> Experiments, not products. Fonts are not general-purpose calculators; most are
 > pattern tables: dictionaries, enumerated values, fixed ranges. Anything
 > outside the table simply does nothing. No support, no promises — but the
 > code is here, so fork away.
@@ -33,9 +33,203 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (152)
+## Experiments (159)
 
-### Early readers & writers
+Stretching the technology: interpreters, automata, physics and materials in a font.
+
+### Expressive type
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Emphasis** | *word* spans and ALL-CAPS words render extra-bold (wght 800 twins); asterisks dim. | `This is *really* important, NEBOJ se!` |
+| **HeadingOptical** | # lines become headings: opsz 32 + wght 700 twins, slightly larger; # dims. | `# Chapter heading` |
+| **QuoteSlant** | Quoted text slants like italic (shear twins); quote marks dim. | `Řekl „ahoj světe“ nahlas.` |
+| **WhisperShout** | Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular. | `ticho prosím POZOR MixedCase klid` |
+| **Urgency** | Urgent words (EN + CZ) swell wght 800 expanded, calm words shrink wght 300 condensed. | `urgent: send it now, deadline today. relax, later, calm.` |
+| **Volume** | Exclamation marks turn up the weight: word! 600, word!! 750, word!!! 900; stretched words (nooo) 800. | `yes! yes!! yes!!! nooo pleeease` |
+| **Era** | Years wear their age: before 1900 light and small, 1900s regular, 2000s semibold, 2020s extra-bold. | `1348  1918  1989  2010  2026` |
+| **QuestionDoubt** | Doubt words (maybe, perhaps, asi, možná…) and every ? lean light and slanted (wght 300, shear); other words stay upright. | `maybe perhaps possibly? asi možná?` |
+| **Formality** | Formal words stand wide and semibold (wght 600, opsz 32, expanded); slang squeezes in light and condensed. | `therefore sincerely vážený / yeah gonna lol jo hele fakt` |
+| **ReadingLevel** | Short words (≤3 letters) light, long words (9+) semibold mono-spaced; mid-length regular — length you can see. | `a cat sat, photosynthesis complicated` |
+| **Gravity** | Letters of a word fall lower and tip further, accelerating, glued punctuation included; next word restarts on the baseline. | `Everything falls down eventually.` |
+| **PathWriter** | User-entered direction arrows steer upright text along a continuous rail with real GPOS cursive attachment and bounded GSUB states. | `path[Hello ↗world ↘again]` |
+| **Wave** | Text rides a continuous sine wave; an exclamation mark raises the amplitude, only . and ? calm it. | `Calm sea. Suddenly huge! Ride it home.` |
+| **Erosion** | The word time (or Czech čas) wears away each time it returns — lighter, paler, jittering apart — until the fifth is barely there; both share one count. | `time time time time` |
+| **Melt** | Words sag, squash, warm to ember orange and grow amber drips as they go, vowels melting first; the next word starts solid. | `Warm sunshine slowly melts frozen butter and honey.` |
+| **Freeze** | Words frost over as they go: letters turn paler and bluer and grow crystalline spikes, the next word starting unfrozen. | `Winter frost slowly freezes everything solid and silent.` |
+| **Burn** | Words char from the edges in — ember first and last letters, near-black centres — and the fire dies word by word into ash grey. | `Fire catches dry timber, flames climb higher, then only grey ash remains.` |
+| **Sprout** | Seventy-four English and Czech spring and nature words turn green and grow shoots and roots; every other word stays plain. | `Spring rain, seeds sprout; jaro, semínko, květ, včela.` |
+| **Wind** | A sentence leans further right with every word as the wind picks up, commas gust, and a full stop calms it back upright. | `A breeze, then gusts bend the trees. Calm again, briefly.` |
+| **Echo** | Every letter carries two smaller, fainter copies of itself stacked above, so each word echoes twice above itself. | `Hello, hello. The canyon answers softly.` |
+| **Buoyancy** | Narrow letters float up, wide letters sink below the baseline — height by letter width, digits included. | `Little fish float, warm mammals sink below.` |
+| **Bounce** | Text rides a bouncing-ball baseline that settles flatter with every bounce, then a full stop drops a fresh ball. | `Boing, boing, lower, lower, still. Again, softer, softer.` |
+
+### Math & computation
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Math** | Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column. Exact division checks divisors 1–12 and quotients 0–12. | `1508 x 9 = 13572` |
+| **Carry** | Add two equal-width 1–5 digit operands: answer drawn beneath the second operand, outgoing carry marked above each column. | `add[7382+4956]` |
+| **Equation** | Inline scripts, radicals with extending rules and genuinely stacked, GPOS-anchored fractions. | `x^2 + a_1; sqrt(x^2+y^2); frac(a+b,c+d)` |
+| **FracDec** | Fraction and decimal shown above each other, both ways, negatives included. | `1/2  -1/3  0.5  -0.125` |
+| **Ratio** | Simplifiable ratios orange with simplified form above; simplest green. A leading minus is kept: -6:9 shows -2:3. | `-6:9 and 10:15 and -2:3` |
+| **BaseConv** | Hex and binary literals show their decimal value above, negatives included: -0xFF shows =-255. | `-0xFF 0x10 -0b1010 0b1111` |
+| **Variables** | Formula variables keep consistent colours, Greek included; words stay ink. | `α + β = γ;  θ = 2λ` |
+| **Spreadsheet** | Two-cell spreadsheet: A1=5 B1=3 SUM(A1:B1) evaluates in a pill above. | `A1=5 B1=3 SUM(A1:B1)` |
+| **Life** | A row of 10 Game of Life cells evolves above itself, three generations stacked, green blocks and faint dead frames. Needs a space or punctuation after the row. | `...###....!` |
+| **Brainfuck** | Tiny Brainfuck interpreter: + - > < . on a 2-cell tape, output digits above each dot. Needs a space or punctuation after the program. | `++++.>++.;` |
+| **Sort** | Digits 1–4 bubble-sort above the numbers, one bar row per swap; sorted 1234 is a single green row. Needs a space or punctuation after. | `3142, 2413.` |
+| **Quine** | Type quine and a panel appears above it showing an excerpt of the font's own builder, plus a mini specimen. | `quine ` |
+
+### Data & graphics
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **PercentBar** | Progress bar under integer percents; overflow past 100% taller and red. | `5% 25% 50% 87% 100% 150%` |
+| **Chart** | Digits render as a linear bar chart. | `0123456789 11235813` |
+| **Spark** | Digit sequences render as a sparkline. | `1357924680 1123581321` |
+| **Area** | Digit sequences render as a filled area chart. | `1357924680 1123581321` |
+| **Data** | Amounts, currency and units colour with their sign; percents get a bar. | `Tržby -12,5 %, zisk 400 Kč, ztráta -400 Kč.` |
+| **Colour** | Web-safe rgb/#hex/cmyk or a lowercase colour name — English or Czech — recolours itself, conversions above. | `#336699  / rgb(255,0,153)  / červená` |
+| **Contrast** | Hex colour pairs show their WCAG contrast verdict and ratio above. | `#777777 on #FFFFFF #555/#FFF` |
+| **CSVChart** | label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens. | `Jan,10 Feb,40 Mar,70 May,100` |
+| **DataPlot** | Closed integer expressions become inline bars, sparklines or percentage rings. Inspired by [Datatype](https://franktisellano.github.io/datatype/), independently built. | `bars[20,55,80] line[10,40,25] ring[73]` |
+| **PixelCanvas** | Draw an 8 × 8 image from 64 digits (four colours), with contextual glyphs rather than a pre-drawn image. | `pix[00033000/00333300/00333300/11033110/21111112/22211222/00233000/00033000]` |
+| **Turtle** | F/L/R commands propagate position and heading on a 7×7 grid, drawing one continuous path entirely in glyphs. | `turtle[FFLFRF]` |
+| **HashIdenticon** | Type a username and its deterministic 5×5 mirrored identicon appears above it, GitHub-avatar style. | `daniel daniek alice bob` |
+
+### Typography & font technology
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Kern** | Kerning-problem pairs (AV, To, Ly, r.) turn orange with a tick at the gap. | `AV VA AW WA To Ta Ly Yo r.` |
+| **Ligature** | fi, fl, ff, ffi and ffl sequences glow green as units. | `office waffle cliff fluffy` |
+| **Guides** | Baseline, x-height, cap, ascender and descender lines through every glyph. | `Hamburgefonstiv Agjpqy 123` |
+| **SelfSpecimen** | A feature list that demonstrates itself: ligature, kerning, tabular, fractions, smallcaps, colour, smart. | `ligature kerning tabular fractions smallcaps colour smart` |
+| **Gradients** | Real COLR v1 linear-gradient fills: the words chrome, sunset and glass wear their gradients, ==spans== too (==c: ==s: ==g:). | `chrome sunset glass ==c:METAL== ==sunset sky== ==g:ice cold==` |
+| **Anatomy** | Any lone letter, digit or symbol — a, R, 8, &, ? — grows a labelled anatomy diagram above itself: stem, bowl, counter, terminal, tail, dot… | `a R 8 & ` |
+| **FeatureExplorer** | Type an OpenType feature tag, then a sample, and the sample demonstrates it: liga, frac, smcp, onum, tnum, ss01. | `liga office waffle \| frac 12/34 \| smcp Hello World` |
+| **ModeSwitch** | The real MODE variation axis switches between plain type, actual outline points and measured spacing via GSUB FeatureVariations. | `Ag Qy 123` |
+| **AxisDemo** | Type an axis setting like wght=700 or opsz=32 and the next word wears it, the spec itself turning blue. | `wght=900 Black / opsz=32 Optical` |
+| **ZWJ** | Emoji components joined by a zero-width joiner compose single glyphs: mechanic, artist, rainbow flag, family, badge letters. | `👨‍🔧 👩‍💻 🧑‍🎨 🏳️‍🌈 a‍★` |
+| **AnimatedSVG** | Five words whose letters actually move — wave, spin, pulse, bounce, rainbow — animated by SVG inside the font file. | `wave spin pulse bounce rainbow` |
+| **VariableCOLR** | A true variable font whose blue-violet-red gradient moves with the weight: the colour band shifts as weight changes. | `Gradient` |
+
+### Games & puzzles
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Chess** | Algebraic notation renders as drawn figurines; castling, captures and checks marked. | `Nf3 d5 2. c4 e6 3. Nc3 Nf6 O-O` |
+| **FEN** | Chess board drawn above a FEN string or fen: code (8 table positions). | `fen:start` |
+| **Sudoku** | 9-digit rows in grid cells; duplicate digits in the row flag red. | `530070000 / 112233445` |
+| **Wordle** | GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs). | `CRANE/SLATE SPEED/ERASE` |
+| **Maze** | Type a seed (1–20, maze, labyrinth) with a boundary each side, a solvable 9×9 maze appears above it. | ` 7  13  maze ` |
+| **TicTacToe** | Play tic-tac-toe against the font: type your moves as digits 1–9 and it replies as O with perfect play — it never loses. | `529` |
+| **Snake** | A playable Snake game in the font: steer with w a s d, every letter carries the 8×8 board after that move, eat apples, do not crash. | `ddwwaass` |
+| **Mastermind** | Crack the font’s secret four-colour code: seed digit 1–6, guess with colour letters R G B Y O P, pegs score every guess. | `3RGBY / 3RRGB` |
+| **Minesweeper** | Seed digit 1–6 lays five mines on a 5×5 board above it; type coordinates like c3 to dig, numbers count neighbouring mines. | `3c3a1e5 1a1` |
+| **ConnectFour** | Type column digits 1–7 and red discs drop; the font replies in yellow after every move, board above every digit. | `444 / 4235` |
+| **Battleship** | Seed digit 1–6 hides two ships on a 5×5 sea above it; type coordinates to fire, red hits, pale misses, sink both to win. | `3b5c5d5d4e4` |
+| **LightsOut** | Seed digit 1–6 lights a 5×5 grid above it; press cells by coordinate to toggle them and their neighbours, all off wins. | `3c3a1e5` |
+| **CapitalQuiz** | Type France = Paris and the whole line turns green if the capital is right, red if it is any other word (96 country/capital pairs). | `France = Paris / Spain = Lisbon` |
+| **FlagQuiz** | Type a country name or code (France, france, FR) and its simplified flag flies above the word (41 flags). | `France Germany Japan` |
+| **Hangman** | A playable Hangman game: seed digit picks a secret word, guess letters, gallows draws above. | `9etaoin` |
+
+### Numbers & conversions
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Rounder** | Decimals display rounded to 2 places, including integer overflow; extra digits vanish, copy keeps full precision. | `3.14159  9.996  99.999` |
+| **Magnitude** | Numbers coloured by digit count: thousands blue, millions purple, billions red. | `42  12500  12500000  3400000000` |
+| **Autogroup** | Long digit strings display grouped in threes; text stays raw. | `1234567  123456789012` |
+| **SigFigs** | First three significant figures stay ink; the rest, incl. trailing zeros, go pale. | `12345  0.0042  1.2300` |
+| **Scientific** | Scientific notation appears above small decimals and long round numbers, negatives included. | `0.00042  -420000.` |
+| **Prefix** | SI-scaled value above: 1500 m shows 1.5 km, -1500 m shows -1.5 km. | `-1500 m  500 ml  12000` |
+| **Dimensions** | Number+unit coloured by physical dimension. | `5 kg + 3 m; 90 min; 36,6 °C` |
+| **Temp** | Temperature values coloured blue→red by heat. | `-5°C 8°C 18°C 27°C 36°C` |
+| **Units** | Imperial values show a raised metric equivalent. | `6 ft, 12 in, 5 mi, 10 lb, 72°F` |
+| **Shoes** | EU shoe size (36-48, halves too) shows men's US/UK equivalents above. | `EU 42, EU42.5, EU 45` |
+| **Aspect** | Resolution shows its aspect ratio above: 1920x1080 -> 16:9. | `1920x1080 1024x768` |
+| **Paper** | Paper size shows millimetres above: A4 -> 210x297 mm. | `A4  A3  Letter  Legal` |
+| **Pace** | Pace shows km/h above; heart rate coloured by zone. | `5:30/km 150 bpm 185 bpm` |
+| **Tempo** | Tempo shows ms per beat and per eighth note above. | `72 BPM 120 BPM 174 BPM` |
+| **Recipe** | US recipe quantities show metric above; bare fractions doubled. | `1 cup 2 tbsp 350°F 3/4` |
+| **MagnitudeWeight** | Numbers get bolder by size: thousands wght 600, millions wght 800. | `42  850  12500  12500000` |
+| **PriceWeight** | Prices get heavier as they get bigger: under 100 light, hundreds semibold, thousands bold, ten-thousands black. | `50 Kč  500 Kč  5000 Kč  50000 Kč` |
+| **TemperatureWeight** | Temperatures step by heat: freezing light-condensed, cool regular, warm semibold, hot black-expanded. No colour. | `-5°C  8°C  21°C  36°C` |
+| **PricePerUnit** | Pack quantity and price show the unit price above: 500 g 89 Kč -> 178 Kč/kg. | `500 g 89 Kč, 750 ml 59 Kč` |
+| **ScaleBar** | Architectural scale plus a measurement on the drawing shows the real length above: 1:50 4 cm -> 2 m. | `1:50 4 cm, 1:100 7,5 cm` |
+
+### Writing & proofing
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Lint** | Czech typographic checks: single-letter prepositions, double spaces, straight quotes and more flag red. | `V Praze a v Brně se to řešilo. Řekl "ahoj" , šel 3-5 km...` |
+| **Proof** | Doubled words (CZ/EN/DE/ES/FR), mixed decimal separators and spacing slips flag red. | `the the cat, der der Hund` |
+| **Mask** | Every glyph renders as a dot; spaces and text layer survive. Visual only, not security. | `MojeHeslo123!` |
+| **Redact** | Emails, phones, long digit runs and titled names render as black bars. Visual only. | `Kontakt: jan.novak@example.cz, tel +420 777 123 456` |
+| **Legal** | Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten in EN/CZ/DE/ES/FR). | `1.1 „Supplier“ shall deliver / fünf (6), cinco (5), quatre (4).` |
+| **LocQA** | Localisation QA: placeholders blue, unmatched braces red, ALL-CAPS orange. | `Vítejte, {name}! Máte {count} zpráv. ULOŽIT SOUBOR` |
+| **Haiku** | English haiku lines count their syllables, green 5✓/7✓ verdicts, red cross on a miss. End lines with punctuation for the verdict. | `mist on the river,` |
+| **Highlighter** | ==marked text== gets a translucent, hand-drawn marker band behind it; ==p: ==g: ==b: pick pink, green or blue. | `Read ==this== first, ==p:check date==, ==g:tick it off==.` |
+| **Entities** | Dates, times, money, e-mails, URLs, phone numbers, percentages and capitalised names each get their own highlight band. | `Tuesday 15 January 2027, 9:30, Anna Novak, €1,250, 12.5%` |
+| **Icons** | A small drawn icon appears before recognised entities: envelope for e-mail, handset for phone, pin for an address, person for a name. | `Jane Smith · jane@mail.com · +420 777 123 456` |
+| **Rarity** | Word frequency you can see: the commonest English words fade pale, rarer words glow magenta. | `the people of the city have a good house and time, serendipity, zephyr!` |
+
+### Code & markup
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Nested** | Bounded three-level bracket matching in GSUB; unclosed and mismatched brackets turn red and underline. | `x = ([a + (b × c)])` |
+| **Syntax** | Code highlighting in the font: keywords purple, strings green, numbers orange, comments grey. | `def greet(name): return "hi " + name  # say hi` |
+| **Markdown** | Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange. | `` **Bold**, `code`, - item, # heading `` |
+| **Log** | Log levels coloured (ERROR red, WARN orange, INFO blue, DEBUG grey), timestamps dimmed. | `08:52:43 ERROR connection failed, 08:52:44 INFO retrying` |
+| **Diff** | Diff colouring: +/− lines green/red (spaced or real +added/−removed at line start), @@ hunks purple, file headers bold. | `@@ -1,2 +1,2 @@ -old line +new line` |
+| **SemVer** | Version segments coloured major/minor/patch; prerelease orange, build metadata grey. | `v1.4.2 2.0.0-rc.1+build.5` |
+| **CodeMono** | `backtick spans` render monospaced (uniform advance, wght 500); backticks dim. | `` Run `npm install` then `x = 42`. `` |
+
+### Identifiers & encodings
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Checksum** | Real Luhn check for any 13–19 digit card number: final digit green if the checksum passes, red if it fails. | `4242 4242 4242 4242` |
+| **IBAN** | Czech IBANs group in fours with the country head blue; no checksum validation. | `CZ6508000000192000145399` |
+| **PWStrength** | Password character classes coloured; repeats and common sequences red. | `heslo123  Tr0ub4dor&3  aaaBBB111` |
+| **IPGuard** | IPv4 octets, MAC pairs and UUID groups coloured; invalid octet over 255 red. | `192.168.0.1 10.0.0.256` |
+| **Morse** | Morse dot/dash pattern in blue above every letter, digit, . , ? and ä ö ü ß ñ, always on. | `sos 123 help radio` |
+| **Braille** | Braille 2x3 cell above every letter: raised dots ink, empty pale. | `braille reads` |
+| **QR** | Real scannable QR codes above twelve typed payload words (qr:displaay, qr:wifi...). | `qr:displaay` |
+| **Barcode** | Any EAN-13 renders its real barcode above; check digit green when valid, red when not. | `EAN 5901234123457` |
+| **Stego** | Typed text secretly carries HELLO in near-identical variants; a question mark makes the font confess its bits. | `the forest sleeps?` |
+
+### Time & place
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **DateTime** | Valid times get a sun/moon marker, invalid times red, dates blue. | `Schůzka 9:30, film 20:45, chyba 25:70` |
+| **Moon** | 2026-2027 full/new/quarter moon dates show a phase disc above the date (approx dates). | `2026-01-03, 2026-01-18, 2026-01-25` |
+| **Timezone** | Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored. | `Call at 14:00 CET sharp.` |
+| **Expiry** | Expiry dates colour by distance from 30 Dec 2026 (the baked reference date): past red, within 30 days amber, later green. Rebuild with `--reference YYYY-MM-DD` on the Expiry builder to move the reference. | `Best before 12.11.2026, 15.1.2027, 2027-06-20.` |
+| **Calendar** | Mini month grid above a typed year-month, 2026-01 to 2027-12, weekends tinted. | `2026-01` |
+| **WorldMap** | Type a city and a dotted world map appears above it, red dot where the city is. | `Praha, London, New York, Tokyo` |
+| **Timeline** | Years plot on a shared 1900-2030 axis above the text, marker snapped to five years. | `1969 1989 2004 2026` |
+| **AirportCodes** | Type an IATA code and its city and country appear above it (60 codes). | `PRG LHR JFK` |
+| **Distance** | Type Prague-Berlin and the distance and bearing appear above it (20 European cities, all pairs). | `Prague-Berlin / Paris-London` |
+| **Compass** | Type a bearing or a wind and a compass rose appears above it, needle pointing that way. | `45° SW 135° NE` |
+
+### Science & reference
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Medical** | Lab values green in range, red out of range (fixed demo ranges). | `Glukose 4,8 mmol/l / cholestérol 6,1 mmol/l / Hämoglobin 145 g/l` |
+| **Elements** | Element symbols coloured by group with atomic number above; formulas chain. | `H2O NaCl C6H12O6 Fe Au` |
+| **DNA** | Base letters coloured in sequence runs; start and stop codons framed. | `ATGACGTACGTAA` |
+| **Allergen** | EU 14 allergens in Czech and English ingredient text flag red underlined. | `Ingredients: wheat flour, milk, egg, sugar, sesame, salt.` |
+| **Chords** | Chord names coloured by quality: major blue, minor purple, 7th orange, maj7 teal, dim/aug red, sus green. | `C Am F G7 Cmaj7` |
+| **ABCMusic** | Typed notes render on a treble staff above the text; rhythm ignored. | `C D E F G A B c` |
+| **Periodic** | Element symbol summons a mini periodic table above it, its cell highlighted. | `H He Fe Cu Au` |
+
+### Reading & languages
 
 | Experiment | What it does | Try typing |
 |---|---|---|
@@ -47,11 +241,6 @@ substitution still happens, colour flagging disappears.
 | **Rhyme** | Rhyme-capable word endings highlighted orange. | `night light bright, day way stay` |
 | **Spacing** | Beginner spacing: word space ×2.2, wider sentence punctuation. | `The cat sat. Then it ran.` |
 | **Syllable** | English, Spanish and Czech syllables alternate ink/blue, incl. diphthongs and syllabic r/l. | `Banana, syllable, / Mañana, gracias, / Babička, Petr` |
-
-### Language learners
-
-| Experiment | What it does | Try typing |
-|---|---|---|
 | **FalseFriends** | English words that betray Czech speakers flag red. | `Actually, the chef bought fabric.` |
 | **Gender** | Articles coloured by gender (masc blue, fem red, neut green): German, Spanish, French, Italian, Czech and Dutch forms, fixed per form. | `El hombre y la mujer, le chat et la maison, ten pes a ta kočka.` |
 | **Cases** | Czech preposition and following word ending coloured by case. | `Jdu s Petrem a s ženou domů.` |
@@ -61,194 +250,11 @@ substitution still happens, colour flagging disappears.
 | **Verbs** | Listed irregular verb forms orange; listed regular -ed coloured by sound. | `went, saw, walked, wanted.` |
 | **Minimal** | Minimal pairs: short vowel orange, long vowel blue (ship/sheep, byt/být). | `byt / být    dal / dál / pas / pás    ship / sheep` |
 | **Translate** | Czech translation appears above the English word. | `hello world cat dog house` |
-
+| **Typing** | Touch-typing finger-zone colours, home-row underlines, f/j bump dots. | `a s d f g h j k l ;` |
 | **Homophones** | Confusable words coloured by set with a meaning hint above: their/there/they're, its/it's, to/too/two. | `Their house is over there; they're home.` |
 | **Pinyin** | Mandarin vowels coloured by tone: 1 blue, 2 green, 3 orange, 4 red, neutral grey. | `mā má mǎ mà ma — Nǐ hǎo!` |
-| **Chords** | Chord names coloured by quality: major blue, minor purple, 7th orange, maj7 teal, dim/aug red, sus green. | `C Am F G7 Cmaj7` |
-
-### Numbers & maths
-
-| Experiment | What it does | Try typing |
-|---|---|---|
-| **Math** | Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column. Exact division checks divisors 1–12 and quotients 0–12. | `1508 x 9 = 13572` |
-| **Rounder** | Decimals display rounded to 2 places, including integer overflow; extra digits vanish, copy keeps full precision. | `3.14159  9.996  99.999` |
-| **Magnitude** | Numbers coloured by digit count: thousands blue, millions purple, billions red. | `42  12500  12500000  3400000000` |
-| **Autogroup** | Long digit strings display grouped in threes; text stays raw. | `1234567  123456789012` |
-| **SigFigs** | First three significant figures stay ink; the rest, incl. trailing zeros, go pale. | `12345  0.0042  1.2300` |
-| **Scientific** | Scientific notation appears above small decimals and long round numbers, negatives included. | `0.00042  -420000.` |
-| **Prefix** | SI-scaled value above: 1500 m shows 1.5 km, -1500 m shows -1.5 km. | `-1500 m  500 ml  12000` |
-| **FracDec** | Fraction and decimal shown above each other, both ways, negatives included. | `1/2  -1/3  0.5  -0.125` |
-| **Ratio** | Simplifiable ratios orange with simplified form above; simplest green. A leading minus is kept: -6:9 shows -2:3. | `-6:9 and 10:15 and -2:3` |
-| **PercentBar** | Progress bar under integer percents; overflow past 100% taller and red. | `5% 25% 50% 87% 100% 150%` |
-| **BaseConv** | Hex and binary literals show their decimal value above, negatives included: -0xFF shows =-255. | `-0xFF 0x10 -0b1010 0b1111` |
-| **Checksum** | Real Luhn check for any 13–19 digit card number: final digit green if the checksum passes, red if it fails. | `4242 4242 4242 4242` |
-| **Dimensions** | Number+unit coloured by physical dimension. | `5 kg + 3 m; 90 min; 36,6 °C` |
-| **Variables** | Formula variables keep consistent colours, Greek included; words stay ink. | `α + β = γ;  θ = 2λ` |
-| **Chart** | Digits render as a linear bar chart. | `0123456789 11235813` |
-| **Spark** | Digit sequences render as a sparkline. | `1357924680 1123581321` |
-| **Area** | Digit sequences render as a filled area chart. | `1357924680 1123581321` |
-| **Temp** | Temperature values coloured blue→red by heat. | `-5°C 8°C 18°C 27°C 36°C` |
-
-### Wild
-
-Stretching the technology: interpreters, automata, physics and materials in a font.
-
-| Experiment | What it does | Try typing |
-|---|---|---|
-| **Life** | A row of 10 Game of Life cells evolves above itself, three generations stacked, green blocks and faint dead frames. Needs a space or punctuation after the row. | `...###....!` |
-| **Brainfuck** | Tiny Brainfuck interpreter: + - > < . on a 2-cell tape, output digits above each dot. Needs a space or punctuation after the program. | `++++.>++.;` |
-| **Haiku** | English haiku lines count their syllables, green 5✓/7✓ verdicts, red cross on a miss. End lines with punctuation for the verdict. | `mist on the river,` |
-| **Stego** | Typed text secretly carries HELLO in near-identical variants; a question mark makes the font confess its bits. | `the forest sleeps?` |
-| **Gravity** | Letters of a word fall lower and tip further, accelerating, glued punctuation included; next word restarts on the baseline. | `Everything falls down eventually.` |
-| **Wave** | Text rides a continuous sine wave; an exclamation mark raises the amplitude, only . and ? calm it. | `Calm sea. Suddenly huge! Ride it home.` |
-| **Erosion** | The word time (or Czech čas) wears away each time it returns — lighter, paler, jittering apart — until the fifth is barely there; both share one count. | `time time time time` |
-| **Maze** | Type a seed (1–20, maze, labyrinth) with a boundary each side, a solvable 9×9 maze appears above it. | ` 7  13  maze ` |
-| **Sort** | Digits 1–4 bubble-sort above the numbers, one bar row per swap; sorted 1234 is a single green row. Needs a space or punctuation after. | `3142, 2413.` |
-| **Melt** | Words sag, squash, warm to ember orange and grow amber drips as they go, vowels melting first; the next word starts solid. | `Warm sunshine slowly melts frozen butter and honey.` |
-| **Freeze** | Words frost over as they go: letters turn paler and bluer and grow crystalline spikes, the next word starting unfrozen. | `Winter frost slowly freezes everything solid and silent.` |
-| **Burn** | Words char from the edges in — ember first and last letters, near-black centres — and the fire dies word by word into ash grey. | `Fire catches dry timber, flames climb higher, then only grey ash remains.` |
-| **Sprout** | Seventy-four English and Czech spring and nature words turn green and grow shoots and roots; every other word stays plain. | `Spring rain, seeds sprout; jaro, semínko, květ, včela.` |
-| **Wind** | A sentence leans further right with every word as the wind picks up, commas gust, and a full stop calms it back upright. | `A breeze, then gusts bend the trees. Calm again, briefly.` |
-| **Echo** | Every letter carries two smaller, fainter copies of itself stacked above, so each word echoes twice above itself. | `Hello, hello. The canyon answers softly.` |
-| **Buoyancy** | Narrow letters float up, wide letters sink below the baseline — height by letter width, digits included. | `Little fish float, warm mammals sink below.` |
-| **Bounce** | Text rides a bouncing-ball baseline that settles flatter with every bounce, then a full stop drops a fresh ball. | `Boing, boing, lower, lower, still. Again, softer, softer.` |
-| **Highlighter** | ==marked text== gets a translucent, hand-drawn marker band behind it; ==p: ==g: ==b: pick pink, green or blue. | `Read ==this== first, ==p:check date==, ==g:tick it off==.` |
-| **Entities** | Dates, times, money, e-mails, URLs, phone numbers, percentages and capitalised names each get their own highlight band. | `Tuesday 15 January 2027, 9:30, Anna Novak, €1,250, 12.5%` |
-| **Icons** | A small drawn icon appears before recognised entities: envelope for e-mail, handset for phone, pin for an address, person for a name. | `Jane Smith · jane@mail.com · +420 777 123 456` |
-| **Gradients** | Real COLR v1 linear-gradient fills: the words chrome, sunset and glass wear their gradients, ==spans== too (==c: ==s: ==g:). | `chrome sunset glass ==c:METAL== ==sunset sky== ==g:ice cold==` |
-| **Anatomy** | Any lone letter, digit or symbol — a, R, 8, &, ? — grows a labelled anatomy diagram above itself: stem, bowl, counter, terminal, tail, dot… | `a R 8 & ` |
-| **FeatureExplorer** | Type an OpenType feature tag, then a sample, and the sample demonstrates it: liga, frac, smcp, onum, tnum, ss01. | `liga office waffle \| frac 12/34 \| smcp Hello World` |
-| **AxisDemo** | Type an axis setting like wght=700 or opsz=32 and the next word wears it, the spec itself turning blue. | `wght=900 Black / opsz=32 Optical` |
-| **ZWJ** | Emoji components joined by a zero-width joiner compose single glyphs: mechanic, artist, rainbow flag, family, badge letters. | `👨‍🔧 👩‍💻 🧑‍🎨 🏳️‍🌈 a‍★` |
-| **AnimatedSVG** | Five words whose letters actually move — wave, spin, pulse, bounce, rainbow — animated by SVG inside the font file. | `wave spin pulse bounce rainbow` |
-| **VariableCOLR** | A true variable font whose blue-violet-red gradient moves with the weight: the colour band shifts as weight changes. | `Gradient` |
-| **HashIdenticon** | Type a username and its deterministic 5×5 mirrored identicon appears above it, GitHub-avatar style. | `daniel daniek alice bob` |
-| **Quine** | Type quine and a panel appears above it showing an excerpt of the font's own builder, plus a mini specimen. | `quine ` |
-| **Rarity** | Word frequency you can see: the commonest English words fade pale, rarer words glow magenta. | `the people of the city have a good house and time, serendipity, zephyr!` |
-| **LanguageID** | Which language is this sentence? A flag chip — EN, CZ, DE, FR or ES — appears above the first characteristic word. | `Bonjour, merci beaucoup. Děkuji, dnes jsem velmi rád.` |
-
-### Writing & proofing
-
-| Experiment | What it does | Try typing |
-|---|---|---|
-| **Lint** | Czech typographic checks: single-letter prepositions, double spaces, straight quotes and more flag red. | `V Praze a v Brně se to řešilo. Řekl "ahoj" , šel 3-5 km...` |
-| **Proof** | Doubled words (CZ/EN/DE/ES/FR), mixed decimal separators and spacing slips flag red. | `the the cat, der der Hund` |
-| **Mask** | Every glyph renders as a dot; spaces and text layer survive. Visual only, not security. | `MojeHeslo123!` |
-| **Data** | Amounts, currency and units colour with their sign; percents get a bar. | `Tržby -12,5 %, zisk 400 Kč, ztráta -400 Kč.` |
-| **Redact** | Emails, phones, long digit runs and titled names render as black bars. Visual only. | `Kontakt: jan.novak@example.cz, tel +420 777 123 456` |
-| **Legal** | Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten in EN/CZ/DE/ES/FR). | `1.1 „Supplier“ shall deliver / fünf (6), cinco (5), quatre (4).` |
-| **LocQA** | Localisation QA: placeholders blue, unmatched braces red, ALL-CAPS orange. | `Vítejte, {name}! Máte {count} zpráv. ULOŽIT SOUBOR` |
-| **IBAN** | Czech IBANs group in fours with the country head blue; no checksum validation. | `CZ6508000000192000145399` |
-| **Medical** | Lab values green in range, red out of range (fixed demo ranges). | `Glukose 4,8 mmol/l / cholestérol 6,1 mmol/l / Hämoglobin 145 g/l` |
-| **Chess** | Algebraic notation renders as drawn figurines; castling, captures and checks marked. | `Nf3 d5 2. c4 e6 3. Nc3 Nf6 O-O` |
-| **DateTime** | Valid times get a sun/moon marker, invalid times red, dates blue. | `Schůzka 9:30, film 20:45, chyba 25:70` |
-| **Units** | Imperial values show a raised metric equivalent. | `6 ft, 12 in, 5 mi, 10 lb, 72°F` |
-| **Typing** | Touch-typing finger-zone colours, home-row underlines, f/j bump dots. | `a s d f g h j k l ;` |
-| **PWStrength** | Password character classes coloured; repeats and common sequences red. | `heslo123  Tr0ub4dor&3  aaaBBB111` |
-
-### Colour
-
-| Experiment | What it does | Try typing |
-|---|---|---|
-| **Colour** | Web-safe rgb/#hex/cmyk or a lowercase colour name — English or Czech — recolours itself, conversions above. | `#336699  / rgb(255,0,153)  / červená` |
-
-### Code & dev
-
-| Experiment | What it does | Try typing |
-|---|---|---|
-| **Syntax** | Code highlighting in the font: keywords purple, strings green, numbers orange, comments grey. | `def greet(name): return "hi " + name  # say hi` |
-| **Markdown** | Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange. | `` **Bold**, `code`, - item, # heading `` |
-| **Log** | Log levels coloured (ERROR red, WARN orange, INFO blue, DEBUG grey), timestamps dimmed. | `08:52:43 ERROR connection failed, 08:52:44 INFO retrying` |
-| **Diff** | Diff colouring: +/− lines green/red (spaced or real +added/−removed at line start), @@ hunks purple, file headers bold. | `@@ -1,2 +1,2 @@ -old line +new line` |
-| **SemVer** | Version segments coloured major/minor/patch; prerelease orange, build metadata grey. | `v1.4.2 2.0.0-rc.1+build.5` |
-| **IPGuard** | IPv4 octets, MAC pairs and UUID groups coloured; invalid octet over 255 red. | `192.168.0.1 10.0.0.256` |
-
-### Science
-
-| Experiment | What it does | Try typing |
-|---|---|---|
-| **Elements** | Element symbols coloured by group with atomic number above; formulas chain. | `H2O NaCl C6H12O6 Fe Au` |
-| **DNA** | Base letters coloured in sequence runs; start and stop codons framed. | `ATGACGTACGTAA` |
-| **Morse** | Morse dot/dash pattern in blue above every letter, digit, . , ? and ä ö ü ß ñ, always on. | `sos 123 help radio` |
-| **Braille** | Braille 2x3 cell above every letter: raised dots ink, empty pale. | `braille reads` |
-| **Moon** | 2026-2027 full/new/quarter moon dates show a phase disc above the date (approx dates). | `2026-01-03, 2026-01-18, 2026-01-25` |
-
-### Everyday converters
-
-| Experiment | What it does | Try typing |
-|---|---|---|
-| **Shoes** | EU shoe size (36-48, halves too) shows men's US/UK equivalents above. | `EU 42, EU42.5, EU 45` |
-| **Aspect** | Resolution shows its aspect ratio above: 1920x1080 -> 16:9. | `1920x1080 1024x768` |
-| **Paper** | Paper size shows millimetres above: A4 -> 210x297 mm. | `A4  A3  Letter  Legal` |
-| **Pace** | Pace shows km/h above; heart rate coloured by zone. | `5:30/km 150 bpm 185 bpm` |
-| **Tempo** | Tempo shows ms per beat and per eighth note above. | `72 BPM 120 BPM 174 BPM` |
-| **Recipe** | US recipe quantities show metric above; bare fractions doubled. | `1 cup 2 tbsp 350°F 3/4` |
-| **Timezone** | Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored. | `Call at 14:00 CET sharp.` |
-| **PricePerUnit** | Pack quantity and price show the unit price above: 500 g 89 Kč -> 178 Kč/kg. | `500 g 89 Kč, 750 ml 59 Kč` |
-| **ScaleBar** | Architectural scale plus a measurement on the drawing shows the real length above: 1:50 4 cm -> 2 m. | `1:50 4 cm, 1:100 7,5 cm` |
-| **Allergen** | EU 14 allergens in Czech and English ingredient text flag red underlined. | `Ingredients: wheat flour, milk, egg, sugar, sesame, salt.` |
-| **Expiry** | Expiry dates colour by distance from 30 Dec 2026 (the baked reference date): past red, within 30 days amber, later green. Rebuild with `--reference YYYY-MM-DD` on the Expiry builder to move the reference. | `Best before 12.11.2026, 15.1.2027, 2027-06-20.` |
-
-### Typography
-
-| Experiment | What it does | Try typing |
-|---|---|---|
-| **Kern** | Kerning-problem pairs (AV, To, Ly, r.) turn orange with a tick at the gap. | `AV VA AW WA To Ta Ly Yo r.` |
-| **Ligature** | fi, fl, ff, ffi and ffl sequences glow green as units. | `office waffle cliff fluffy` |
-| **Guides** | Baseline, x-height, cap, ascender and descender lines through every glyph. | `Hamburgefonstiv Agjpqy 123` |
-| **Contrast** | Hex colour pairs show their WCAG contrast verdict and ratio above. | `#777777 on #FFFFFF #555/#FFF` |
-
-### Variable axes
-
-| Experiment | What it does | Try typing |
-|---|---|---|
-| **Emphasis** | *word* spans and ALL-CAPS words render extra-bold (wght 800 twins); asterisks dim. | `This is *really* important, NEBOJ se!` |
-| **MagnitudeWeight** | Numbers get bolder by size: thousands wght 600, millions wght 800. | `42  850  12500  12500000` |
-| **HeadingOptical** | # lines become headings: opsz 32 + wght 700 twins, slightly larger; # dims. | `# Chapter heading` |
-| **QuoteSlant** | Quoted text slants like italic (shear twins); quote marks dim. | `Řekl „ahoj světe“ nahlas.` |
-| **WhisperShout** | Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular. | `ticho prosím POZOR MixedCase klid` |
-| **CodeMono** | `backtick spans` render monospaced (uniform advance, wght 500); backticks dim. | `` Run `npm install` then `x = 42`. `` |
-| **Urgency** | Urgent words (EN + CZ) swell wght 800 expanded, calm words shrink wght 300 condensed. | `urgent: send it now, deadline today. relax, later, calm.` |
-| **Volume** | Exclamation marks turn up the weight: word! 600, word!! 750, word!!! 900; stretched words (nooo) 800. | `yes! yes!! yes!!! nooo pleeease` |
-| **Era** | Years wear their age: before 1900 light and small, 1900s regular, 2000s semibold, 2020s extra-bold. | `1348  1918  1989  2010  2026` |
-| **PriceWeight** | Prices get heavier as they get bigger: under 100 light, hundreds semibold, thousands bold, ten-thousands black. | `50 Kč  500 Kč  5000 Kč  50000 Kč` |
-| **QuestionDoubt** | Doubt words (maybe, perhaps, asi, možná…) and every ? lean light and slanted (wght 300, shear); other words stay upright. | `maybe perhaps possibly? asi možná?` |
-| **Formality** | Formal words stand wide and semibold (wght 600, opsz 32, expanded); slang squeezes in light and condensed. | `therefore sincerely vážený / yeah gonna lol jo hele fakt` |
-| **ReadingLevel** | Short words (≤3 letters) light, long words (9+) semibold mono-spaced; mid-length regular — length you can see. | `a cat sat, photosynthesis complicated` |
-| **TemperatureWeight** | Temperatures step by heat: freezing light-condensed, cool regular, warm semibold, hot black-expanded. No colour. | `-5°C  8°C  21°C  36°C` |
-
-### Codes & scanning, Games & play, Time & place, Data & tables
-
-| Experiment | What it does | Try typing |
-|---|---|---|
-| **Spreadsheet** | Two-cell spreadsheet: A1=5 B1=3 SUM(A1:B1) evaluates in a pill above. | `A1=5 B1=3 SUM(A1:B1)` |
-| **QR** | Real scannable QR codes above twelve typed payload words (qr:displaay, qr:wifi...). | `qr:displaay` |
-| **Barcode** | Any EAN-13 renders its real barcode above; check digit green when valid, red when not. | `EAN 5901234123457` |
-| **Calendar** | Mini month grid above a typed year-month, 2026-01 to 2027-12, weekends tinted. | `2026-01` |
-| **FEN** | Chess board drawn above a FEN string or fen: code (8 table positions). | `fen:start` |
-| **ABCMusic** | Typed notes render on a treble staff above the text; rhythm ignored. | `C D E F G A B c` |
-| **Sudoku** | 9-digit rows in grid cells; duplicate digits in the row flag red. | `530070000 / 112233445` |
-| **Wordle** | GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs). | `CRANE/SLATE SPEED/ERASE` |
-| **TicTacToe** | Play tic-tac-toe against the font: type your moves as digits 1–9 and it replies as O with perfect play — it never loses. | `529` |
-| **Snake** | A playable Snake game in the font: steer with w a s d, every letter carries the 8×8 board after that move, eat apples, do not crash. | `ddwwaass` |
-| **Mastermind** | Crack the font’s secret four-colour code: seed digit 1–6, guess with colour letters R G B Y O P, pegs score every guess. | `3RGBY / 3RRGB` |
-| **Minesweeper** | Seed digit 1–6 lays five mines on a 5×5 board above it; type coordinates like c3 to dig, numbers count neighbouring mines. | `3c3a1e5 1a1` |
-| **ConnectFour** | Type column digits 1–7 and red discs drop; the font replies in yellow after every move, board above every digit. | `444 / 4235` |
-| **Battleship** | Seed digit 1–6 hides two ships on a 5×5 sea above it; type coordinates to fire, red hits, pale misses, sink both to win. | `3b5c5d5d4e4` |
-| **LightsOut** | Seed digit 1–6 lights a 5×5 grid above it; press cells by coordinate to toggle them and their neighbours, all off wins. | `3c3a1e5` |
-| **CSVChart** | label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens. | `Jan,10 Feb,40 Mar,70 May,100` |
-| **DataPlot** | Closed integer expressions become inline bars, sparklines or percentage rings. Inspired by [Datatype](https://franktisellano.github.io/datatype/), independently built. | `bars[20,55,80] line[10,40,25] ring[73]` |
-| **WorldMap** | Type a city and a dotted world map appears above it, red dot where the city is. | `Praha, London, New York, Tokyo` |
-| **Timeline** | Years plot on a shared 1900-2030 axis above the text, marker snapped to five years. | `1969 1989 2004 2026` |
-| **Periodic** | Element symbol summons a mini periodic table above it, its cell highlighted. | `H He Fe Cu Au` |
 | **Phrasebook** | 119 known English travel phrases get a Czech gloss above every word, interlinear-style. | `where is the station.` |
-| **SelfSpecimen** | A feature list that demonstrates itself: ligature, kerning, tabular, fractions, smallcaps, colour, smart. | `ligature kerning tabular fractions smallcaps colour smart` |
-| **CapitalQuiz** | Type France = Paris and the whole line turns green if the capital is right, red if it is any other word (96 country/capital pairs). | `France = Paris / Spain = Lisbon` |
-| **FlagQuiz** | Type a country name or code (France, france, FR) and its simplified flag flies above the word (41 flags). | `France Germany Japan` |
-| **AirportCodes** | Type an IATA code and its city and country appear above it (60 codes). | `PRG LHR JFK` |
-| **Distance** | Type Prague-Berlin and the distance and bearing appear above it (20 European cities, all pairs). | `Prague-Berlin / Paris-London` |
-| **Compass** | Type a bearing or a wind and a compass rose appears above it, needle pointing that way. | `45° SW 135° NE` |
-| **Hangman** | A playable Hangman game: seed digit picks a secret word, guess letters, gallows draws above. | `9etaoin` |
+| **LanguageID** | Which language is this sentence? A flag chip — EN, CZ, DE, FR or ES — appears above the first characteristic word. | `Bonjour, merci beaucoup. Děkuji, dnes jsem velmi rád.` |
 
 ## Building
 

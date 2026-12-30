@@ -113,6 +113,26 @@ def letters_of(f):
     return out
 
 
+def word_guard(f):
+    """Glyphs that prevent a standalone token from matching inside a word.
+
+    Use the font's whole Unicode cmap, not ASCII only: Czech and other
+    accented letters, combining marks, numeric characters and connector
+    punctuation (e.g. underscore) are word continuations as well. This is
+    an explicit token guard, not a Unicode line-breaking algorithm.
+    """
+    glyphs = cmap(f)
+    # A single glyph can also be mapped from ordinary punctuation
+    # (Inter maps U+02BC and U+2019 to quoteright). Give visible
+    # punctuation boundaries precedence over such aliases.
+    punctuation = {g for cp, g in glyphs.items()
+                   if unicodedata.category(chr(cp)).startswith("P")
+                   and unicodedata.category(chr(cp)) != "Pc"}
+    return sorted({g for cp, g in glyphs.items()
+                   if unicodedata.category(chr(cp))[0] in "LMN"
+                   or unicodedata.category(chr(cp)) == "Pc"} - punctuation)
+
+
 def fea_class(name, glyphs):
     return f"@{name} = [{' '.join(glyphs)}];\n"
 

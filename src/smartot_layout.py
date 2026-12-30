@@ -1,9 +1,10 @@
 """Preserve base positioning when an experiment recompiles GSUB.
 
 Identity, same-advance composites used as substitution outputs borrow
-positioning from their source glyph. Three reviewed spacing-demonstration
-variants (Kern, Guides, Ligature) also borrow positioning because their
-artwork is explicitly an overlay on the original letter. Other artwork,
+positioning from their source glyph. Reviewed typographic demonstration
+variants (Kern, Guides, Ligature, ModeSwitch, Nested) borrow positioning
+because their artwork overlays the original letter. Carry likewise keeps
+its original operand digit and baseline metrics. Other artwork,
 width-changing twins, annotations, and transformed outlines are not treated
 as geometrically neutral.
 """
@@ -35,7 +36,7 @@ def _substitution_outputs(font):
         for st in lookup.SubTable:
             st = getattr(st, "ExtSubTable", st)
             for value in getattr(st, "mapping", {}).values():
-                out.update(value if isinstance(value, list) else [value])
+                out.update(value if isinstance(value, (list, tuple)) else [value])
             for value in getattr(st, "alternates", {}).values():
                 out.update(value)
             for ligatures in getattr(st, "ligatures", {}).values():
@@ -50,8 +51,26 @@ def _is_positioning_demo(name, src, components):
         return all(g.startswith((f"{src}.kernbar", f"{src}.kerntick")) for g in extra)
     if name == f"{src}.guide":
         return all(g.startswith("guide.line") for g in extra)
+    if name == f"{src}.nestError":
+        # The extra underline indicates a parse error; it never replaces
+        # the bracket outline or changes its advance.
+        return extra == [f"{src}.nestErrorBar"]
+    # ModeSwitch overlays mark the original outline and its metrics.
+    # No contour, origin or advance of the original letter is moved.
+    if name == f"{src}.modeconstruction":
+        return all(g in {f"{src}.mode.{kind}" for kind in ("handle","on","off")} for g in extra)
+    if name == f"{src}.modemetrics":
+        return all(g in {f"{src}.mode.{kind}" for kind in ("guide","positive","negative","labels")} for g in extra)
     if name in {f"{src}.lig{role}" for role in "LMR"}:
         return all(g.startswith((f"{src}.ligbar", f"{src}.ligtick")) for g in extra)
+    digits = ("zero", "one", "two", "three", "four", "five",
+              "six", "seven", "eight", "nine")
+    if src in digits and name.startswith(f"carry.b{digits.index(src)}.r"):
+        # Carry keeps the exact operand outline; only the separate answer
+        # row and carry badge are added, outside its baseline.
+        b = digits.index(src)
+        return all(g.startswith(f"carry.answer{b}.") or
+                   g in (f"carry.mark{b}", f"carry.overflow{b}") for g in extra)
     return False
 
 

@@ -12,7 +12,7 @@ and the colour appears only after a following space/punctuation is typed.
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-from smartot_helpers import load, glyph_for, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, composite, set_colr, rename, word_guard
 
 BLUE = (0x00, 0x57, 0xB8, 0xFF)
 
@@ -95,7 +95,17 @@ def build_stress(base_path, out_path, family):
     # one contextual rule per word form; stressed letters marked for ToBlue.
     # Lower case needs a preceding boundary (so "unimportant" stays black);
     # capitalised forms may start a sentence, so no backtrack needed.
+    fea += f"@wordGuard = [{' '.join(word_guard(f))}];\n"
     fea += "lookup StressColour {\n"
+    # Preserve start-of-run capitalised forms, but reject CamelCase and
+    # Unicode-letter prefixes. Mark the same stressed input positions as
+    # the corresponding contextual substitution.
+    for word, (start, length) in WORDS.items():
+        seq = []
+        for i, ch in enumerate(word.capitalize()):
+            g = glyph_for(f, ch)
+            seq.append(f"{g}'" if start <= i < start + length else g)
+        fea += f"  ignore sub @wordGuard {' '.join(seq)} @bnd;\n"
     for word, (start, length) in WORDS.items():
         for form in (word, word.capitalize()):
             seq = []

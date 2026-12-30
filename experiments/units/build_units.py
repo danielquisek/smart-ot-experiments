@@ -12,7 +12,7 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, word_guard
 
 BLUE = (0x00, 0x57, 0xB8, 0xFF)
 SCALE = 0.55
@@ -59,10 +59,8 @@ def build_units(base_path, out_path, family):
                 small[ch] = small_twin(f, glyphset, ch)
                 layers[small[ch]] = [(small[ch], 0)]
 
-    guard = [glyph_for(f, c) for c in
-             "0123456789.,-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
-    letters = [glyph_for(f, c) for c in
-               "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    guard = word_guard(f) + [glyph_for(f, c) for c in ".,-"]
+    letters = word_guard(f)
     fea = "@guard = [" + " ".join(sorted({g for g in guard if g})) + "];\n"
     fea += "@letters = [" + " ".join(sorted({g for g in letters if g})) + "];\n"
     rules_long, rules_short = [], []

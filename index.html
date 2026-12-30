@@ -73,6 +73,14 @@ nav{position:sticky;top:96px;background:color-mix(in srgb,var(--surface) 82%,tra
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav .chips{margin:16px 0 0}
 nav #techChips{margin-top:8px}
+.filter-label{font-size:13px;color:var(--ink);margin:16px 0 0}
+.filter-label span{color:var(--ink-3);margin-left:8px}
+.filter-label.tech-chips{margin-top:20px;margin-bottom:0}
+#homeTechChips{margin-top:8px}
+.technology-chips .chip{min-height:36px}
+.chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:860px){.technology-chips.chips{flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none}.chips .chip{min-height:44px}}
+@media(min-width:861px){nav{max-height:calc(100dvh - 112px);overflow:auto}nav #list{max-height:none;overflow:visible}}
 .chip{border:0;border-radius:var(--pill);padding:8px 16px;cursor:pointer;font-size:13px;font-weight:400;font-family:inherit;color:var(--ink);transition:transform .15s,box-shadow .15s}
 .chip:nth-child(7n+1){background:var(--pastel-1)} .chip:nth-child(7n+2){background:var(--pastel-2)}
 .chip:nth-child(7n+3){background:var(--pastel-3)} .chip:nth-child(7n+4){background:var(--pastel-4)}
@@ -96,6 +104,11 @@ main h2{margin:0 0 8px;font-size:28px;letter-spacing:-.01em;line-height:1.15;fon
 .editor-wrap{padding:0;position:relative}
 .editor-wrap .switch{position:absolute;top:16px;right:16px;z-index:2}
 #editor{white-space:pre-wrap;overflow-wrap:break-word;width:100%;min-height:10.5rem;font-size:clamp(28px,3.6vw,44px);line-height:1.85;padding:56px 24px 24px;border:2px solid transparent;border-radius:var(--radius-m);background:var(--surface-2);color:var(--ink);resize:vertical;transition:border-color .15s}
+.mode-switch-controls{display:flex;flex-wrap:wrap;gap:12px 20px;margin:12px 0 20px;padding:8px 12px 12px;border:1px solid var(--ink-3);border-radius:var(--radius-m);font-size:14px}
+.mode-switch-controls[hidden]{display:none}
+.mode-switch-controls legend{padding:0 6px;color:var(--ink-2)}
+.mode-switch-controls label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.mode-switch-controls input{accent-color:var(--accent)}
 #editor:focus{outline:none;border-color:var(--accent);background:var(--surface)}
 .row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:16px 0 0}
 .switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:400}
@@ -227,6 +240,7 @@ footer{max-width:1280px;margin:auto;padding:32px var(--gutter) 48px;color:var(--
 .home-sample a,#editor a{color:inherit;text-decoration:none;pointer-events:none}
 .home-sample{cursor:text;outline:none}
 .home-sample:focus{box-shadow:inset 0 0 0 2px var(--ink-3)}
+.home-sample.single-run,#editor.single-run{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .home-limits-btn{border:0;background:none;color:var(--ink-3);font-size:13px;font-family:inherit;cursor:pointer;padding:8px;margin-top:8px;border-radius:var(--pill)}
 @media(hover:hover){.home-limits-btn:hover{color:var(--ink);background:var(--surface-2)}}
 .home-limits-btn svg{width:14px;height:14px;vertical-align:-2px}
@@ -244,16 +258,18 @@ body.detail .tech-chips{display:none}
 <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle light or dark mode"><i data-lucide="moon"></i></button><button class="show-all-btn" id="showAllBtn" type="button">Show all</button><span class="top-links"><a href="https://github.com/danielquisek/smart-ot-experiments"><i data-lucide="github"></i>GitHub</a></span>
 </div>
 <button class="menu-btn" id="menuBtn" type="button" aria-label="Open experiment menu"><i data-lucide="menu"></i>Experiments</button>
-<div class="chips tech-chips" id="homeGroupChips"></div>
-<div class="chips tech-chips" id="homeTechChips" style="margin-top:16px"></div>
+<div class="chips tech-chips" id="homeGroupChips" role="group" aria-label="Filter by category"></div>
+<div class="filter-label tech-chips">Technologies <span>Match all selected</span></div>
+<div class="chips tech-chips technology-chips" id="homeTechChips" role="group" aria-label="Filter by technologies"></div>
 <div id="home"></div>
 <div class="layout" id="detail">
 <div class="backdrop" id="backdrop"></div>
 <nav aria-label="Experiments" id="navSheet">
 <button class="sheet-close" id="sheetClose" type="button" aria-label="Close menu"><i data-lucide="x"></i></button>
 <div class="search-wrap"><i data-lucide="search"></i><input class="search" id="search" type="search" placeholder="Search experiments…" aria-label="Search experiments"></div>
-<div class="chips" id="chips"></div>
-<div class="chips" id="techChips"></div>
+<div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+<div class="filter-label">Technologies <span>Match all selected</span></div>
+<div class="chips technology-chips" id="techChips" role="group" aria-label="Filter by technologies"></div>
 <div id="list"></div>
 </nav>
 <main>
@@ -264,7 +280,12 @@ body.detail .tech-chips{display:none}
 <label class="switch"><input type="checkbox" id="calt" checked aria-label="Smart layer on or off"></label>
 <textarea id="editor" aria-label="Editable sample" spellcheck="false"></textarea>
 </div>
-<div class="plot-download" id="dataPlotDownload" hidden><a href="fonts-ttf/SmartOT-DataPlot.ttf?v=20261230f" download>Download TTF</a></div>
+<fieldset id="modeSwitchControl" class="mode-switch-controls" hidden><legend>Display mode</legend>
+<label><input type="radio" name="modeSwitchValue" value="0"> Plain</label>
+<label><input type="radio" name="modeSwitchValue" value="1" checked> Construction</label>
+<label><input type="radio" name="modeSwitchValue" value="2"> Metrics</label>
+</fieldset>
+<div class="plot-download" id="dataPlotDownload" hidden><a href="fonts-ttf/SmartOT-DataPlot.ttf?v=20261230g" download>Download TTF</a></div>
 
 <div class="more-row"><button class="more-btn" data-more="howBox" id="howBtn" type="button"><i data-lucide="circle-help"></i> How it works</button><button class="more-btn" data-more="limitsBox" id="limitsBtn" type="button"><i data-lucide="alert-triangle"></i> Limitations</button><button class="more-btn" data-more="paletteBox" type="button"><i data-lucide="palette"></i> Palette</button><button class="more-btn" data-more="proofBox" type="button"><i data-lucide="image"></i> Proof</button><button class="more-btn" data-more="codeBox" type="button"><i data-lucide="code-2"></i> Code</button><button class="more-btn" id="shareBtn" type="button"><i data-lucide="share-2"></i> Share</button></div>
 <details id="paletteBox" class="more-panel">
@@ -327,387 +348,587 @@ const EXPERIMENTS = [
  {
   "slug": "phonics",
   "name": "Phonics",
-  "group": "Early readers & writers",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Grapheme teams (sh, ch, ee, oa, dž, ou, ei, äu, ll, rr) coloured as units; silent e pale.",
   "how": "Type a word like sheep, mein or llave and the letter teams sh, ee, ei and ll light up as single units, while a silent final e fades. The font holds a short list of 23 spelling teams — English, Czech, German (ei, ie, äu) and Spanish (ll, rr); its contextual rules spot those exact letter pairs and swap in coloured twin shapes for them. It matches spelling, not sound, so mishap and hello light up too.",
   "limits": "Only 23 spelling teams colour, matched by letters not sound, so mishap, chaos and hello fire too.",
   "sample": "mein Freund, la llave, el perro.",
-  "keywords": "reading sounds digraph children"
+  "keywords": "reading sounds digraph children",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "vowels",
   "name": "Vowels",
-  "group": "Early readers & writers",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Montessori colouring, pan-Latin: vowels blue, consonants ink.",
   "how": "Type any word and its vowels turn blue while consonants stay in ink, Montessori-style. Each vowel letter simply has a blue twin shape in the font, and a rule swaps it in wherever that letter appears. Czech diacritic vowels are included, but y counts as a consonant and stays dark.",
   "limits": "Only the 80 listed vowels (aeiou, Czech and pan-Latin diacritics) turn blue; macron/breve forms stay ink and plain y counts as a consonant.",
   "sample": "Schön, niña, façade, Łódź",
-  "keywords": "montessori children czech"
+  "keywords": "montessori children czech",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "capitals",
   "name": "Capitals",
-  "group": "Early readers & writers",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Lowercase sentence start flagged (incl. after Spanish ¡ ¿), sentence-end punctuation green, stray capitals pale.",
   "how": "Type a sentence and the font checks the capitals: a lowercase letter after a full stop — or after a Spanish opening ¡ or ¿ — flags orange with a crown dot, the punctuation itself turns green, and a stray capital mid-sentence goes pale. The rules only look at neighbouring characters, so they cannot know that a capital belongs to a name. Proper nouns and abbreviations therefore flag as if they were mistakes.",
   "limits": "Proper nouns, “I” and abbreviations flag as errors, the first letter of a text run is never checked, and ¡/¿ always demand a capital next.",
   "sample": "Šel domů. pak spal! Šel do Prahy. ¡hola! ¿qué tal?",
-  "keywords": "capitalisation punctuation children writing"
+  "keywords": "capitalisation punctuation children writing",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "tracing",
   "name": "Tracing",
-  "group": "Early readers & writers",
+  "group": "Reading & languages",
   "tech": "Glyphs",
   "desc": "Lowercase a–z dotted stroke paths with green start dots; capitals/diacritics grey.",
   "how": "Type lowercase letters and each one becomes a dotted path to trace, with a green dot showing where the stroke starts. The dotted shapes are drawn into the font as replacement letter shapes, swapped in automatically for a to z. Capitals and accented letters only get the start dot and a grey outline, so the practice set stays the plain alphabet.",
   "limits": "Only lowercase a–z get dotted paths; capitals and Czech diacritics get a start dot only, digits and punctuation stay ink.",
   "sample": "mama, táta, babička",
-  "keywords": "handwriting dotted children"
+  "keywords": "handwriting dotted children",
+  "technologies": [
+   "Contextual (calt)",
+   "Positioning",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "wordshape",
   "name": "WordShape",
-  "group": "Early readers & writers",
+  "group": "Reading & languages",
   "tech": "Glyphs",
   "desc": "Ascenders blue, descenders orange, x-height ink — the sky/grass/ground model.",
   "how": "Type a word and its tall letters turn blue, its letters with tails turn orange, and the small middle letters stay in ink. That gives the sky, grass and ground picture used in early reading. The font just has fixed lists of which letters belong to which band and swaps in a coloured twin for each.",
   "limits": "Fixed letter sets only: i stays ink despite its dot, and f and t count as ascenders.",
   "sample": "The quick brown fox jumps over the lazy dog.",
-  "keywords": "ascender descender children"
+  "keywords": "ascender descender children",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "rhyme",
   "name": "Rhyme",
-  "group": "Early readers & writers",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Rhyme-capable word endings highlighted orange.",
   "how": "Type words like night, light and day and the endings that can rhyme are highlighted orange. The font carries a list of fifteen common endings and colours them wherever they finish a word. It works from spelling alone, so it misses rhymes like love and move whose endings look different.",
   "limits": "Only 15 listed endings highlight, by spelling not sound, so days/nights and love/move rhymes are missed.",
   "sample": "night light bright, day way stay",
-  "keywords": "poetry endings children"
+  "keywords": "poetry endings children",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "spacing",
   "name": "Spacing",
-  "group": "Early readers & writers",
+  "group": "Reading & languages",
   "tech": "Glyphs",
   "desc": "Beginner spacing: word space ×2.2, wider sentence punctuation.",
   "how": "Type a sentence and the gaps between words open right up, with extra room after full stops and commas too. The space character itself is drawn more than twice as wide in this font, and sentence punctuation gets a wider blue twin when a space follows. Decimals are left alone because no space follows their point.",
   "limits": "The word space is widened in the font itself (×2.2, even with calt off); only . ! ? , ; before a space get the wider blue twin, and decimals stay untouched.",
   "sample": "The cat sat. Then it ran. ",
-  "keywords": "beginner word gaps children"
+  "keywords": "beginner word gaps children",
+  "technologies": [
+   "Contextual (calt)",
+   "Positioning",
+   "COLR v0"
+  ]
  },
  {
   "slug": "syllable",
   "name": "Syllable",
-  "group": "Early readers & writers",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "English, Spanish and Czech syllables alternate ink/blue, incl. diphthongs and syllabic r/l.",
   "how": "Type English, Spanish or Czech and each word’s syllables alternate between ink and blue, so banana, gracias and Babička each read as visible chunks, restarting at every word. Spanish and Czech follow spelling rules the font can check as it goes — diphthongs like ia and ou, hiatus like po-e-ta and rí-o, digraphs ll/ch/rr that never split, syllable-forming r and l in Petr and Brno. English spelling hides its boundaries (silent e, ea/oa/ee/oo, cam-el but ca-ble), so the font carries a dictionary of 1,923 common English words with syllables marked by hand, plus 221 Czech exceptions where ia/ie/io stay separate (Ma-ri-e, his-to-ri-e); English words not in the dictionary fall back to the same rules, which get many right and approximate the rest.",
   "limits": "English is a 1,923-word dictionary (British spellings) plus approximate rules for the rest — unknown ea/oa/ee/oo and silent-e words may split wrongly, dictionary words need a following space or punctuation to match, and lowercase at the very start of a text or ALL-CAPS uses the rules. Homographs follow English (radio = ra-di-o, not Spanish ra-dio; piano = pi-a-no, not pia-no). Czech ia/ie/io words not in the exception list colour Spanish-style; colour resets every word.",
   "sample": "Banana, syllable,\nBeautiful day.\nMañana, gracias,\nfamilia feliz.\nBabička, Petr\nběží do parku.",
-  "keywords": "english spanish czech syllables reading"
+  "keywords": "english spanish czech syllables reading",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "falsefriends",
   "name": "FalseFriends",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "English words that betray Czech speakers flag red.",
   "how": "Type an English word that betrays Czech speakers, like actually, chef or fabric, and it flags red as a warning. The font holds a list of fifty-three exact word forms and colours a word only when the whole word matches an entry. Other forms of the same word, and longer words containing it, stay plain.",
   "limits": "Only 53 exact word forms flag; inflections and longer words containing them do not.",
   "sample": "Actually, the chef bought fabric.",
-  "keywords": "english czech vocabulary"
+  "keywords": "english czech vocabulary",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "gender",
   "name": "Gender",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Articles coloured by gender (masc blue, fem red, neut green): German, Spanish, French, Italian, Czech and Dutch forms, fixed per form.",
   "how": "Type an article and it colours by gender: masculine blue, feminine red, neuter green. The font has a short list of 28 forms — German der/die/das and friends, Spanish el/la/los/las/un/una, French le/la/les/un/une, Italian il/lo/gli/la/un/una, Czech ten/ta/to and Dutch het. It cannot tell which language or noun you mean, and some forms serve other genders or cases, so the colour is a memory aid, not a grammar check. Dutch de is deliberately excluded: it is also the Spanish/French/Italian preposition.",
   "limits": "Only 28 article forms, each with one fixed colour even where a form serves another gender, case or language (les, le, to); Dutch de is left out.",
   "sample": "El hombre y la mujer, le chat et la maison, ten pes a ta kočka.",
-  "keywords": "german articles der die das"
+  "keywords": "german articles der die das",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "cases",
   "name": "Cases",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Czech preposition and following word ending coloured by case.",
   "how": "Type a Czech preposition and the ending of the next word colours to show which case the preposition demands. Ten prepositions are listed, covering four cases, and the rules colour the preposition plus a guessed ending pattern on the following word only. Because endings are guessed from letter patterns, unusual words can be coloured wrongly.",
   "limits": "Only 4 cases via 10 prepositions, only the one word after the preposition, with endings guessed by pattern.",
   "sample": "Jdu s Petrem a s ženou domů.",
-  "keywords": "czech grammar cases foreigners"
+  "keywords": "czech grammar cases foreigners",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "stress",
   "name": "Stress",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Stressed syllable of common English words turns blue.",
   "how": "Type a common English word like photograph or photography and the stressed syllable turns blue, moving as the word grows. The font carries a list of one hundred and fifty words with the stress marked by hand, and swaps in blue twins for those letters. Words not on the list, and lowercase words at the very start of a text, stay plain.",
   "limits": "Only 150 listed words, with noun stress for record and present, and a lowercase word at text start does not match.",
   "sample": "Photograph, photography,\n banana.",
-  "keywords": "english pronunciation accent"
+  "keywords": "english pronunciation accent",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "pronounce",
   "name": "Pronounce",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Annotation",
   "desc": "Czech-style respelling above tricky English words.",
   "how": "1. Type a tricky English word, like though, through or island.\n2. A rough Czech-style respelling appears in small type above it.\n3. Each of the 80 listed words has its respelling drawn into a twin of its first letter.\n4. Unlisted words and inflections show nothing, and a lowercase word at the start of the text does not match.",
   "limits": "Only 80 words with one rough Czech respelling each, no inflections, and a lowercase word at text start does not match.",
   "sample": "Though, through, enough,\n island.",
-  "keywords": "english pronunciation respelling"
+  "keywords": "english pronunciation respelling",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "cognates",
   "name": "Cognates",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "English–Czech look-alike words glow green.",
   "how": "Type an English word that looks like its Czech cousin, like hotel, radio or taxi, and it glows green. The font lists twenty-nine exact look-alike forms and colours a word only on a whole-word match. Plurals and all-caps versions are not on the list, so they stay plain.",
   "limits": "Only 29 exact forms; all-caps and plurals like hotels do not glow.",
   "sample": "Hotel, radio, telephone, taxi.",
-  "keywords": "vocabulary similar words"
+  "keywords": "vocabulary similar words",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "verbs",
   "name": "Verbs",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Listed irregular verb forms orange; listed regular -ed coloured by sound.",
   "how": "Type an irregular verb form like went or saw and it turns orange; regular verbs ending in -ed colour by how that ending sounds. Both sets are hand-made lists inside the font, one hundred and fifty irregular forms and thirty-six regular ones, matched as whole words. The font cannot tell saw the verb from saw the tool, so both glow.",
   "limits": "Only 150 listed irregular forms plus 36 listed -ed verbs; saw the tool glows too.",
   "sample": "went, saw, walked, wanted.",
-  "keywords": "english irregular past tense"
+  "keywords": "english irregular past tense",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "minimal",
   "name": "Minimal",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Minimal pairs: short vowel orange, long vowel blue (ship/sheep, byt/být).",
   "how": "Type ship next to sheep and the short i turns orange while the long ee turns blue, making the sound difference visible; Czech byt/být, dal/dál and pas/pás colour the short vowel orange and the long vowel blue the same way. Only thirteen word pairs are listed (ten English, three Czech), each with its pronunciation fixed in advance. That means words like read and live, which can be said two ways, always show the one listed reading.",
   "limits": "Only 13 word pairs (10 English, 3 Czech), always with the listed pronunciation, so read and live are fixed one way.",
   "sample": "byt / být    dal / dál\npas / pás    ship / sheep",
-  "keywords": "pronunciation pairs listening"
+  "keywords": "pronunciation pairs listening",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "translate",
   "name": "Translate",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Annotation",
   "desc": "Czech translation appears above the English word.",
   "how": "1. Type a simple English word, then a space or punctuation.\n2. Its Czech translation appears in small type above it.\n3. The font is a 400-word dictionary, with each translation carried by a twin of the first letter.\n4. Inflected forms and phrases are not in the dictionary and show nothing.",
   "limits": "Only a 400-word dictionary, lowercase or Capitalised, no inflections or phrases, shown once a trailing boundary is typed.",
   "sample": "hello world cat dog house ",
-  "keywords": "english czech dictionary"
+  "keywords": "english czech dictionary",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "math",
   "name": "Math",
-  "group": "Numbers & maths",
+  "group": "Math & computation",
   "tech": "Colour",
   "desc": "Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column.",
   "how": "1. Type a sum with a guessed answer, like 7 + 5 = 12.\n2. The answer is red while it is wrong and green when it is right.\n3. The font checks the arithmetic itself, including a long number multiplied by a single digit, verified column by column.\n4. Change any digit and the verdict updates as you type.\n5. Larger sums need full spaces and the letter x for multiplication, or the answer stays red.",
   "limits": "Facts cover + and − with operands 0–20, × 0–12 and exact ÷ with divisor 1–12 and quotient 0–12, spaced or unspaced. Correct division outside that table remains red because it is not checked. Larger +/− need full spaces, a single-digit operand against up to 5 digits and an answer the same length as the large operand, one digit longer (+) or one digit shorter (−); larger × needs full spaces, the letter x, a single-digit multiplier against 2–5 digits (either side) and an answer the same length as the large operand or one digit longer (or a single 0). Glued 259+7=266 and 1508x9=13572, and * and × at that size, stay red.",
   "sample": "7 + 5 = 12\n1508 x 9 = 13572\n9 x 8 = 71",
-  "keywords": "arithmetic sums correct"
+  "keywords": "arithmetic sums correct",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "carry",
+  "name": "Carry",
+  "group": "Math & computation",
+  "tech": "Annotation",
+  "desc": "Column-wise decimal addition: green answer digits appear below the second operand, blue carry bits above each column.",
+  "how": "Type add[7382+4956] to see 12338 drawn below the second operand. A small blue 1 above a column means that column carries into the next column to its left. Reverse-chaining OpenType substitutions read the next glyph's outgoing carry, add the two current digits and pass the new state left. An extra leading digit is drawn when the leftmost column overflows. The text remains the exact original expression; no JavaScript is calculating or drawing the answer.",
+  "limits": "Use literal lowercase add[...+...] with two equal-width ASCII operands of 1–5 digits, no spaces, signs or separators. Zero-padding is accepted and retained in the result. The token must not touch a letter, mark, number or connector punctuation within the shaping run. Both operands must be shaped in one left-to-right run with contextual alternates (calt) on; a line or style break can prevent the calculation. Other forms remain unchanged.",
+  "sample": "add[7382+4956]\nadd[99999+00001]\nadd[5+7]",
+  "keywords": "addition arithmetic carry reverse chaining finite state GSUB decimal calculation",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "equation",
+  "name": "Equation",
+  "group": "Math & computation",
+  "tech": "Glyphs",
+  "desc": "Type algebraic expressions with raised and lowered scripts, extending radical signs, and centred stacked fractions. The original symbols remain editable text.",
+  "how": "1. Type x^2 or a_1 to raise an exponent or lower an index.\n2. Type sqrt(x^2+y^2) and the font draws a radical with a rule sized to the radicand.\n3. Type frac(a+b,c+d) or frac(x,a+b+c) to see numerator and denominator centred over a real fraction carrier. Native GPOS mark-to-base anchors place the two rows; contextual glyphs recognise each closed expression.\n4. Disable the smart layer to see or edit the original expression. Copying keeps the original characters; no mathematical content is evaluated or changed.",
+  "limits": "Lowercase sqrt/frac with a word boundary, no spaces, nested functions or braces inside groups. Root accepts 1–8 visible symbols/script tokens; each fraction row accepts 1–8 plain Latin letters, digits or simple operators + - = * / . × − ·. A single digit or i/j/k/n can follow ^ or _ after a Latin letter or digit; combined scripts and multidigit scripts are not parsed. Malformed/unfinished functions remain literal within a 64-token guard, beyond which independent scripts may still format. The full expression must shape in one run with default mark positioning. Fractions need generous leading; this is typesetting, not a general TeX parser or calculator.",
+  "sample": "x^2 + a_1\nsqrt(x^2+y^2)\nfrac(a+b,c+d)   frac(x,a+b+c)",
+  "keywords": "mathematics equation radical root square root exponent superscript subscript fraction numerator denominator gpos math typesetting",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "Custom GPOS"
+  ]
  },
  {
   "slug": "rounder",
   "name": "Rounder",
-  "group": "Numbers & maths",
+  "group": "Numbers & conversions",
   "tech": "Glyphs",
   "desc": "Decimals display rounded to 2 places; extra digits vanish, carry can expand the integer, copy keeps full precision.",
   "how": "Type a decimal like 3.14159 and it displays rounded to two places, with the extra digits vanishing from view. Carry propagates through the fraction into the integer, including a new leading digit (9.996 becomes 10.00, 99.999 becomes 100.00). The underlying text still holds the full number, so copying gives back every digit. Only the drawn shapes change.",
   "limits": "An integer digit is required before a point or comma decimal separator. Use one decimal separator per number; grouped numbers and other complex formats are not parsed. Carries and substitutions cannot cross a shaping-run or style break.",
   "sample": "3.14159  2.71828  9.996  99.999",
-  "keywords": "rounding decimals"
+  "keywords": "rounding decimals",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
  },
  {
   "slug": "magnitude",
   "name": "Magnitude",
-  "group": "Numbers & maths",
+  "group": "Numbers & conversions",
   "tech": "Colour",
   "desc": "Numbers coloured by digit count: thousands blue, millions purple, billions red.",
   "how": "Type a long number and its colour tells you its size at a glance: thousands blue, millions purple, billions red. The rules simply count how many digits follow the first one and swap in coloured twins for the whole run. Only the part before a decimal point is judged, so decimals colour by their whole-number part.",
   "limits": "Decimals colour the integer part only, and a following 3+-digit number is read as a thousands group and inherits the colour.",
   "sample": "42  12500  12500000  3400000000",
-  "keywords": "thousands millions scale"
+  "keywords": "thousands millions scale",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "autogroup",
   "name": "Autogroup",
-  "group": "Numbers & maths",
+  "group": "Numbers & conversions",
   "tech": "Glyphs",
   "desc": "Long digit strings display grouped in threes; text stays raw.",
   "how": "Type a long digit string like 1234567 and it displays grouped in threes, 1 234 567, while the text underneath stays exactly as typed. The font counts the digits and swaps in wider, spaced twin shapes for the right positions. It cannot tell a number from an ID or phone number, so those group too, and strings outside five to twelve digits are left alone.",
   "limits": "Only 5–12 digit strings group, including IDs and phone numbers; 4- and 13+-digit strings are left alone.",
   "sample": "1234567  123456789012",
-  "keywords": "grouping thousands digits"
+  "keywords": "grouping thousands digits",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Positioning"
+  ]
  },
  {
   "slug": "sigfigs",
   "name": "SigFigs",
-  "group": "Numbers & maths",
+  "group": "Numbers & conversions",
   "tech": "Colour",
   "desc": "First three significant figures stay ink; the rest, incl. trailing zeros, go pale.",
   "how": "Type a measurement like 12345 or 0.0042 and the first three significant figures stay in ink while the rest fade pale. The rules walk along the digits, skip leading zeros, and swap in pale twins once three meaningful digits have passed. Comma and point both count as decimal separators, which can make grouped numbers misread as decimals.",
   "limits": "Comma and point are both decimal separators, so 1,200 and 1.20.3 are misread as decimals.",
   "sample": "12345  0.0042  1.2300",
-  "keywords": "significant figures precision"
+  "keywords": "significant figures precision",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "scientific",
   "name": "Scientific",
-  "group": "Numbers & maths",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Scientific notation appears above small decimals and long round numbers, negatives included.",
   "how": "1. Type a small decimal like 0.00042 or a long round number like 4200000, then a space.\n2. Its scientific notation appears above it.\n3. All 757 supported shapes, with 1–2 significant digits, are precomputed in the font.\n4. A leading minus is included, but shapes outside the table show nothing.",
   "limits": "Only 757 enumerated shapes with 1–2 significant digits; 4200000.5 still annotates. A leading minus at a boundary is included, but 3-4200000 reads as a range.",
   "sample": "0.00042  -420000.",
-  "keywords": "exponent notation"
+  "keywords": "exponent notation",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "prefix",
   "name": "Prefix",
-  "group": "Numbers & maths",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "SI-scaled value above: 1500 m shows 1.5 km, -1500 m shows -1.5 km.",
   "how": "1. Type a quantity like 1500 m, then a space.\n2. The scaled value, 1.5 km, appears above it.\n3. Conversions for round numbers in six units, plus bare k, M and G forms, are precomputed.\n4. A leading minus is included when it starts the quantity.",
   "limits": "Only round shapes for 6 unit conversions (m, g, ml, mm, W, cm, space required) plus bare k, M and G forms; a leading minus at a boundary is included.",
   "sample": "-1500 m  500 ml  12000.",
-  "keywords": "si units kilo mega"
+  "keywords": "si units kilo mega",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "fracdec",
   "name": "FracDec",
-  "group": "Numbers & maths",
+  "group": "Math & computation",
   "tech": "Annotation",
   "desc": "Fraction and decimal shown above each other, both ways, negatives included.",
   "how": "1. Type a fraction like 1/2, and its decimal 0.5 appears above it.\n2. Type the decimal instead, and the fraction appears above it.\n3. Only proper fractions with denominators 2, 3, 4, 5, 8 and 10, and 15 exact decimals the other way, are built in.\n4. A leading minus is included in the answer.",
   "limits": "Only proper fractions with denominators 2, 3, 4, 5, 8 and 10 and 15 exact reverse decimals; a leading minus at a boundary is included.",
   "sample": "1/2  -1/3  0.5  -0.125.",
-  "keywords": "fraction decimal convert"
+  "keywords": "fraction decimal convert",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "ratio",
   "name": "Ratio",
-  "group": "Numbers & maths",
+  "group": "Math & computation",
   "tech": "Annotation",
   "desc": "Simplifiable ratios orange with simplified form above; simplest green. A leading minus is kept: -6:9 shows -2:3.",
   "how": "1. Type a ratio like 10:15, with no spaces around the colon.\n2. It turns orange, with its simplified form 2:3 above it.\n3. A ratio already in simplest form turns green instead.\n4. Every pair of parts from 1 to 20 is precomputed, so clock times like 9:12 flag as ratios too.",
   "limits": "Only parts 1–20 with no spaces around the colon, so clock times like 9:12 flag as ratios too. Minus only before the first part.",
   "sample": "-6:9 and 10:15 and -2:3.",
-  "keywords": "simplify proportion"
+  "keywords": "simplify proportion",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "percentbar",
   "name": "PercentBar",
-  "group": "Numbers & maths",
+  "group": "Data & graphics",
   "tech": "Annotation",
   "desc": "Progress bar under integer percents; overflow past 100% taller and red.",
   "how": "1. Type an integer percent like 87%.\n2. A progress bar grows underneath it, filling as the number rises.\n3. Each value has its bar pre-drawn into a twin shape.\n4. Past 100% the bar turns taller and red; decimal and negative percents get no bar.",
   "limits": "Integer percents only; a negative percent gets no bar.",
   "sample": "5% 25% 50% 87% 100% 150%",
-  "keywords": "percent progress bar"
+  "keywords": "percent progress bar",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "baseconv",
   "name": "BaseConv",
-  "group": "Numbers & maths",
+  "group": "Math & computation",
   "tech": "Annotation",
   "desc": "Hex and binary literals show their decimal value above, negatives included: -0xFF shows =-255.",
   "how": "1. Type a hex or binary literal like 0xFF or 0b1010, then a space.\n2. Its decimal value appears above it.\n3. Hex up to 0xFF and binary up to eight bits are precomputed, with a leading minus honoured.\n4. The typed text never changes, and octal or suffixed forms show nothing.",
   "limits": "Hex only up to 0xFF and binary up to 8 bits, needing a trailing boundary; no octal or suffix. A leading minus at a boundary is included (-0x0 still shows =0).",
   "sample": "-0xFF 0x10 -0b1010 0b1111.",
-  "keywords": "hex binary developer"
+  "keywords": "hex binary developer",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "checksum",
   "name": "Checksum",
-  "group": "Numbers & maths",
+  "group": "Identifiers & encodings",
   "tech": "Colour",
   "desc": "Real Luhn check for any 13–19 digit card number: final digit green if the checksum passes, red if it fails.",
   "how": "1. Type a 13–19 digit card number standing on its own, plain or in a usual grouped layout.\n2. The final digit turns green if the number passes the Luhn checksum, red if it fails.\n3. Invisible state carries the running checksum from digit to digit, doubling alternate digits as Luhn requires.\n4. Green only means the digits are consistent, not that the card exists.",
   "limits": "The number must stand alone — not glued to letters or digits, and not next to a digit plus a space, so separate numbers with a newline or punctuation. Grouped forms only in the usual layouts (4-4-4-4, Amex 4-6-5, Diners 4-6-4, 4-4-4-1, 4-4-4-4-1/2/3); no hyphens. Luhn only: no IBAN mod-97 check, and green does not mean the card exists.",
   "sample": "4242 4242 4242 4242\n4242 4242 4242 4241\n378282246310005",
-  "keywords": "luhn card iban validation"
+  "keywords": "luhn card iban validation",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "dimensions",
   "name": "Dimensions",
-  "group": "Numbers & maths",
+  "group": "Numbers & conversions",
   "tech": "Colour",
   "desc": "Number+unit coloured by physical dimension.",
   "how": "Type a quantity like 5 kg, 3 m or 90 min and the number and unit colour by what they measure: mass, length, time, temperature or volume. Sixteen unit forms across five dimensions are listed in the font, and the rules colour the number in front of a recognised unit to match. Compound units colour only their first part.",
   "limits": "Only 16 unit forms across 5 dimensions and numbers up to 6 digits; compound units colour the first part only.",
   "sample": "5 kg + 3 m; 90 min;\n36,6 °C",
-  "keywords": "units length mass time"
+  "keywords": "units length mass time",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "variables",
   "name": "Variables",
-  "group": "Numbers & maths",
+  "group": "Math & computation",
   "tech": "Colour",
   "desc": "Formula variables keep consistent colours, Greek included; words stay ink.",
   "how": "Type a formula like x + y = z or with Greek letters, and each variable keeps its own consistent colour wherever it appears. Thirteen variables are listed, each with a coloured twin shape, while ordinary words stay in ink. Capitals, other Greek letters and variables glued together like xy are not recognised.",
   "limits": "Only 13 variables (x, y, z, a, b, c, α, β, γ, θ, λ, π, Ω); capitals, other Greek and glued xy/αβ stay ink.",
   "sample": "x + y = z;  a + b = c\nα + β = γ;  θ = 2λ,  π, Ω",
-  "keywords": "algebra formula"
+  "keywords": "algebra formula",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "chart",
   "name": "Chart",
-  "group": "Numbers & maths",
+  "group": "Data & graphics",
   "tech": "Annotation",
   "desc": "Digits render as a linear bar chart.",
   "how": "1. Type a string of digits, like 11235813.\n2. Each digit becomes a bar above itself, drawing a little bar chart of the sequence.\n3. Every digit has a twin shape carrying a bar of its height.\n4. Each digit is its own bar, so 100 is three bars, not a value of 100, and there is no axis or scale.",
   "limits": "Each single digit 0–9 is its own bar, so 100 is three bars, not a value of 100; no axis or scale.",
   "sample": "0123456789 11235813",
-  "keywords": "bar chart data"
+  "keywords": "bar chart data",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "spark",
   "name": "Spark",
-  "group": "Numbers & maths",
+  "group": "Data & graphics",
   "tech": "Annotation",
   "desc": "Digit sequences render as a sparkline.",
   "how": "1. Type a string of digits, like 1357924680.\n2. A sparkline threads above them, rising and falling with each digit.\n3. Each digit carries one segment of the line at its height, and neighbouring segments join up.\n4. Values are not scaled to fit, and a decimal point or minus breaks the line.",
   "limits": "Each digit 0–9 is one point with no normalisation; a decimal point or minus breaks the line.",
   "sample": "1357924680 1123581321",
-  "keywords": "sparkline data"
+  "keywords": "sparkline data",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "area",
   "name": "Area",
-  "group": "Numbers & maths",
+  "group": "Data & graphics",
   "tech": "Annotation",
   "desc": "Digit sequences render as a filled area chart.",
   "how": "1. Type a string of digits, like 1357924680.\n2. A filled area chart grows above them, its top edge following each digit's height.\n3. Every digit carries its slice of the filled area, and the slices sit side by side.\n4. Heights are never rescaled, and a decimal point or minus breaks the fill.",
   "limits": "Each digit 0–9 is one point with no normalisation; a decimal point or minus breaks the fill.",
   "sample": "1357924680 1123581321",
-  "keywords": "area chart data"
+  "keywords": "area chart data",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "temp",
   "name": "Temp",
-  "group": "Numbers & maths",
+  "group": "Numbers & conversions",
   "tech": "Colour",
   "desc": "Temperature values coloured blue→red by heat.",
   "how": "Type a temperature like -5°C or 36°C and it colours from blue through green to red as the heat rises. The number must be glued to the degree unit, and the rules sort it into coarse heat buckets, swapping in coloured twins. Every negative value counts as freezing, however mild.",
   "limits": "Only 1–2 digit values glued to °C or °F, in coarse buckets, with all negatives freezing.",
   "sample": "-5°C 8°C 18°C 27°C 36°C",
-  "keywords": "temperature celsius fahrenheit"
+  "keywords": "temperature celsius fahrenheit",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "lint",
@@ -718,7 +939,11 @@ const EXPERIMENTS = [
   "how": "Type Czech text and typographic slips flag red: a single-letter preposition left at a line end, double spaces, straight quotes, a space before a comma and similar. Each check is a pattern of neighbouring characters written into the font's rules, and matching characters swap to red twins. It follows Czech conventions only, so initials, code and web addresses can flag by mistake.",
   "limits": "Czech conventions only and only the listed checks; initials, code and URLs can false-flag.",
   "sample": "V Praze a v Brně se to řešilo. Řekl \"ahoj\" , šel 3-5 km...",
-  "keywords": "czech typography proofreading nbsp"
+  "keywords": "czech typography proofreading nbsp",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "proof",
@@ -729,7 +954,11 @@ const EXPERIMENTS = [
   "how": "Type text with a doubled word, mixed decimal separators like 1.234,56, or spacing slips, and the problem spots flag red. The doubled-word check covers 23 common words in Czech, English, German, Spanish and French (der/die/das/und/ist, el/la/de/en, le/la/de/et and the original twelve), matched as whole words by the font’s rules, and the separator check recognises that one number shape. Anything outside those patterns passes silently, so it is a nudge, not a proofreader.",
   "limits": "The doubled-word check covers only 23 words, and a few doubles can be grammatical (German die die, French en en, sung la la); mixed separators only in 1.234,56-style shapes.",
   "sample": "the the cat, der der Hund",
-  "keywords": "proofreading doubled words"
+  "keywords": "proofreading doubled words",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "mask",
@@ -740,18 +969,27 @@ const EXPERIMENTS = [
   "how": "Type anything and every character renders as a dot, while spaces keep the word shapes visible. Each letter shape in the font is replaced by a dot twin, so the screen shows dots but the text underneath is untouched. That makes it visual only, not security: copying the text, or turning the smart layer off, reveals everything.",
   "limits": "Visual only, not security: length and word gaps leak, copy/paste and calt-off reveal the text, and glyphs outside the base cmap are not masked.",
   "sample": "MojeHeslo123!",
-  "keywords": "password privacy dots"
+  "keywords": "password privacy dots",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants"
+  ]
  },
  {
   "slug": "data",
   "name": "Data",
-  "group": "Writing & proofing",
+  "group": "Data & graphics",
   "tech": "Colour",
   "desc": "Amounts, currency and units colour with their sign; percents get a bar.",
   "how": "Type amounts like 400 Kč, -12,5 % or 3 kg and they colour with their sign, positive and negative in different colours, with a small bar for percents. The rules recognise thirteen listed currencies and units and walk back over the digits in front of them, colouring the whole amount. Very long grouped amounts can outrun that walk and leave leading digits plain.",
   "limits": "Only 13 listed currencies and units; amount colouring walks back about 16 glyphs, so very long grouped amounts may leave leading digits plain.",
   "sample": "Tržby -12,5 %, zisk 400 Kč, ztráta -400 Kč.",
-  "keywords": "money currency percent"
+  "keywords": "money currency percent",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "redact",
@@ -762,7 +1000,13 @@ const EXPERIMENTS = [
   "how": "Type an email address, a phone number, a long digit run or a titled name and it renders as a black bar. The rules recognise those shapes from their characters alone and swap every character for a bar twin of matching width. It is visual only: the real text is still there underneath, and shapes like spaced eight-digit numbers slip through.",
   "limits": "Emails need a dot and TLD, names need a title (Mr/Mrs/Ms, Pan/Paní, Herr/Frau, Sr./Sra., M./Mme), and spaced 8-digit numbers are missed while 400 000 000 Kč is barred as phone-like.",
   "sample": "Kontakt: jan.novak@example.cz, tel +420 777 123 456",
-  "keywords": "privacy black bars email phone"
+  "keywords": "privacy black bars email phone",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "legal",
@@ -773,7 +1017,12 @@ const EXPERIMENTS = [
   "how": "Type a contract clause and defined terms turn blue, shall and will are told apart by colour, clause numbers are marked, and a word-versus-digit mismatch like five (6) flags. The checks are pattern lists in the font: number words one to ten in English, Czech, German, Spanish and French, compared against the digit in brackets. Only shall and will get the modal-verb treatment.",
   "limits": "The word/digit check covers only one–ten in English, Czech, German, Spanish and French, and only shall and will are distinguished.",
   "sample": "1.1 „Supplier“ shall deliver\nfünf (6), cinco (5), quatre (4).",
-  "keywords": "contract clauses shall"
+  "keywords": "contract clauses shall",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "locqa",
@@ -784,579 +1033,865 @@ const EXPERIMENTS = [
   "how": "Type interface text and localisation problems flag themselves: placeholders like {name} turn blue, an unmatched brace turns red, and all-caps strings turn orange. The rules recognise a few placeholder shapes and check braces across spans of up to ten characters. Longer spans and unlisted placeholder styles pass unnoticed.",
   "limits": "Only a few placeholder forms are recognised, the unmatched-brace check spans 1–10 chars, and all-caps flags start at 4 letters.",
   "sample": "Vítejte, {name}! Máte {count} zpráv. ULOŽIT SOUBOR",
-  "keywords": "localization placeholders i18n"
+  "keywords": "localization placeholders i18n",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "iban",
   "name": "IBAN",
-  "group": "Writing & proofing",
+  "group": "Identifiers & encodings",
   "tech": "Glyphs",
   "desc": "Czech IBANs group in fours with the country head blue; no checksum validation.",
   "how": "Type a Czech IBAN as one long string and it displays grouped in fours, with the country head in blue. The font swaps in spaced twin shapes at the right positions, so the text underneath stays unspaced and copyable. There is no checksum validation, and letters inside a non-Czech account body flag red.",
   "limits": "Any 2 letters plus 2 digits go blue at the head, but letters in a non-Czech body flag red; lowercase does not start.",
   "sample": "CZ6508000000192000145399",
-  "keywords": "bank account grouping"
+  "keywords": "bank account grouping",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "medical",
   "name": "Medical",
-  "group": "Writing & proofing",
+  "group": "Science & reference",
   "tech": "Colour",
   "desc": "Lab values green in range, red out of range (fixed demo ranges).",
   "how": "Type a lab value like glucose 4,8 mmol/l or CRP 48 mg/l and it colours green when inside the demo range, red when outside. Four substances have fixed ranges baked into the font, and the unit decides which range applies. Glucose and cholesterol labels are recognised in Czech, English, German, Spanish and French (Glukose, glucosa, Cholesterin, colesterol, cholestérol); Hämoglobin colours from its g/l unit like haemoglobin. Any value in g/l or mg/l is judged as haemoglobin or CRP, so this is a demonstration, never a medical tool.",
   "limits": "Only 4 analytes with fixed demo ranges; glucose/cholesterol need a listed label (CZ/EN/DE/ES/FR spellings), and any g/l or mg/l value is judged as haemoglobin or CRP.",
   "sample": "Glukose 4,8 mmol/l\ncholestérol 6,1 mmol/l\nHämoglobin 145 g/l",
-  "keywords": "lab glucose crp health"
+  "keywords": "lab glucose crp health",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "chess",
   "name": "Chess",
-  "group": "Writing & proofing",
+  "group": "Games & puzzles",
   "tech": "Glyphs",
   "desc": "Algebraic notation renders as drawn figurines; castling, captures and checks marked.",
   "how": "1. Type chess notation like Nf3, d5 or O-O.\n2. The piece letters become drawn figurines, with captures, checks and castling marked.\n3. English and Czech piece letters before a square are recognised and swapped for picture twins.\n4. Pawn moves get no figurine, and whether a move is legal is never checked.",
   "limits": "Only English and Czech piece letters before a square; pawn moves get no figurine and move legality is never checked.",
   "sample": "Nf3 d5 2. c4 e6 3. Nc3 Nf6 O-O",
-  "keywords": "chess notation figurines"
+  "keywords": "chess notation figurines",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "datetime",
   "name": "DateTime",
-  "group": "Writing & proofing",
+  "group": "Time & place",
   "tech": "Colour",
   "desc": "Valid times get a sun/moon marker, invalid times red, dates blue.",
   "how": "Type a time like 9:30 and a small sun or moon marker shows whether it is day or night; an impossible time like 25:70 flags red, and dates turn blue. The rules judge by shape alone, hours and minutes in the right ranges, so a date like 31.2.2026 still blues. ISO dates and seconds are not recognised.",
   "limits": "Only H:MM times and D.M. or D.M.YYYY dates by shape, so 31.2.2026 still blues; no ISO dates or seconds.",
   "sample": "Schůzka 9:30, film 20:45, chyba 25:70",
-  "keywords": "time date clock"
+  "keywords": "time date clock",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "units",
   "name": "Units",
-  "group": "Writing & proofing",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Imperial values show a raised metric equivalent.",
   "how": "1. Type an imperial value like 6 ft, 12 in or 72°F, then a space.\n2. Its metric equivalent appears raised above it.\n3. Only 28 value-and-unit pairs are built in, each conversion precomputed.\n4. Values outside that small table show nothing.",
   "limits": "Only 28 value-and-unit entries: 1–12 ft, a few in, mi and lb values, and 32, 68, 72 and 100 °F.",
   "sample": "6 ft, 12 in, 5 mi,\n10 lb, 72°F ",
-  "keywords": "imperial metric convert"
+  "keywords": "imperial metric convert",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "typing",
   "name": "Typing",
-  "group": "Writing & proofing",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Touch-typing finger-zone colours, home-row underlines, f/j bump dots.",
   "how": "Type on a QWERTY keyboard layout and each letter colours by which finger should press it, with home-row letters underlined and bump dots on f and j. Every key has a coloured twin in the font, so the colouring follows the letter wherever it appears. On a Czech QWERTZ layout the y and z colours are swapped.",
   "limits": "QWERTY layout only, so Czech QWERTZ y and z colours are swapped.",
   "sample": "a s d f g h j k l ;",
-  "keywords": "keyboard fingers qwerty"
+  "keywords": "keyboard fingers qwerty",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "pwstrength",
   "name": "PWStrength",
-  "group": "Writing & proofing",
+  "group": "Identifiers & encodings",
   "tech": "Colour",
   "desc": "Password character classes coloured; repeats and common sequences red.",
   "how": "Type a password and its character classes colour separately, letters, digits and symbols each in their own colour, while repeats and common sequences like 123 flag red. The rules spot three-or-more repeats and six well-known sequences. There is no overall strength score, just a picture of what the password is made of.",
   "limits": "Character classes plus 3-or-more repeats and 6 common sequences only; there is no overall strength score.",
   "sample": "heslo123  Tr0ub4dor&3  aaaBBB111",
-  "keywords": "password strength"
+  "keywords": "password strength",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "colourconv",
   "name": "Colour",
-  "group": "Colour",
+  "group": "Data & graphics",
   "tech": "Annotation",
   "desc": "Web-safe rgb/#hex/cmyk or a lowercase colour name — English or Czech — recolours itself, conversions above.",
   "how": "1. Type a colour value like #336699 or rgb(255,0,153), or a lowercase name like orange, then a space.\n2. The text recolours itself in that colour, with the other formats listed above.\n3. Only the 216 web-safe colours, in exact spelling, plus 42 lowercase colour names (28 English, 14 Czech like červená and modrá) are built in.\n4. Near-misses in spelling stay plain.",
   "limits": "Only the 216 web-safe colours (channel steps of 51) in exact rgb(), cmyk() or #hex spelling, plus 42 lowercase named colours (28 English, 14 Czech).",
   "sample": "#336699 \nrgb(255,0,153) \nčervená ",
-  "keywords": "rgb hex cmyk convert swatch"
+  "keywords": "rgb hex cmyk convert swatch",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "nested",
+  "name": "Nested",
+  "group": "Code & markup",
+  "tech": "Colour",
+  "desc": "A bounded bracket parser: matching pairs share a depth colour, stray and unclosed brackets turn red and underline themselves.",
+  "how": "Type x = ([a + (b × c)]) and matching brackets turn teal, blue or violet according to nesting depth. Remove the final parenthesis: the unclosed opener turns red and underlined. A wrong closer stays red without popping the stack. The font uses forward contextual substitutions to carry a three-level bracket stack and reverse contextual substitutions to mark unclosed openers; no host-side parser or string dictionary is used.",
+  "limits": "Three bracket types () [] {}, maximum depth 3. At overflow, the unresolved stack and subsequent brackets in that run turn red. Supports printable ASCII plus selected Latin letters and common maths/punctuation. Unsupported glyphs and shaping-run boundaries (line wrapping, script changes, styling) reset the stack. Start an expression with a Latin letter, e.g. x =, to reduce script splitting; cross-run pairs cannot be validated. This is not a full language parser: brackets in strings/comments also count. Disabling calt displays raw text.",
+  "sample": "x = ([a + (b × c)])\nx = ([a + (b × c)]\nx = ([a + b})]\nx = ((((a))))",
+  "keywords": "brackets matching nesting stack parser syntax code parentheses braces reverse context GSUB",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "syntax",
   "name": "Syntax",
-  "group": "Code & dev",
+  "group": "Code & markup",
   "tech": "Colour",
   "desc": "Code highlighting in the font: keywords purple, strings green, numbers orange, comments grey.",
   "how": "Type a line of code and it highlights itself: keywords purple, strings green, numbers orange, comments grey. Twenty-one keywords are listed, and invisible state twins carry the string and comment colouring along the line until the closing quote or line end. Strings cap at forty characters, comments at forty-eight, and a double slash is always read as a comment, even inside a web address.",
   "limits": "Only 21 keywords; strings cap at 40 chars and comments at 48, spans are printable ASCII only, and // is always a comment, URLs too.",
   "sample": "def greet(name): return \"hi \" + name  # say hi",
-  "keywords": "code programming highlighting python javascript"
+  "keywords": "code programming highlighting python javascript",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "markdown",
   "name": "Markdown",
-  "group": "Code & dev",
+  "group": "Code & markup",
   "tech": "Axis",
   "desc": "Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange.",
   "how": "Type Markdown source and it restyles in place: hash headings grow bigger, double-star bold turns heavy, backtick code gets a band behind it, and list markers turn orange. The markers stay visible, dimmed, because the text itself never changes. Headings and spans have length caps, and italic, links and nesting are not supported.",
   "limits": "Only # and ## headings up to 36 chars and bold or code spans up to 32 chars; no italic, links or nesting.",
   "sample": "**Bold** `code`\n- item\n# heading",
-  "keywords": "markdown notes writing headings bold"
+  "keywords": "markdown notes writing headings bold",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "log",
   "name": "Log",
-  "group": "Code & dev",
+  "group": "Code & markup",
   "tech": "Colour",
   "desc": "Log levels coloured (ERROR red, WARN orange, INFO blue, DEBUG grey), timestamps dimmed.",
   "how": "Paste log lines and the level words colour by severity, errors red, warnings orange, info blue, debug grey, while timestamps dim into the background. Six uppercase level words are listed, and timestamps are recognised by shape alone. A nonsense time like 99:99:99 dims just the same.",
   "limits": "Only 6 uppercase level words; timestamps are shape-only, so 99:99:99 dims too.",
   "sample": "08:52:43 ERROR connection failed, 08:52:44 INFO retrying",
-  "keywords": "logs debugging server timestamps"
+  "keywords": "logs debugging server timestamps",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "diff",
   "name": "Diff",
-  "group": "Code & dev",
+  "group": "Code & markup",
   "tech": "Colour",
   "desc": "Diff colouring: +/− lines green/red (spaced or real +added/−removed at line start), @@ hunks purple, file headers bold.",
   "how": "Type diff lines and additions turn green, removals red, hunk headers purple and file headers bold. A plus or minus at the start of a line colours the rest of that line, carried along by invisible state twins, up to a forty-eight character cap. Ordinary prose with a plus sign can colour too, because the font only sees characters.",
   "limits": "Segments cap at 48 chars, ASCII only; unspaced markers need a letter at line start (+} and space-indented lines missed, a line starting -word colours), while prose a + b still colours.",
   "sample": "@@ -1,2 +1,2 @@\n-old line\n+new line",
-  "keywords": "diff git patch review changes"
+  "keywords": "diff git patch review changes",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "semver",
   "name": "SemVer",
-  "group": "Code & dev",
+  "group": "Code & markup",
   "tech": "Colour",
   "desc": "Version segments coloured major/minor/patch; prerelease orange, build metadata grey.",
   "how": "Type a version number like v1.4.2 and its segments colour separately for major, minor and patch, with prerelease tags orange and build metadata grey. The rules read the dot-separated shape, one or two digits per segment, and recognise alpha, beta and rc tags. Longer segments and other tags stay plain.",
   "limits": "Segments are 1–2 digits only, leading zeros still colour, and only alpha, beta and rc prerelease tags are recognised.",
   "sample": "v1.4.2 2.0.0-rc.1+build.5",
-  "keywords": "semver version release prerelease"
+  "keywords": "semver version release prerelease",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "ipguard",
   "name": "IPGuard",
-  "group": "Code & dev",
+  "group": "Identifiers & encodings",
   "tech": "Colour",
   "desc": "IPv4 octets, MAC pairs and UUID groups coloured; invalid octet over 255 red.",
   "how": "Type an IPv4 address, a MAC address or a UUID and its parts colour in groups; an octet over 255 flags red as invalid. The shapes are recognised from their digits and separators, and each group swaps to a coloured twin. IPv6 is not covered, leading zeros pass, and a time-like string can colour as a MAC address.",
   "limits": "IPv4, MAC and UUID only, no IPv6; leading zeros pass and a time-like string can colour as a MAC.",
   "sample": "192.168.0.1 10.0.0.256",
-  "keywords": "ip mac uuid address network validation"
+  "keywords": "ip mac uuid address network validation",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "elements",
   "name": "Elements",
-  "group": "Science",
+  "group": "Science & reference",
   "tech": "Annotation",
   "desc": "Element symbols coloured by group with atomic number above; formulas chain.",
   "how": "1. Type a chemical formula like H2O, NaCl or C6H12O6.\n2. Each element symbol colours by its group, with its atomic number small above it.\n3. The 39 listed symbols are matched case-sensitively and chain through a formula one after another.\n4. Ordinary words that spell a symbol, like He or Be, colour too.",
   "limits": "Only 39 listed symbols, case-sensitive; symbol-words like He and Be colour, and NASA colours its N.",
   "sample": "H2O NaCl C6H12O6 Fe Au",
-  "keywords": "chemistry periodic table elements formula"
+  "keywords": "chemistry periodic table elements formula",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "dna",
   "name": "DNA",
-  "group": "Science",
+  "group": "Science & reference",
   "tech": "Colour",
   "desc": "Base letters coloured in sequence runs; start and stop codons framed.",
   "how": "Type a run of A, C, G and T letters and each base colours in sequence, with start and stop codons framed. The colouring only starts once four or more base letters run together, which keeps most ordinary text plain. RNA's U is not included, and a word like tata still reads as sequence.",
   "limits": "Only runs of 4 or more A, C, G and T letters, no RNA U, and words like tata colour as sequence.",
   "sample": "ATGACGTACGTAA",
-  "keywords": "dna sequence codon genetics bases"
+  "keywords": "dna sequence codon genetics bases",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "morse",
   "name": "Morse",
-  "group": "Science",
+  "group": "Identifiers & encodings",
   "tech": "Glyphs",
   "desc": "Morse dot/dash pattern in blue above every letter, digit, . , ? and ä ö ü ß ñ, always on.",
   "how": "1. Type letters and digits, like sos 123 radio.\n2. The Morse dot-dash pattern for each character appears in blue above it, always on.\n3. Letters a to z, digits 0 to 9, . , ? and ä ö ü ß ñ (with capitals) each have a twin shape carrying the ITU pattern.\n4. Other punctuation and accented letters have no pattern and stay plain.",
   "limits": "Only a–z, 0–9, . , ? and ä ö ü ß ñ; five- and six-symbol codes are squeezed to the glyph width, so the pattern over . and , is small.",
   "sample": "sos 123 help radio",
-  "keywords": "morse code dots dashes radio alphabet"
+  "keywords": "morse code dots dashes radio alphabet",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "braille",
   "name": "Braille",
-  "group": "Science",
+  "group": "Identifiers & encodings",
   "tech": "Glyphs",
   "desc": "Braille 2x3 cell above every letter: raised dots ink, empty pale.",
   "how": "1. Type letters, like braille reads.\n2. A Braille cell appears above each one, raised dots in ink and empty positions pale.\n3. Each letter a to z carries its two-by-three cell from the English Braille alphabet.\n4. Digits, contractions, accented letters and the capital sign are not included.",
   "limits": "English a–z cells only; no digits, contractions, accented letters or capital sign.",
   "sample": "braille reads",
-  "keywords": "braille dots tactile alphabet blind"
+  "keywords": "braille dots tactile alphabet blind",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "moon",
   "name": "Moon",
-  "group": "Science",
+  "group": "Time & place",
   "tech": "Annotation",
   "desc": "2026-2027 full/new/quarter moon dates show a phase disc above the date (approx dates).",
   "how": "1. Type a 2026 or 2027 date when the moon is full, new or at a quarter, then a space.\n2. A small phase disc appears above the date.\n3. The 99 exact phase dates are built into the font as a table, each disc pre-drawn.\n4. Neighbouring days show nothing, and the dates are approximate.",
   "limits": "Only 99 exact phase dates in 2026–2027, phase day only; neighbouring days show nothing.",
   "sample": "2026-01-03, 2026-01-18,\n2026-01-25 ",
-  "keywords": "moon phase full new quarter calendar date"
+  "keywords": "moon phase full new quarter calendar date",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "shoes",
   "name": "Shoes",
-  "group": "Everyday converters",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "EU shoe size (36-48, halves too) shows men's US/UK equivalents above.",
   "how": "1. Type an EU shoe size like EU 42 or EU42.5, then a space.\n2. The men's US and UK equivalents appear above it.\n3. Sizes 36 to 48, halves included, are precomputed from a generic men's formula.\n4. Real brands vary, so the answer can be half a size off.",
   "limits": "Only the EU42 or EU 42 form, with a generic men’s formula that can be half a size off by brand.",
   "sample": "EU 42, EU42.5, EU 45 ",
-  "keywords": "shoe size eu us uk convert trainers"
+  "keywords": "shoe size eu us uk convert trainers",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "aspect",
   "name": "Aspect",
-  "group": "Everyday converters",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Resolution shows its aspect ratio above: 1920x1080 -> 16:9.",
   "how": "1. Type a resolution like 1920x1080, then a space.\n2. Its aspect ratio, 16:9, appears above it.\n3. Thirty-seven named resolutions plus exact multiples of 13 ratios are precomputed.\n4. Other sizes, spaces around the x, or a capital X show nothing.",
   "limits": "Only 37 named resolutions plus exact multiples of 13 ratios; other sizes, spaces around x and capital X show nothing.",
   "sample": "1920x1080 1024x768 ",
-  "keywords": "resolution screen ratio 16:9 video image"
+  "keywords": "resolution screen ratio 16:9 video image",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "paper",
   "name": "Paper",
-  "group": "Everyday converters",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Paper size shows millimetres above: A4 -> 210x297 mm.",
   "how": "1. Type a paper size like A4, A3, Letter or Legal, then a space.\n2. Its size in millimetres appears above it.\n3. Fourteen sizes are built in as a table, each answer pre-drawn.\n4. Lowercase letter and legal, and sizes like A7 or DL, do not trigger.",
   "limits": "Only 14 sizes; lowercase letter and legal and sizes like A7, B6, DL and C5 do not trigger.",
   "sample": "A4    Letter \nA3    Legal ",
-  "keywords": "paper size a4 letter print dimensions mm"
+  "keywords": "paper size a4 letter print dimensions mm",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "pace",
   "name": "Pace",
-  "group": "Everyday converters",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Pace shows km/h above; heart rate coloured by zone.",
   "how": "1. Type a running pace like 5:30/km, and your speed in km/h appears above it.\n2. Type a heart rate like 150 bpm, and it colours by training zone.\n3. Paces from 3:30 to 7:00 per kilometre in 30-second steps are precomputed.\n4. Heart rates from 80 to 200 use fixed zones, and anything outside those ranges stays plain.",
   "limits": "Only paces 3:30–7:00 per km in 30-second steps and heart rates 80–200 bpm in fixed zones.",
   "sample": "5:30/km 150 bpm 185 bpm ",
-  "keywords": "running pace speed heart rate bpm zones training"
+  "keywords": "running pace speed heart rate bpm zones training",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "tempo",
   "name": "Tempo",
-  "group": "Everyday converters",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Tempo shows milliseconds per beat and per eighth note above: 120 BPM shows 500 ms · 250.",
   "how": "1. Type a tempo like 120 BPM, then a space or punctuation.\n2. The milliseconds per beat and per eighth note appear above it: 500 ms and 250 for 120.\n3. Every integer tempo from 40 to 208 is precomputed, rounded to the nearest millisecond.\n4. Lowercase bpm works too, and 120bpm without a space also triggers.",
   "limits": "Only 40–208 BPM, every integer, as “120 BPM” or “120bpm” (lowercase bpm too), once a following space or punctuation is typed; milliseconds are rounded to the nearest whole ms.",
   "sample": "72 BPM 120 BPM 174 BPM ",
-  "keywords": "music tempo bpm milliseconds delay metronome beat eighth"
+  "keywords": "music tempo bpm milliseconds delay metronome beat eighth",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "recipe",
   "name": "Recipe",
-  "group": "Everyday converters",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "US recipe quantities show metric above; bare fractions doubled.",
   "how": "1. Type a US recipe quantity like 1 cup, 2 tbsp or 350°F, then a space.\n2. The metric equivalent appears above it.\n3. Type a bare fraction like 3/4 instead, and it shows doubled, for scaling a recipe.\n4. Only listed quantities are built in; decimals, spelled-out units, fluid ounces and gas marks show nothing.",
   "limits": "Only enumerated quantities; decimals, spelled-out units, fluid ounces and gas marks show nothing, and any bare fraction doubles.",
   "sample": "1 cup 2 tbsp 350°F 3/4 ",
-  "keywords": "cooking cups tablespoons ounces oven fahrenheit conversion"
+  "keywords": "cooking cups tablespoons ounces oven fahrenheit conversion",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "timezone",
   "name": "Timezone",
-  "group": "Everyday converters",
+  "group": "Time & place",
   "tech": "Annotation",
   "desc": "Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored.",
   "how": "1. Type a whole-hour time with its zone, like 14:00 CET.\n2. The same moment in EST, PST and JST appears above it.\n3. Conversions for CET, UTC and GMT source times are precomputed, using standard time only.\n4. Daylight saving is ignored, and crossings into another day get no date marker.",
   "limits": "The source zone can only be CET, UTC or GMT, and day-boundary crossings get no date-shift marker.",
   "sample": "Call at 14:00 CET sharp.",
-  "keywords": "time zones cet utc est pst jst convert"
+  "keywords": "time zones cet utc est pst jst convert",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "allergen",
   "name": "Allergen",
-  "group": "Everyday converters",
+  "group": "Science & reference",
   "tech": "Colour",
   "desc": "EU 14 allergens in Czech and English ingredient text flag red underlined: mléko/milk, vejce/egg, arašídy/peanuts…",
   "how": "Type an ingredients list in Czech or English and allergens from the EU fourteen flag red and underlined, milk, egg, peanuts, sesame and the rest. Two hundred and sixty-eight exact word forms are listed in lower, capitalised, title and all-caps spellings, matched as whole words. Composite foods like bread or mayonnaise do not flag, plant milks flag by the word milk, and it is never a safety tool: always read the label.",
   "limits": "Only 268 listed exact forms (lowercase, Capitalised, Title Case, ALL-CAPS) flag; unlisted inflections and composite products like bread, pasta and mayonnaise do not, and plant milks/butters flag by word (coconut milk). Not a safety tool — always read the label.",
   "sample": "Ingredients: wheat flour, milk, egg, sugar, sesame, salt.",
-  "keywords": "allergen allergy ingredients food label eu czech milk gluten nuts egg"
+  "keywords": "allergen allergy ingredients food label eu czech milk gluten nuts egg",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "expiry",
   "name": "Expiry",
-  "group": "Everyday converters",
+  "group": "Time & place",
   "tech": "Colour",
   "desc": "Expiry dates colour by distance from 30 Dec 2026 (the build date): past red, within 30 days amber, later green.",
   "how": "Type an expiry date and it colours by distance from the reference date baked into the font (30 December 2026 in this release): past dates red, the reference date through 30 days later amber, later dates green. The builder calculates calendar-aware buckets from REFERENCE or --reference YYYY-MM-DD. That today never moves until the file is rebuilt. Only valid standalone dates in the two listed formats colour.",
   "limits": "“Today” is baked in as 30.12.2026 and never moves — rebuild with a new reference to update it. Only valid standalone D.M.YYYY and YYYY-MM-DD dates in 2025–2028 colour; impossible/spaced dates, glued text and malformed extended tokens such as 2026-12-30-01 stay ink. Terminal punctuation is fine.",
   "sample": "Best before 12.11.2026, 15.1.2027, 2027-06-20.",
-  "keywords": "expiry expiration date best before use by food freshness deadline"
+  "keywords": "expiry expiration date best before use by food freshness deadline",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "homophones",
   "name": "Homophones",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Annotation",
   "desc": "Confusable words coloured by set with a meaning hint above: their/there/they're, its/it's, to/too/two.",
   "how": "1. Type confusable words like their, there and they're.\n2. Each colours by its set, with a small meaning hint above it.\n3. Eight sets covering 18 words are listed, each hint carried by a twin of the first letter.\n4. The font labels what you typed; it never checks whether you picked the right word.",
   "limits": "Only 8 sets, 18 words, no all-caps forms, and it labels what was typed without checking it is the right word.",
   "sample": "Their house is over there; they're home.",
-  "keywords": "english spelling grammar confused words"
+  "keywords": "english spelling grammar confused words",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "pinyin",
   "name": "Pinyin",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Colour",
   "desc": "Mandarin vowels coloured by tone: 1 blue, 2 green, 3 orange, 4 red, neutral grey.",
   "how": "Type Mandarin pinyin with tone marks, like mā má mǎ mà, and each vowel colours by its tone, blue, green, orange, red, with unmarked vowels neutral grey. The precomposed tone vowels each have a coloured twin in the font. Czech letters like á and ě look the same to the rules and misread as tones.",
   "limits": "Precomposed tone vowels only; unmarked vowels go neutral grey and Czech á and ě misread as tones.",
   "sample": "mā má mǎ mà ma — Nǐ hǎo!",
-  "keywords": "mandarin chinese tones pronunciation"
+  "keywords": "mandarin chinese tones pronunciation",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "chords",
   "name": "Chords",
-  "group": "Language learners",
+  "group": "Science & reference",
   "tech": "Colour",
   "desc": "Chord names coloured by quality: major blue, minor purple, 7th orange, maj7 teal, dim/aug red, sus green.",
   "how": "Type chord names like C, Am, F, G7 or Cmaj7 and each colours by its quality: major blue, minor purple, seventh orange, and so on. Roots A to G with eleven suffixes are recognised by the rules and swapped to coloured twins. A bare capital letter from A to G always reads as a major chord, even in ordinary text.",
   "limits": "Roots A–G with 11 suffixes only, no 9, 6, add9 or m7b5, and a bare capital A–G always reads as a major chord.",
   "sample": "C Am F G7 Cmaj7",
-  "keywords": "music guitar harmony major minor"
+  "keywords": "music guitar harmony major minor",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "kern",
   "name": "Kern",
-  "group": "Typography",
+  "group": "Typography & font technology",
   "tech": "Colour",
   "desc": "Kerning-problem pairs (AV, To, Ly, r.) turn orange with a tick at the gap.",
   "how": "Type a kerning-problem pair like AV, To, Ly or r. and it turns orange with a tick at the gap that needs attention. Thirty-six exact-case pairs are listed in the font and matched as neighbours. The spacing itself is unchanged; the font only points at the pair.",
   "limits": "Only 36 exact-case listed pairs flag; the spacing itself is unchanged.",
   "sample": "AV VA AW WA To Ta Ly Yo r. ",
-  "keywords": "kerning pairs spacing type design"
+  "keywords": "kerning pairs spacing type design",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
  },
  {
   "slug": "ligature",
   "name": "Ligature",
-  "group": "Typography",
+  "group": "Typography & font technology",
   "tech": "Colour",
   "desc": "fi, fl, ff, ffi and ffl sequences glow green as units.",
   "how": "Type words like office, waffle or cliff and the f-sequences fi, fl, ff, ffi and ffl glow green as single units. The rules spot those exact lowercase letter runs and swap in green twins. A sequence that crosses a compound boundary still glows, because the font cannot see word structure.",
   "limits": "Lowercase f-sequences only, and a compound-boundary fi still glows.",
   "sample": "office waffle cliff fluffy ",
-  "keywords": "ligature fi fl ff type design"
+  "keywords": "ligature fi fl ff type design",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
  },
  {
   "slug": "guides",
   "name": "Guides",
-  "group": "Typography",
+  "group": "Typography & font technology",
   "tech": "Glyphs",
   "desc": "Baseline, x-height, cap, ascender and descender lines through every glyph.",
   "how": "Type anything and typographic guide lines run through every character: baseline, x-height, cap height, ascender and descender. The lines are drawn into twin shapes of each character, so they follow the text as you type. They break at spaces and symbols, and the outer lines sit at the font's line-box metrics, floating clear of the letters.",
   "limits": "Lines break at spaces, symbols and line breaks; the ascender/descender lines are the typo line-box metrics, floating clear of the glyphs, and kerning can show a hairline gap or overlap at joins.",
   "sample": "Hamburgefonstiv Agjpqy 123",
-  "keywords": "baseline x-height cap-height metrics type design"
+  "keywords": "baseline x-height cap-height metrics type design",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
  },
  {
   "slug": "contrast",
   "name": "Contrast",
-  "group": "Typography",
+  "group": "Data & graphics",
   "tech": "Annotation",
   "desc": "Hex colour pairs show their WCAG contrast verdict and ratio above.",
   "how": "1. Type two hex colours like #777777 on #FFFFFF, then a space.\n2. Their contrast verdict and ratio appear above.\n3. Only 32 foreground colours against black or white, 64 pairs, are built in and precomputed.\n4. Other pairings show nothing.",
   "limits": "Only 32 foregrounds against black or white, 64 pairs, with “ on ” or “/” and a trailing boundary.",
   "sample": "#777777 on #FFFFFF \n#555/#FFF ",
-  "keywords": "wcag contrast accessibility colour ratio"
+  "keywords": "wcag contrast accessibility colour ratio",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "emphasis",
   "name": "Emphasis",
-  "group": "Variable axes",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "*word* spans and ALL-CAPS words render extra-bold (wght 800 twins); asterisks dim.",
   "how": "Wrap a word in single asterisks, or type it in all caps, and it renders extra-bold while the asterisks dim. The bold shapes are heavier twins of each letter, and invisible state carries the bolding across the span. Star spans cap at twenty-four characters, all-caps needs at least three capitals, and double asterisks use the inner pair.",
   "limits": "Star spans cap at 24 chars and all-caps needs 3 or more capitals; double asterisks use the inner pair.",
   "sample": "This is *really* important, NEBOJ se!",
-  "keywords": "markdown bold asterisk caps weight variable"
+  "keywords": "markdown bold asterisk caps weight variable",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "magnitude-weight",
   "name": "MagnitudeWeight",
-  "group": "Variable axes",
+  "group": "Numbers & conversions",
   "tech": "Axis",
   "desc": "Numbers get bolder by size: thousands wght 600, millions wght 800.",
   "how": "Type a number and it gets bolder as it grows: thousands semibold, millions extra-bold, small numbers regular. The rules count the digits and swap in heavier twin shapes for the whole run. Everything from seven digits up shares the same top weight, and decimals bold only their whole-number part.",
   "limits": "Everything from 7 digits up is the same weight 800, and decimals bold the integer part only.",
   "sample": "42  850  12500  12500000",
-  "keywords": "numbers magnitude weight thousands millions variable"
+  "keywords": "numbers magnitude weight thousands millions variable",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Outline variants"
+  ]
  },
  {
   "slug": "heading-optical",
   "name": "HeadingOptical",
-  "group": "Variable axes",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "# lines become headings: opsz 32 + wght 700 twins, slightly larger; # dims.",
   "how": "Start a line with a hash and a space and the rest becomes a heading: bolder, slightly larger, with optical sizing, while the hash dims. Heavier, larger twin shapes carry the styling along the line, up to forty characters. It triggers anywhere in the text, not just at line starts, and a double hash does not count.",
   "limits": "Only a single “# ”, not ##, styling at most 40 chars and triggering anywhere in text, not just line starts.",
   "sample": "# Chapter heading",
-  "keywords": "markdown heading optical size opsz variable"
+  "keywords": "markdown heading optical size opsz variable",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Positioning",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "quote-slant",
   "name": "QuoteSlant",
-  "group": "Variable axes",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "Quoted text slants like italic (shear twins); quote marks dim.",
   "how": "Put text in quotes and the quoted words slant like italic while the quote marks dim. Slanted twin shapes carry the effect across the span, and straight quotes plus Czech, English, French « » (optional space inside the guillemets) and German ‚ ‘ pairs are recognised. Spans cap at thirty-two characters, and straight single quotes never trigger it.",
   "limits": "Straight quotes and Czech, English, French « » or German ‚ ‘ curly pairs, spans 1–32 chars; straight single quotes and English ‘ ’ never trigger, and only a plain space counts inside « ».",
   "sample": "Řekl „ahoj světe“ nahlas.",
-  "keywords": "quotes italic oblique slant speech variable"
+  "keywords": "quotes italic oblique slant speech variable",
+  "technologies": [
+   "Contextual (calt)",
+   "Positioning",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "whisper-shout",
   "name": "WhisperShout",
-  "group": "Variable axes",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular.",
   "how": "Type lowercase words and they whisper in a light weight; type in all caps and the words shout in black, with MixedCase staying regular. Each letter has light and heavy twins, chosen by the case pattern of the word around it. All-caps needs at least three capitals, and a capitalised sentence start stays regular.",
   "limits": "All-caps needs 3 or more capitals, sentence-start Capitalised words stay regular, and very long mixed words can leak.",
   "sample": "ticho prosím POZOR MixedCase klid",
-  "keywords": "case caps lowercase weight light black variable"
+  "keywords": "case caps lowercase weight light black variable",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Outline variants"
+  ]
  },
  {
   "slug": "code-mono",
   "name": "CodeMono",
-  "group": "Variable axes",
+  "group": "Code & markup",
   "tech": "Axis",
   "desc": "`backtick spans` render monospaced (uniform advance, wght 500); backticks dim.",
   "how": "Wrap text in backticks and it renders monospaced, every character the same width, while the backticks dim. The mono shapes are uniform-width twins of the normal letters, carried across spans of up to thirty-two characters. It is still the same typeface, so i, l and 1 stay easy to confuse.",
   "limits": "Backtick spans cap at 32 chars, double backticks use the inner pair, and it is monospaced Inter, so i, l and 1 stay confusable.",
   "sample": "Run `npm install` then `x = 42`.",
-  "keywords": "markdown code monospace backtick variable"
+  "keywords": "markdown code monospace backtick variable",
+  "technologies": [
+   "Contextual (calt)",
+   "Positioning",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "urgency",
   "name": "Urgency",
-  "group": "Variable axes",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "Urgent words (EN + CZ) swell wght 800 expanded, calm words shrink wght 300 condensed.",
   "how": "Type urgent words like urgent, deadline or now and they swell bold and wide; calm words like relax and later shrink light and narrow. A fixed English and Czech word list drives it, matched as whole words in lower, capitalised or upper case. Listed words fire in any context, and unlisted urgency stays regular.",
   "limits": "Fixed word list only, in lowercase/Capitalised/UPPER; unlisted urgency stays regular and listed words fire in any context.",
   "sample": "urgent: send it now, deadline today. relax, later, calm.",
-  "keywords": "urgent calm deadline relax weight width condensed expanded variable"
+  "keywords": "urgent calm deadline relax weight width condensed expanded variable",
+  "technologies": [
+   "Contextual (calt)",
+   "Positioning",
+   "Outline variants"
+  ]
  },
  {
   "slug": "volume",
   "name": "Volume",
-  "group": "Variable axes",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "Exclamation marks turn up the weight: word! 600, word!! 750, word!!! 900; stretched words (nooo) 800.",
   "how": "Add exclamation marks to a word and it gets louder in weight: one mark semibold, two bolder, three black. Stretched words like nooo also swell. The marks must be glued to the word, and the rules look back from the marks to choose heavier twins for the letters. A normal sentence-final mark still lifts its word a step.",
   "limits": "Marks must be glued to the word, a sentence-final ! still lifts its word to 600, and natural triples like brrr fire too.",
   "sample": "yes! yes!! yes!!! nooo pleeease",
-  "keywords": "exclamation shout loud repeated letters weight variable"
+  "keywords": "exclamation shout loud repeated letters weight variable",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Outline variants"
+  ]
  },
  {
   "slug": "era",
   "name": "Era",
-  "group": "Variable axes",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "Years wear their age: before 1900 light and small, 1900s regular, 2000s semibold, 2020s extra-bold.",
   "how": "Type a year and it wears its age: before 1900 light and small, the 1900s regular, the 2000s semibold, the 2020s extra-bold. The rules read any four-digit number as a year and pick twins of the matching weight and size. That includes prices and quantities, and years from 2100 stay regular.",
   "limits": "Any four-digit number reads as a year, so 1500 Kč goes light; 2100 and later stay regular.",
   "sample": "1348  1918  1989  2010  2026",
-  "keywords": "year history date age weight optical size variable"
+  "keywords": "year history date age weight optical size variable",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants"
+  ]
  },
  {
   "slug": "price-weight",
   "name": "PriceWeight",
-  "group": "Variable axes",
+  "group": "Numbers & conversions",
   "tech": "Axis",
   "desc": "Prices get heavier as they get bigger: under 100 light, hundreds semibold, thousands bold, ten-thousands black.",
   "how": "Type a price with its currency, like 50 Kč or 5000 €, and it gets heavier as the amount grows, from light under a hundred to black in the ten-thousands. The rules read the amount in front of a recognised currency symbol and swap in twins of the matching weight. Plain numbers without a currency stay regular.",
   "limits": "Only Kč/€/$/£ count (not CZK or korun), grouped and decimal amounts included; plain numbers stay regular.",
   "sample": "50 Kč  500 Kč\n5000 Kč  50000 Kč",
-  "keywords": "price money currency amount koruna euro weight variable"
+  "keywords": "price money currency amount koruna euro weight variable",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants"
+  ]
  },
  {
   "slug": "question-doubt",
   "name": "QuestionDoubt",
-  "group": "Variable axes",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "Doubt words (maybe, perhaps, asi, možná…) and every ? lean light and slanted (wght 300, shear); other words stay upright.",
   "how": "Type doubt words like maybe, perhaps or possibly, and they lean light and slanted, question marks included, while other words stand upright. Nine listed words in lower, capitalised or all-caps forms get slanted light twins. The slant is a simple shear, a lean, rather than a true italic design.",
   "limits": "Only the nine listed doubt words in lower/Capitalised/ALL-CAPS forms; shear is an oblique, not a true italic.",
   "sample": "maybe perhaps possibly? asi možná?",
-  "keywords": "doubt question slant italic oblique light uncertainty czech variable"
+  "keywords": "doubt question slant italic oblique light uncertainty czech variable",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants"
+  ]
  },
  {
   "slug": "formality",
   "name": "Formality",
-  "group": "Variable axes",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "Formal words stand wide and semibold (wght 600, opsz 32, expanded); slang squeezes in light and condensed.",
   "how": "Type formal words like therefore or sincerely and they stand wide and semibold; slang like yeah, gonna and lol squeezes in light and narrow. Seventeen listed words drive the effect, matched as whole words, with the width faked by horizontal scaling rather than a true width axis. Short words like jo and cool fire in any sense.",
   "limits": "Only the 17 listed formal/slang words; width is horizontal scaling, not a true width axis, and “jo”/“cool” fire in any sense.",
   "sample": "therefore sincerely vážený / yeah gonna lol jo hele fakt",
-  "keywords": "formality register formal slang width condensed expanded optical variable czech"
+  "keywords": "formality register formal slang width condensed expanded optical variable czech",
+  "technologies": [
+   "Contextual (calt)",
+   "Positioning",
+   "Outline variants"
+  ]
  },
  {
   "slug": "reading-level",
   "name": "ReadingLevel",
-  "group": "Variable axes",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "Short words (≤3 letters) light, long words (9+) semibold mono-spaced; mid-length regular — length you can see.",
   "how": "Type a sentence and word length becomes visible: short words of three letters or fewer are light, long words of nine or more are semibold and mono-spaced, the middle stays regular. The rules count letters in each word and choose twins accordingly. Hyphens, apostrophes and digits split words, and each part is judged alone.",
   "limits": "Hyphens/apostrophes/digits split words and each part is judged alone; mono is uniform-advance Inter, so long words run wide.",
   "sample": "a cat sat, photosynthesis complicated",
-  "keywords": "reading word length mono monospace light difficulty variable"
+  "keywords": "reading word length mono monospace light difficulty variable",
+  "technologies": [
+   "Contextual (calt)",
+   "Positioning",
+   "Outline variants"
+  ]
  },
  {
   "slug": "temperature-weight",
   "name": "TemperatureWeight",
-  "group": "Variable axes",
+  "group": "Numbers & conversions",
   "tech": "Axis",
   "desc": "Temperatures step by heat: freezing light-condensed, cool regular, warm semibold, hot black-expanded. No colour.",
   "how": "Type a temperature like -5°C or 36°C and its weight steps with the heat, freezing light and narrow, hot black and wide, with no colour at all. The integer part decides the bucket, and Fahrenheit values are converted to the matching Celsius bucket. Plain numbers without a degree unit stay regular.",
   "limits": "Bucket by integer part (25.9°C is warm); °F converted to Celsius-equivalent buckets; plain numbers without °C/°F stay regular.",
   "sample": "-5°C  8°C  21°C  36°C",
-  "keywords": "temperature celsius fahrenheit weight width hot cold variable"
+  "keywords": "temperature celsius fahrenheit weight width hot cold variable",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Positioning",
+   "Outline variants"
+  ]
  },
  {
   "slug": "spreadsheet",
   "name": "Spreadsheet",
-  "group": "Data & tables",
+  "group": "Math & computation",
   "tech": "Annotation",
   "desc": "Two-cell spreadsheet: A1=5 B1=3 SUM(A1:B1) evaluates in a pill above.",
   "how": "1. Type a tiny spreadsheet exactly as A1=5 B1=3 SUM(A1:B1), then a space.\n2. The result evaluates in a pill above the formula.\n3. Only cells A1 and B1 with single-digit values, and SUM or PRODUCT over that range, are built in.\n4. Exact capitals and spacing are required, so it is a party trick, not a spreadsheet.",
   "limits": "Only cells A1 and B1 with single-digit values and SUM or PRODUCT over A1:B1, exact caps and spacing.",
   "sample": "A1=5 B1=3 SUM(A1:B1) ",
-  "keywords": "spreadsheet cells sum product formula excel"
+  "keywords": "spreadsheet cells sum product formula excel",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "qr",
   "name": "QR",
-  "group": "Codes & scanning",
+  "group": "Identifiers & encodings",
   "tech": "Annotation",
   "desc": "Real scannable QR codes above twelve typed payload words (qr:displaay, qr:wifi...).",
   "how": "1. Type one of the 12 payload words, like qr:displaay, then a space.\n2. A real scannable QR code appears above it.\n3. Each code is drawn into the font in advance, so the text underneath stays a short word.\n4. The text needs to be roughly 72 point or larger for a phone to scan the code.",
   "limits": "Only the 12 exact lowercase payloads with a trailing boundary, and the code needs roughly 72 pt or larger text to scan.",
   "sample": "qr:displaay ",
-  "keywords": "qr code scan payload wifi url"
+  "keywords": "qr code scan payload wifi url",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "barcode",
   "name": "Barcode",
-  "group": "Codes & scanning",
+  "group": "Identifiers & encodings",
   "tech": "Annotation",
   "desc": "Any EAN-13 renders its real barcode above; check digit green when valid, red when not.",
   "how": "1. Type any 13-digit EAN-13 number, with a boundary before and after it.\n2. Its real barcode renders above it.\n3. The check digit turns green when valid and red when not, with invisible state carrying the checksum along.\n4. Hyphens and internal spaces are not accepted.",
   "limits": "Any EAN-13 works but needs a boundary character before and after the 13 digits; no UPC, EAN-8, hyphens or internal spaces.",
   "sample": "EAN 5901234123457 ",
-  "keywords": "ean barcode check digit scan isbn"
+  "keywords": "ean barcode check digit scan isbn",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "calendar",
@@ -1367,73 +1902,124 @@ const EXPERIMENTS = [
   "how": "1. Type a year and month like 2026-01, then a space.\n2. A mini month grid appears above it, with weekends tinted.\n3. The 24 months from January 2026 to December 2027 are pre-drawn in the font.\n4. There is no today highlight, holidays or week numbers.",
   "limits": "Only exact YYYY-MM for the 24 months, after a trailing boundary; no today highlight, holidays or week numbers.",
   "sample": "2026-01 ",
-  "keywords": "calendar month grid weekends dates"
+  "keywords": "calendar month grid weekends dates",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "fen",
   "name": "FEN",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "Chess board drawn above a FEN string or fen: code (8 table positions).",
   "how": "1. Type fen:start, then a space.\n2. A chess board with the pieces in place is drawn above the text.\n3. The table positions, plus the full start position written out, are built in and pre-drawn.\n4. Side to move, castling rights and move counters are not shown.",
   "limits": "Only the 8 table positions or the full start FEN verbatim; side to move, castling and counters are not shown.",
   "sample": "fen:start ",
-  "keywords": "chess fen board position"
+  "keywords": "chess fen board position",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "abc-music",
   "name": "ABCMusic",
-  "group": "Games & play",
+  "group": "Science & reference",
   "tech": "Annotation",
   "desc": "Typed notes render on a treble staff above the text; rhythm ignored.",
   "how": "1. Type at least two note names separated by spaces, like C D E F G A B c, then a space.\n2. The notes appear on a treble staff above the text.\n3. Each note carries its notehead at the right height on the staff.\n4. Only natural notes in two octaves work; rhythm, accidentals, rests and chords are ignored.",
   "limits": "Only natural notes in octaves 4–5, at least two space-separated; no accidentals, rests, chords or bar lines.",
   "sample": "C D E F G A B c ",
-  "keywords": "abc music notation staff notes melody"
+  "keywords": "abc music notation staff notes melody",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "sudoku",
   "name": "Sudoku",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Glyphs",
   "desc": "9-digit rows in grid cells; duplicate digits in the row flag red.",
   "how": "1. Type a nine-digit Sudoku row with a space before and after it; a row at the start of the text needs a leading space.\n2. The digits sit in grid cells.\n3. Duplicate digits in the row flag red, compared against the others in that row.\n4. Columns and boxes are never checked, so a clean row can still break the puzzle.",
   "limits": "Rows only, columns and boxes unchecked: exactly 9 digits with a boundary before and after, so a row at text start needs a leading space.",
   "sample": " 530070000 \n 112233445 ",
-  "keywords": "sudoku grid duplicate row puzzle"
+  "keywords": "sudoku grid duplicate row puzzle",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "wordle",
   "name": "Wordle",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Colour",
   "desc": "GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs).",
   "how": "1. Type a guess and answer pair like CRANE/SLATE, then a space.\n2. The guess colours green, yellow and grey exactly as in the game.\n3. Guess first, answer second: only 20 table pairs are built in, each colouring precomputed.\n4. Any other pair shows nothing, because the font cannot compare arbitrary words letter by letter.",
   "limits": "Only the 20 table pairs, guess first, with a trailing boundary and no attached letter, digit, underscore or slash before the guess. An invalid longer guess such as XCRANE/SLATE stays plain.",
   "sample": " CRANE/SLATE \n SPEED/ERASE ",
-  "keywords": "wordle guess answer tiles game"
+  "keywords": "wordle guess answer tiles game",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "csvchart",
   "name": "CSVChart",
-  "group": "Data & tables",
+  "group": "Data & graphics",
   "tech": "Annotation",
   "desc": "label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens.",
   "how": "1. Type label,number pairs like Jan,10 Feb,40 Mar,70, with no space after the comma.\n2. Columns grow above the numbers on a fixed 0–100 scale.\n3. Heights are bucketed by tens and pre-drawn above each number.\n4. Integers only, and any prose word followed by a comma and number will chart too.",
   "limits": "Integers only with no space after the comma and letter-only labels; any prose word,number triggers.",
   "sample": "Jan,10 Feb,40 \nMar,70 May,100 ",
-  "keywords": "csv bar chart data columns table"
+  "keywords": "csv bar chart data columns table",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "data-plot",
   "name": "DataPlot",
-  "group": "Data & tables",
+  "group": "Data & graphics",
   "tech": "Glyphs",
   "desc": "Closed data expressions become inline bars, continuous sparklines and percentage rings.",
   "how": "1. Type bars[20,55,80], line[10,40,25] or ring[73] — the closing bracket completes the chart.\n2. The font converts the integer tokens into chart glyphs, not an image or a JavaScript-rendered graph.\n3. Disable the smart layer to see or edit the original expression; re-enable it to restore the charts. Copying always returns the original text. Inspired by the inline chart-font concept of Datatype, with a different syntax and independently drawn graphs.",
   "limits": "Lowercase bars, line or ring; no spaces inside brackets, signs, decimals or leading zeroes. Bars/line accept 1–12 values from 0 to 100; ring accepts one. Bars and rings show integer values, line rounds to the nearest 5 percentage points. Malformed or unfinished expressions stay literal. Expressions must shape in one run; wrapping or style breaks can interrupt them. The charts have no colour palette.",
   "sample": "bars[20,55,80,40,100]\nline[10,40,25,90,65]\nring[73]",
-  "keywords": "datatype chart data bars bar line sparkline donut ring percentage font native graph"
+  "keywords": "datatype chart data bars bar line sparkline donut ring percentage font native graph",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Positioning"
+  ]
+ },
+ {
+  "slug": "pixelcanvas",
+  "name": "PixelCanvas",
+  "group": "Data & graphics",
+  "tech": "Glyphs",
+  "desc": "Type 64 digits into a closed expression and the font paints an 8 × 8 pixel image.",
+  "how": "1. Enter pix[00033000/00333300/00333300/11033110/21111112/22211222/00233000/00033000].\n2. Each row has eight digits and maps 0, 1, 2 and 3 to four palette colours. The closing bracket completes the image.\n3. Turn the smart layer off to edit the source digits, then turn it back on. Copying returns the original text.\n4. OpenType contextual substitutions assemble the 64 positioned tiles; no script or pre-drawn image is used.",
+  "limits": "Exactly eight rows of eight digits (0–3), joined by slashes, in lowercase pix[…]. No internal spaces; letters, digits or underscore immediately outside the token prevent activation. Malformed tokens stay literal. Shape in one horizontal left-to-right run; line/style breaks can interrupt the image. COLRv0 supplies colour, with distinct monochrome patterns as a fallback.",
+  "sample": "pix[00033000/00333300/00333300/11033110/21111112/22211222/00233000/00033000]",
+  "keywords": "pixel art raster sprite icon canvas grid drawing colour tile image data",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
  },
  {
   "slug": "worldmap",
@@ -1444,7 +2030,12 @@ const EXPERIMENTS = [
   "how": "1. Type a city name like London, New York or Tokyo, then a space.\n2. A dotted world map appears above it, with a red dot where the city is.\n3. Twenty-three exact capitalised name forms for 21 cities are built in, each map pre-drawn.\n4. Unlisted cities show nothing.",
   "limits": "Only 23 exact capitalised name forms for 21 cities, after a trailing boundary.",
   "sample": "Praha, London, New York, Tokyo ",
-  "keywords": "map city geography world travel"
+  "keywords": "map city geography world travel",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "timeline",
@@ -1455,502 +2046,814 @@ const EXPERIMENTS = [
   "how": "1. Type years like 1969, 1989 and 2026.\n2. Each plots a marker on a shared 1900–2030 axis above the text, so the gaps between events show.\n3. Any standalone number in that range reads as a year.\n4. Markers snap to the nearest five years, so one can sit up to two years from its true spot.",
   "limits": "Any standalone number in 1900–2030 plots as a year, snapped to 5 years so up to 2 years off.",
   "sample": "1969 1989 2004 2026 ",
-  "keywords": "timeline year history axis dates"
+  "keywords": "timeline year history axis dates",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "periodic",
   "name": "Periodic",
-  "group": "Science",
+  "group": "Science & reference",
   "tech": "Annotation",
   "desc": "Element symbol summons a mini periodic table above it, its cell highlighted.",
   "how": "1. Type an element symbol like H, He, Fe or Au, then a space.\n2. A mini periodic table appears above it, with that element's cell highlighted.\n3. Thirty-two symbols in exact case are built in, each table pre-drawn.\n4. Formulae like Fe2O3 do not trigger it, and there is no f-block row.",
   "limits": "Only 32 symbols in exact case with a trailing boundary, so formulae like Fe2O3 do not trigger, and there is no f-block row.",
   "sample": "H He Fe Cu Au ",
-  "keywords": "chemistry elements periodic table science"
+  "keywords": "chemistry elements periodic table science",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "phrasebook",
   "name": "Phrasebook",
-  "group": "Language learners",
+  "group": "Reading & languages",
   "tech": "Annotation",
   "desc": "119 known English travel phrases get a Czech gloss above every word, interlinear-style.",
   "how": "1. Type one of the 119 known English travel phrases, like where is the station., ending with a boundary.\n2. A Czech gloss appears above every word, interlinear-style.\n3. Each phrase is stored whole in the font, with every word's first letter carrying its gloss.\n4. Any other wording glosses nothing.",
   "limits": "Only 119 exact phrases with single spaces, first word capitalised or not; other words never gloss, and a few glosses use the masculine form.",
   "sample": "where is the station.\nthe bill please.\nhelp me please.",
-  "keywords": "czech english translation gloss phrases travel language"
+  "keywords": "czech english translation gloss phrases travel language",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "selfspecimen",
   "name": "SelfSpecimen",
-  "group": "Typography",
+  "group": "Typography & font technology",
   "tech": "Annotation",
   "desc": "A feature list that demonstrates itself: ligature, kerning, tabular, fractions, smallcaps, colour, smart.",
   "how": "1. Type a feature word like ligature, kerning, tabular, fractions, smallcaps, colour or smart, then a space.\n2. The word demonstrates itself above the text.\n3. Eight keyword forms are built in, each demonstration pre-drawn.\n4. The fi and AV shown are artwork, not live ligature or kerning.",
   "limits": "Only 8 keyword forms, and the fi and AV shown are artwork, not live ligature or kerning.",
   "sample": "ligature kerning tabular fractions smallcaps colour smart ",
-  "keywords": "specimen features ligature kerning colour meta"
+  "keywords": "specimen features ligature kerning colour meta",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "Positioning",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "price-per-unit",
   "name": "PricePerUnit",
-  "group": "Everyday converters",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Pack quantity and price show the unit price above: 500 g 89 Kč -> 178 Kč/kg, 750 ml 59 Kč -> 78,7 Kč/l.",
   "how": "1. Type a pack quantity and price like 500 g 89 Kč or 750 ml 59 Kč, then a space.\n2. The unit price appears above: 178 Kč per kilo, 78,7 Kč per litre.\n3. Seventeen quantities with listed koruna prices, or whole-euro prices, are precomputed and rounded to a tenth.\n4. The exact spaced form is required.",
   "limits": "Only 17 quantities (100-750 g, 1-2 kg, 250-750 ml, 1-2 l) with 38 listed Kč prices (9-499) or whole-euro prices (1-20, 25, 30 €), exact spaced form with decimal comma, after a trailing boundary; unit price rounded to 0,1.",
   "sample": "500 g 89 Kč  250 g 45 Kč \n750 ml 59 Kč ",
-  "keywords": "price per kilo unit price grocery shopping koruna euro kg litre cena srovnání"
+  "keywords": "price per kilo unit price grocery shopping koruna euro kg litre cena srovnání",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "scale-bar",
   "name": "ScaleBar",
-  "group": "Everyday converters",
+  "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Architectural scale plus a measurement on the drawing shows the real length above: 1:50 4 cm -> 2 m.",
   "how": "1. Type an architectural scale and a measurement on the drawing, like 1:50 4 cm, then a space.\n2. The real length, 2 m, appears above.\n3. Six scales with whole or half centimetres, or millimetres in 5 mm steps, are precomputed, scale first.\n4. Metres are rounded to the centimetre.",
   "limits": "Only scales 1:20, 1:25, 1:50, 1:75, 1:100 and 1:200 with whole/half cm (0,5-20) or mm in 5 mm steps to 100, scale first, after a trailing boundary; metres rounded to the centimetre.",
   "sample": "1:50 4 cm  1:20 40 mm \n1:100 7,5 cm ",
-  "keywords": "architecture scale plan drawing building metres blueprint měřítko půdorys"
+  "keywords": "architecture scale plan drawing building metres blueprint měřítko půdorys",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "life",
   "name": "Life",
-  "group": "Wild",
+  "group": "Math & computation",
   "tech": "Annotation",
   "desc": "A row of 10 Life cells evolves above itself: three generations stacked, green blocks for live cells and faint frames for dead ones, over the typed # and . row.",
   "how": "1. Type a row of exactly ten cells, # for alive and . for dead, then a space or punctuation.\n2. The row evolves above itself: three generations stacked, green blocks for live cells and faint frames for dead ones.\n3. The font runs Conway's Game of Life itself, with invisible state remembering each cell and its neighbours.\n4. Only the centre row of each generation is drawn, so cells born above or below stay hidden even though they affect what happens next.",
   "limits": "Exactly 10 cells followed by a space or punctuation, and the stack shows only the centre row of each generation, so cells born above or below the typed row are hidden (they still affect later generations). A letter or digit glued to the left blocks it.",
   "sample": "...###.... \n\n ..#####... ",
-  "keywords": "game of life conway cells generations blinker automaton simulation"
+  "keywords": "game of life conway cells generations blinker automaton simulation",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "brainfuck",
   "name": "Brainfuck",
-  "group": "Wild",
+  "group": "Math & computation",
   "tech": "Annotation",
   "desc": "A tiny Brainfuck interpreter in the font: + - > < . on a 2-cell tape, output digits appearing above each dot.",
   "how": "1. Type a Brainfuck program using + - > < and . with no spaces, like ++++.>++., then a space or punctuation.\n2. The font runs the program, and output digits appear in purple above each dot, so that example prints 42.\n3. Invisible state carries the whole machine: which of the two tape cells the pointer is on, and both cell values.\n4. Values wrap from 9 to 0, the pointer clamps at the ends, programs cap at 32 commands, and a leading dot prints nothing.",
   "limits": "Only 2 cells holding wrapping digits 0–9, the pointer clamps at both ends of the tape, no loops or input, programs cap at 32 commands and need a following space or punctuation to run; a leading dot, before any other command, prints nothing.",
   "sample": "++++.>++. ++>+++.<. ",
-  "keywords": "brainfuck interpreter esolang tape program code turing"
+  "keywords": "brainfuck interpreter esolang tape program code turing",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "haiku",
   "name": "Haiku",
-  "group": "Wild",
+  "group": "Writing & proofing",
   "tech": "Annotation",
   "desc": "English haiku lines count themselves: syllable count above each word, green 5✓/7✓ verdicts, red cross when a line misses.",
   "how": "1. Type an English haiku line from common words, ending with punctuation.\n2. Each word shows its syllable count above it.\n3. The line total is judged: green 5 or 7 with a tick, or a red cross with the total when it misses.\n4. Only about 204 dictionary words count, and an unknown word breaks its line, which is how you spot the culprit.",
   "limits": "Only 204 dictionary words count, lowercase or Capitalised, separated by single spaces — an unknown word breaks its line (no counts or verdict after it). A complete word at end of text shows its count but no verdict; totals cap at 8✗, and a trailing space shows a verdict only at 5, 7 or 8, so end a line with punctuation (mid-line punctuation is judged as a line end).",
   "sample": "mist on the river,\ncaterpillar waterfall,\nbeautiful moonlight.",
-  "keywords": "haiku poetry syllables english counting verse"
+  "keywords": "haiku poetry syllables english counting verse",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "stego",
   "name": "Stego",
-  "group": "Wild",
+  "group": "Identifiers & encodings",
   "tech": "Glyphs",
   "desc": "Lowercase text secretly carries the word HELLO in near-identical letter variants; add a question mark and the font confesses its bits.",
   "how": "1. Type ordinary lowercase text, and it secretly carries the word HELLO.\n2. Each letter is swapped for a near-identical twin, plain for a 0 bit and a touch heavier and raised for a 1 bit.\n3. Add a question mark, and the font confesses: the bit above each letter appears in blue and HELLO floats above the question mark.\n4. The reveal reaches exactly 24 characters back, and copying the sentence gives plain text with no payload.",
   "limits": "Only scoped lowercase letters (a–z plus Czech diacritics) carry and reveal bits — spaces and punctuation advance the pattern but show no bit, and capitals, digits and other unscoped characters restart it. The reveal reaches exactly 24 glyphs back from the question mark, and the hidden word is fixed in the font. Any question mark confesses, even a lone one, and HELLO floats above it however short the carrier text was.",
   "sample": "the forest sleeps?",
-  "keywords": "steganography hidden message secret bits encoding"
+  "keywords": "steganography hidden message secret bits encoding",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "gravity",
   "name": "Gravity",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Glyphs",
   "desc": "Each successive letter of a word falls lower and tips further, accelerating, then the next word starts back on the baseline; punctuation glued to a word falls with it.",
   "how": "Type a word and each successive letter falls lower and tips further than the one before, accelerating like a dropped object, until the next word starts back on the baseline. Punctuation glued to a word falls with it, so a sentence-final full stop lands low too. Every letter has seven pre-drawn falling twins, and the rules pass the fall stage from letter to letter along the word. Any other non-letter resets the fall, and the drop caps at the eighth letter so long words level out at the bottom.",
   "limits": "Only ASCII + Czech letters fall (ä/ß restart the fall); glued . , ! ? ; : fall with the word, but any other non-letter (space, apostrophe, hyphen, digit, closing quote or bracket) resets it, and the drop caps at the eighth letter so long words level out at the bottom.",
   "sample": "Everything falls down eventually.",
-  "keywords": "gravity falling drop tumble baseline playful"
+  "keywords": "gravity falling drop tumble baseline playful",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Positioning",
+   "Outline variants"
+  ]
+ },
+ {
+  "slug": "pathwriter",
+  "name": "PathWriter",
+  "group": "Expressive type",
+  "tech": "Glyphs",
+  "desc": "Steer the baseline of your text with arrows; genuine OpenType cursive attachment joins letters and a continuous rail.",
+  "how": "1. Type path[Hello ↗world ↘again].\n2. ↗ rises with each following character, → stays level, and ↘ falls. Text starts level unless it begins with an arrow.\n3. Glyphs follow a connected rail; arrows disappear from the drawing but remain in the copied text.\n4. Change the directions or disable contextual alternates to see the raw text.",
+  "limits": "1–24 tokens inside path[...], ASCII letters, digits, spaces and ↗ → ↘ only. Start with a letter, digit or arrow; finish with a letter or digit. Consecutive arrows select the last direction. Height clamps at ±6 steps; commands still change direction. Complete expression must shape in one text run. Requires standard GPOS cursive attachment.",
+  "sample": "path[Hello ↗world ↘again]",
+  "keywords": "pathwriter cursive attachment gpos baseline text path direction rail drawing typography finite state",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "Custom GPOS",
+   "Outline variants"
+  ]
  },
  {
   "slug": "wave",
   "name": "Wave",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Glyphs",
   "desc": "Text rides a continuous sine wave across spaces; an exclamation mark raises the amplitude, and only a full stop or question mark calms it again.",
   "how": "Type a sentence and the text rides a continuous sine wave, each character a step further along the wave, across spaces too. An exclamation mark raises the amplitude for the rest of the sentence, and only a full stop or question mark calms it back down. Every character has twins for the eight wave phases in calm and loud versions, and invisible state passes the phase and loudness from character to character. A wrapped or forced line break resets both, and three exclamation marks are no higher than one.",
   "limits": "Only the 111 listed characters ride the wave (anything else resets phase and amplitude), amplitude is a two-step switch — !!! is no higher than ! — and a wrapped or forced line break resets phase and amplitude.",
   "sample": "Calm sea, small waves. Suddenly huge! Ride it home. Calm again.",
-  "keywords": "wave sine baseline undulating exclamation amplitude playful"
+  "keywords": "wave sine baseline undulating exclamation amplitude playful",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Positioning",
+   "Outline variants"
+  ]
  },
  {
   "slug": "erosion",
   "name": "Erosion",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Axis",
   "desc": "The word time (or Czech čas) wears away each time it returns — lighter, paler, jittering apart — until the fifth is barely there; both share one count.",
   "how": "Type the word time again and again in one line and it wears away each time it returns: lighter, paler, letters jittering apart, until the fifth is barely there. The count caps at five, so a sixth looks like the fifth. Invisible state twins carry the count through the text from word to word, and each occurrence swaps to the next pre-drawn erosion stage. Only the exact forms time and Time count, bounded by space or punctuation on both sides, and a line break, wrapped or forced, resets the count.",
   "limits": "Only the exact forms time/Time and čas/Čas are tracked (times, timed, TIME, časy, ČAS never count and never reset the count), bounded by space or punctuation on both sides (start and end of text count), the count is shared between the two languages and caps at five, and unscoped characters or a line break — wrapped or forced — reset it.",
   "sample": "time time time time",
-  "keywords": "repetition decay time english weight fading"
+  "keywords": "repetition decay time english weight fading",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Outline variants",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "turtle",
+  "name": "Turtle",
+  "group": "Data & graphics",
+  "tech": "Glyphs",
+  "desc": "Type commands and draw a continuous geometric path on a 7×7 grid using font-native finite-state substitutions.",
+  "how": "1. Type turtle[FFLFRF] or turtle[F F L F R F].\n2. F moves one point forward; L and R turn 90° without moving. Start in the centre, facing right.\n3. The starting dot, path and final heading are drawn by overlaid glyphs; a cross marks a blocked step at an edge.\n4. Change the commands to draw your own path, or turn contextual alternates off to see the raw text.",
+  "limits": "1–24 uppercase F/L/R commands, all compact or all separated by a single space; no mixed spacing. A blocked F stays at the edge; subsequent turns still work. Invalid or word-attached expressions remain literal. Shape the complete expression in one text run.",
+  "sample": "turtle[FFLFRF]",
+  "keywords": "turtle logo drawing plotter geometry path finite state machine pen commands grid",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning"
+  ]
  },
  {
   "slug": "maze",
   "name": "Maze",
-  "group": "Wild",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "Type a seed (1–20, maze, labyrinth) and a solvable 9×9 maze appears above it, green entry, red exit.",
   "how": "1. Type a seed, a number from 1 to 20 or the word maze or labyrinth, with a boundary before it and a space or punctuation after.\n2. A solvable 9×9 maze appears above it, green entry at the top and red exit at the bottom.\n3. The 22 mazes were generated and checked solvable when the font was built, and each seed always draws the same maze.\n4. Seeds typed close together overlap, because a maze is wider than a digit.",
   "limits": "Only the 22 listed seeds draw (21, 007, Maze, mazes stay plain): a seed glued to a letter or digit stays plain, and 7:30, 7.30 and 1,000 draw nothing, and the maze is wider than a digit seed, so seeds typed close together overlap.",
   "sample": "7 13 maze ",
-  "keywords": "maze labyrinth puzzle seed game"
+  "keywords": "maze labyrinth puzzle seed game",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "sort",
   "name": "Sort",
-  "group": "Wild",
+  "group": "Math & computation",
   "tech": "Annotation",
   "desc": "Digits 1–4 bubble-sort themselves above the numbers: one bar row per swap, the swapped pair highlighted orange, and already-sorted 1234 shows a single green row.",
   "how": "1. Type the digits 1, 2, 3 and 4 in any order, each exactly once, then a space or punctuation.\n2. They bubble-sort themselves above the numbers, one bar row per swap.\n3. The swapped pair is highlighted orange, with the sorted row on top.\n4. Already-sorted 1234 shows a single green row, and reverse order 4321 needs six swaps, so its stack grows tall.",
   "limits": "Only the digits 1, 2, 3, 4 each exactly once, followed by a space or punctuation; a digit or letter glued to the left blocks it, and reverse order 4321 grows a tall 6-row stack that protrudes above the line.",
   "sample": "3142 2413 ",
-  "keywords": "bubble sort algorithm bars swaps sorting visualisation numbers"
+  "keywords": "bubble sort algorithm bars swaps sorting visualisation numbers",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "melt",
   "name": "Melt",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Glyphs",
   "desc": "Words sag, squash, warm to ember orange and grow amber drips as they go, vowels melting first; the next word starts solid.",
   "how": "Type a sentence and every word melts as it goes: each successive letter sits lower, squashes, warms from ink through brown to ember orange and grows a longer amber drip underneath. Vowels melt two stages ahead of their position, so they are already dripping while the consonants are only softening. The rules pass the melt stage from letter to letter along the word, and the next word starts solid again.",
   "limits": "Only ASCII + Czech letters melt (ä/ß stay solid and restart the melt); apostrophes, hyphens and digits are boundaries, so don't and well-known melt in two pieces; the melt caps at the eighth letter, so long words level out fully liquid; closing quotes and brackets stay on the baseline.",
   "sample": "Warm sunshine slowly melts frozen butter and honey.",
-  "keywords": "melt dripping sagging liquid heat vowels playful"
+  "keywords": "melt dripping sagging liquid heat vowels playful",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Positioning",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "freeze",
   "name": "Freeze",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Glyphs",
   "desc": "Words frost over as they go: letters turn paler and bluer and grow crystalline spikes, the next word starting unfrozen.",
   "how": "Type a word and frost creeps along it: each successive letter turns lighter and bluer and grows taller crystal spikes from its top, from one small shard on the first letter to a fan of three by the seventh. The rules pass the frost stage from letter to letter, and the next word starts unfrozen. Punctuation glued to a word frosts in colour with it, without spikes of its own.",
   "limits": "Only ASCII + Czech letters frost (ä/ß stay plain and restart the frost); apostrophes, hyphens and digits are boundaries, so don't and well-known frost in two pieces; the frost caps at the eighth letter; spikes grow from the letter's highest point, so on i and j they grow from the dot.",
   "sample": "Winter frost slowly freezes everything solid and silent.",
-  "keywords": "freeze frost ice crystals cold winter playful"
+  "keywords": "freeze frost ice crystals cold winter playful",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "burn",
   "name": "Burn",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Colour",
   "desc": "Words char from the edges in — ember first and last letters, near-black centres — and the fire dies word by word into ash grey.",
   "how": "Type a sentence and each word burns in from both ends: the first and last letters glow ember orange with a few sparks, while the centre letters are charred near-black. Word by word the fire dies, the embers dulling through rust to grey, until the sixth word on is uniform ash. A full stop, question or exclamation mark relights the next sentence; it is position, not meaning, so any sentence burns.",
   "limits": "Only ASCII + Czech letters burn, and a digit or unsupported letter (ä, ß) resets the sentence count; the last word needs a trailing space, punctuation or digit for its final letter to glow (a bare final letter at end of text stays charred); a wrapped or forced line break relights the fire in most engines, so on a narrow screen the ash may never arrive; apostrophes and hyphens split a word into two burning pieces; one- and two-letter words are all ember; long sentences stay ash from the sixth word until the next full stop.",
   "sample": "Fire catches dry timber, flames climb higher, then only grey ash remains.",
-  "keywords": "burn fire ember char ash sparks sentence playful"
+  "keywords": "burn fire ember char ash sparks sentence playful",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "sprout",
   "name": "Sprout",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Glyphs",
   "desc": "Seventy-four English and Czech spring and nature words turn green and grow shoots and roots; every other word stays plain.",
   "how": "Type an ordinary sentence and only the spring words sprout: listed words like spring, rain, seed, tulip, bee, jaro, semínko, květ and včela turn green, grow a shoot with two leaves from the top of every letter, taller towards the end of the word, and branch brown roots below the baseline. The font carries a fixed list of seventy-four words — forty-four English, thirty Czech — in lowercase, Capitalised and UPPER forms, matched as whole words. Everything unlisted stays plain ink.",
   "limits": "The list is the whole intelligence: unlisted nature (oak, pond, April, dub, rybník) stays plain, listed words sprout in any context (spring the coil, list the paper sheet included), and mixed case like SpRiNg or JaRo does not match; a hyphen counts as a boundary but a glued digit blocks it (spring2, les2); roots hang below the baseline, so tight line spacing can clip them.",
   "sample": "Spring rain, seeds sprout; jaro, semínko, květ, včela.",
-  "keywords": "spring sprout nature green leaves roots garden"
+  "keywords": "spring sprout nature green leaves roots garden",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "wind",
   "name": "Wind",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Glyphs",
   "desc": "A sentence leans further right with every word as the wind picks up, commas gust, and a full stop calms it back upright.",
   "how": "Type a sentence and it starts upright, then each following word leans a step further right, up to about twelve degrees. A comma gusts, so the word after it jumps two steps instead of one, and a full stop, question or exclamation mark calms everything back to upright. The lean level is passed from character to character through the sentence, so the whole line bends like trees in rising wind.",
   "limits": "Only the 102 listed characters lean (ASCII + Czech letters, digits, space and basic punctuation); anything else — ä, ß, emoji, double quotes, brackets — resets the wind to calm (the ’ apostrophe leans), as does a line break in most engines; the lean caps at level 7; a decimal point calms the wind and a decimal comma gusts it.",
   "sample": "A breeze, then gusts bend the trees. Calm again, briefly.",
-  "keywords": "wind lean slant gust breeze weather playful"
+  "keywords": "wind lean slant gust breeze weather playful",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Positioning",
+   "Outline variants"
+  ]
  },
  {
   "slug": "echo",
   "name": "Echo",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Annotation",
   "desc": "Every letter carries two smaller, fainter copies of itself stacked above, so each word echoes twice above itself.",
   "how": "1. Type any word, in ASCII or Czech letters.\n2. It echoes above itself, then echoes again fainter, the second copy paler and drifting slightly right.\n3. Each letter carries two smaller copies of itself stacked above it, so any word of any length works with no dictionary.\n4. Digits, punctuation and spaces stay single, and tight line-height will clip the second echo.",
   "limits": "Only ASCII + Czech letters echo (ä, ß stay single, and 2026! does not repeat); the echo is stretched to the word's full width, so it reads letterspaced rather than like naturally set small text; the second echo reaches about 1.25 em above the baseline (1.35 em over Czech capitals like Ů), so tight line-height will clip it — give it headroom.",
   "sample": "Hello, hello. The canyon answers softly.",
-  "keywords": "echo repeat canyon fading annotation playful"
+  "keywords": "echo repeat canyon fading annotation playful",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
  },
  {
   "slug": "buoyancy",
   "name": "Buoyancy",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Glyphs",
   "desc": "Narrow letters float up, wide letters sink below the baseline — height by letter width, digits included.",
   "how": "Type a sentence and every letter sits at the height its width earns it: narrow letters like i, j and l float up, mid-width letters ride the baseline, and wide letters like w and m sink below it. The offset is a graded function of each glyph's own advance width, so Czech diacritics inherit their base letter's buoyancy and digits join in too. Capitals are wider, so they mostly sink, except I, which floats.",
   "limits": "Width is only a proxy for weight, so a wide-but-airy letter sinks and a narrow-but-inky one floats; punctuation and spaces stay on the baseline, so a full stop after a sunken word sits higher than the word; descenders sink further still and floating i/j dots ride very high; ä, ß and other unlisted glyphs stay level. Most Czech diacritics share their base letter’s width and buoyancy (ď and ť differ); capitals mostly sink, except I and Í, which float, and L, which sits level; digits join in too (1 floats, 7 sits level, the rest sink slightly).",
   "sample": "Little fish float, warm mammals sink below.",
-  "keywords": "buoyancy float sink width baseline playful"
+  "keywords": "buoyancy float sink width baseline playful",
+  "technologies": [
+   "Contextual (calt)",
+   "Positioning",
+   "Outline variants"
+  ]
  },
  {
   "slug": "bounce",
   "name": "Bounce",
-  "group": "Wild",
+  "group": "Expressive type",
   "tech": "Glyphs",
   "desc": "Text rides a bouncing-ball baseline that settles flatter with every bounce, then a full stop drops a fresh ball.",
   "how": "Type a sentence and the characters ride a bouncing ball: each bounce spans four characters and every bounce is lower than the last, until after thirty-two characters the text has settled flat on the baseline. A full stop, question or exclamation mark drops a fresh ball, so the next sentence bounces high again and decays all over again. The position in the sentence is passed from character to character to keep the arc continuous.",
   "limits": "Only the 89 listed characters bounce (ASCII + Czech letters, space and basic punctuation); anything else — digits, ä, ß, quotes, emoji — resets the ball to full height, as does a line break in most engines, so wrapped lines each start bouncing again; abbreviations restart it too (e.g. bounces twice); sentences longer than 32 characters run flat until their full stop.",
   "sample": "Boing, boing, lower, lower, still. Again, softer, softer.",
-  "keywords": "bounce ball baseline decaying playful sentence"
+  "keywords": "bounce ball baseline decaying playful sentence",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Positioning",
+   "Outline variants"
+  ]
  },
  {
   "slug": "highlighter",
   "name": "Highlighter",
-  "group": "Wild",
+  "group": "Writing & proofing",
   "tech": "Colour",
   "desc": "==marked text== gets a translucent, hand-drawn marker band behind it; ==p: ==g: ==b: pick pink, green or blue.",
   "how": "Wrap text in double equals, Obsidian-style, and a translucent marker band appears behind it, wobbly and streaky like a real highlighter stroke, with the == markers left visible but dimmed. Add a colour code for pink, green or blue: ==p:check the date==. The opener must not follow a word character and must be followed by a non-space, so 2 == 2 and a==b stay plain.",
   "limits": "Spans cap at 32 glyphs — past the cap the text and closing == stay plain, and an unclosed == highlights 32 glyphs and stops; inner glyphs are printable ASCII plus Czech diacritics, an = inside ends the span, and any other glyph breaks it; glued spans (==a====b==) both highlight, ===x=== stays plain, and an opener inside a span starts a new span there, leaving the outer remainder plain; the colour code needs text right after the colon.",
   "sample": "Read ==this== first,\n==p:check date==,\n==g:tick it off==.",
-  "keywords": "highlight marker marked span obsidian colour"
+  "keywords": "highlight marker marked span obsidian colour",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "entities",
   "name": "Entities",
-  "group": "Wild",
+  "group": "Writing & proofing",
   "tech": "Colour",
   "desc": "Dates, times, money, e-mails, URLs, phone numbers, percentages and capitalised names each get their own highlight band.",
   "how": "Type ordinary text and the recognisable shapes light up behind the words: dates, times, money, e-mails, URLs, phone numbers, percentages and capitalised name sequences, each in its own translucent colour. It is pattern matching, not understanding — the font matches shapes like 9:30, €1,250 and anna.novak@example.com, and everything else stays plain. Invalid shapes stay plain too, so 25:70 and notes.txt do not fire.",
   "limits": "Shapes, not meaning: sentence-start single capitals are not names, all-caps acronyms stay plain, and May/April always read as months; a 3-3-3 spaced amount (125 000 000 Kč) reads as a phone number, and a year directly before a 3-digit amount is swallowed into it; bare numbers, fractions and ratios stay plain. 31 February bands (shape only), Jan alone is a name not a month, Quick Brown and Hello World band as names, and a non-ASCII domain (anna@exämple.com) bands only its ASCII tail as a URL.",
   "sample": "On Tuesday 15 January 2027 at 9:30, Anna Novak emailed anna@mail.com about the €1,250 invoice, a 12.5% rise.",
-  "keywords": "entities ner dates money email url phone names highlight"
+  "keywords": "entities ner dates money email url phone names highlight",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "icons",
   "name": "Icons",
-  "group": "Wild",
+  "group": "Writing & proofing",
   "tech": "Annotation",
   "desc": "A small drawn icon appears before recognised entities: envelope for e-mail, handset for phone, pin for an address, person for a name.",
   "how": "1. Type a contact card: a name, e-mail, phone number, URL, date, money or street address.\n2. A small drawn icon appears before each recognised entity, like an envelope for e-mail or a pin for an address.\n3. The icons are extra glyphs inserted by the font, so copy and paste keeps the original text.\n4. Detection is by shape only, so any two capitalised words earn a person icon.",
   "limits": "Shapes, not meaning: any two capitalised words earn a person (Quick Brown too), while single capitalised words, plain numbers and bare domains (example.com) earn nothing; contiguous phone numbers without a leading + and dates without a year are missed, invalid dates/times (99/99/9999, 25:70) still earn a calendar, The/Hello/weekday-led pairs earn no person, a first name over 12 letters is missed, e-mail local parts are ASCII only (anna.novák@… earns nothing) while names and addresses accept Latin Extended-A, money includes Kč/CZK, and all-caps names do not match.",
   "sample": "Jane Smith\njane@mail.com\n+420 777 123 456\nwww.jane.com\n12 Main Street",
-  "keywords": "icons contact email phone url address calendar annotation"
+  "keywords": "icons contact email phone url address calendar annotation",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "gradients",
   "name": "Gradients",
-  "group": "Wild",
+  "group": "Typography & font technology",
   "tech": "Colour",
   "desc": "Real COLR v1 linear-gradient fills: the words chrome, sunset and glass wear their gradients, ==spans== too (==c: ==s: ==g:).",
   "how": "Type chrome, sunset or glass and the word wears its own smooth vertical gradient — metallic chrome with a hard horizon, violet-to-gold sunset, translucent cyan glass — computed by the renderer from a genuine COLR version 1 paint graph, not stacked flat bands. Wrap any text in double equals to gradient it too, with ==c:, ==s: or ==g: choosing the style. The gradient is anchored in glyph space, so the bands line up across a word. On Safari/iOS the specimen swaps in a flat-colour COLR v0 file instead.",
   "limits": "Chrome 98+ and Firefox 107+ render the true gradient; Safari/iOS (all versions) gets a COLRv0-only fallback file with flat colours, no gradient — the main font file alone vanishes there. Spans cap at 20 glyphs and the == markers stay visible dimmed; trigger words need a following space or punctuation, so one at the very end of a text run stays plain; inner glyphs are printable ASCII plus Czech diacritics; trigger words also match Capitalised, and a nested ==a ==b== restarts the span.",
   "sample": "chrome sunset glass ==c:METAL== ==sunset sky== ==g:ice cold==",
-  "keywords": "gradient colr v1 chrome sunset glass colour fill"
+  "keywords": "gradient colr v1 chrome sunset glass colour fill",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v1",
+   "COLR v0 fallback"
+  ]
  },
  {
   "slug": "anatomy",
   "name": "Anatomy",
-  "group": "Wild",
+  "group": "Typography & font technology",
   "tech": "Annotation",
   "desc": "Any lone letter, digit or symbol — a, R, 8, &, ? — grows a labelled anatomy diagram above itself: stem, bowl, counter, terminal, tail, dot…",
   "how": "1. Type any single letter, digit or common symbol on its own, with space or punctuation either side.\n2. It grows a labelled anatomy diagram above itself.\n3. A larger copy of the character sits above and to the right, with dashed guides, dots on the named parts, leader lines and small labels.\n4. Inside a word or number, or glued to other symbols, nothing happens.",
   "limits": "Single characters only, standing alone — age, Rack, 12, 50%, a+b and don't stay plain, as do glued symbols like .. and (); a character at the very end of a text run needs a trailing space or punctuation; the diagram is wide and tall, so it needs generous leading and will overlap the line above in tight text; labels describe this font's (Inter's) shapes.",
   "sample": "a R \n8 & ",
-  "keywords": "anatomy letter digit symbol parts terminal counter stem bowl ampersand percent typography"
+  "keywords": "anatomy letter digit symbol parts terminal counter stem bowl ampersand percent typography",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "feature-explorer",
   "name": "FeatureExplorer",
-  "group": "Wild",
+  "group": "Typography & font technology",
   "tech": "Annotation",
   "desc": "Type an OpenType feature tag, then a sample, and the sample demonstrates it: liga, frac, smcp, onum, tnum, ss01.",
   "how": "1. Type a feature tag, a space, then a sample, like liga office waffle.\n2. The tag turns blue while the sample is underlined green and swapped for glyphs showing what the feature would do.\n3. Only the six tags liga, frac, smcp, onum, tnum and ss01 work, lowercase only.\n4. A vertical bar, or the 16-glyph cap, ends the sample, so several demos can share a line.",
   "limits": "Only the six tags liga, frac, smcp, onum, tnum and ss01, lowercase only, standing as a whole word with exactly one space before a non-space sample; samples cap at 16 glyphs (letters, digits, Czech and .,:/'()- plus space; ! ? ; = end the sample) and a tag inside another sample is just text; frac numerators cap at 3 digits, tnum punctuation is narrower than its digits, and the scope underline crosses descenders; onum is simulated by scaling the lining figures, so the shapes are not true old-style designs.",
   "sample": "liga office waffle | frac 12/34\nsmcp Hello World | onum 1234567890\ntnum 111 888 | ss01 1496",
-  "keywords": "opentype feature liga frac smcp onum tnum ss01 tester"
+  "keywords": "opentype feature liga frac smcp onum tnum ss01 tester",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "Outline variants",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "mode-switch",
+  "name": "ModeSwitch",
+  "group": "Typography & font technology",
+  "tech": "Axis",
+  "desc": "A real variable axis switches a font from ordinary type to construction points or spacing metrics.",
+  "how": "1. Type your own text and choose Plain, Construction or Metrics.\n2. Construction exposes the actual stored TrueType on-curve points (red circles), off-curve points (yellow squares) and control lines.\n3. Metrics shows each glyph's advance and its original left and right sidebearing values in font units; green spans are positive bearings, red spans are negative.\n4. OpenType GSUB FeatureVariations switch the calt lookup at the MODE axis thresholds. The typed text, underlying ink outline and advance stay unchanged. Turn calt off to bypass the overlay.",
+  "limits": "A–Z, a–z and 0–9 have overlays. Other glyphs stay ordinary, including ligatures or precomposed accented forms selected earlier by shaping. MODE below 0.5 is Plain, 0.5 to below 1.5 is Construction, and 1.5 or greater is Metrics (subject to normal axis rounding). The overlays may touch in tightly kerned pairs; the labels report original unkerned metrics. Requires a variable-font renderer with GSUB FeatureVariations; the construction and metrics substitutes have monochrome artwork if colour is unavailable.",
+  "sample": "Ag Qy 123",
+  "keywords": "variable font axis mode switch feature variations GSUB outline nodes bezier control points kerning metrics sidebearings advance",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants",
+   "Variable font",
+   "FeatureVariations",
+   "COLR v0"
+  ]
  },
  {
   "slug": "axis-demo",
   "name": "AxisDemo",
-  "group": "Wild",
+  "group": "Typography & font technology",
   "tech": "Axis",
   "desc": "Type an axis setting like wght=700 or opsz=32 and the next word wears it, the spec itself turning blue.",
   "how": "Type wght=700 Heavy or opsz=32 Display and the following word renders at that variable-font setting while the spec turns blue, like syntax highlighting. Weight steps run 100 to 900 by hundreds and optical-size steps are 14, 18, 22, 26 and 32; each setting is a pre-instanced twin glyph set, because calt cannot move variation coordinates. Delete the spec and the word is plain again.",
   "limits": "Only the enumerated steps exist — wght=750 or opsz=20 does nothing — and there is no combined wght+opsz for one word (the last spec before the word wins); exactly one space after the value, lowercase axis names only, and only the one following word is styled; optical size at a fixed point size is genuinely subtle — the word does not grow; a double space after the spec turns the spec blue but leaves the word plain, and a spec and its word split across a wrapped line may not connect in some engines.",
   "sample": "wght=100 Thin\nwght=600 Semibold\nwght=900 Black\nopsz=32 Optical",
-  "keywords": "variable axis wght opsz weight optical size demo"
+  "keywords": "variable axis wght opsz weight optical size demo",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "zwj",
   "name": "ZWJ",
-  "group": "Wild",
+  "group": "Typography & font technology",
   "tech": "Glyphs",
   "desc": "Emoji components joined by a zero-width joiner compose single glyphs: mechanic, artist, rainbow flag, family, badge letters.",
   "how": "1. Type a component, a zero-width joiner (U+200D, invisible) and another component, like a person, joiner and tool.\n2. The three codepoints shape as one glyph, such as a mechanic, rebuilding the emoji sequence trick in the font.\n3. The set covers seven professions, the rainbow and pirate flags, a family, and letter-plus-star or heart badges.\n4. Without the joiner the same components stay separate, and copy and paste carries the full sequence.",
   "limits": "Only the listed sequences compose — other professions (six are built in), skin-tone modifiers, other families and regional-indicator flags stay as separate components or .notdef; one skin tone, and tools are badges rather than held props; the joiner is invisible while typing, so a sequence can look broken until the final component lands; some platforms may route emoji codepoints to a colour emoji font before this font sees them.",
   "sample": "👨‍🔧 👩‍💻 🧑‍🎨 🧑‍🚀\n👨‍🍳 👩‍🎓 🏳️‍🌈 🏴‍☠️ 👨‍👩‍👧\na‍★ e‍♥ Z‍★ vs a★ e♥",
-  "keywords": "zwj emoji joiner sequence profession flag family unicode"
+  "keywords": "zwj emoji joiner sequence profession flag family unicode",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants",
+   "COLR v0"
+  ]
  },
  {
   "slug": "animated-svg",
   "name": "AnimatedSVG",
-  "group": "Wild",
+  "group": "Typography & font technology",
   "tech": "Glyphs",
   "desc": "Five words whose letters actually move — wave, spin, pulse, bounce, rainbow — animated by SVG inside the font file.",
   "how": "Type wave, spin, pulse, bounce or rainbow as a standalone lowercase word and its letters animate: bobbing in a travelling wave, rocking, pulsing, bouncing, or cycling through the rainbow, each letter phase-shifted from its neighbour. The animation lives inside the font file as SVG documents with SMIL timing, one per letter; no JavaScript and no webfont tricks. Everything else, including waving and Wave, stays plain ink. Where the animation cannot paint, the same words stand still in their colours instead.",
   "limits": "Only the five listed lowercase words animate, exactly as spelled and standing alone. Firefox renders and animates SVG-in-OpenType. Chrome ignores the SVG table and iPhone/iPad WebKit paints OT-SVG glyphs as nothing, so the specimen serves those browsers a COLRv0 twin file: same words, coloured, standing still. Desktop Safari shows the SVG version static. In print and PDF the words read as plain text. Timing is fixed in the font and reduced-motion preferences are not visible to it.",
   "sample": "wave spin pulse bounce rainbow ",
-  "keywords": "animated svg smil motion wave spin pulse rainbow"
+  "keywords": "animated svg smil motion wave spin pulse rainbow",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0",
+   "COLR v0 fallback",
+   "SVG"
+  ]
  },
  {
   "slug": "variable-colr",
   "name": "VariableCOLR",
-  "group": "Wild",
+  "group": "Typography & font technology",
   "tech": "Axis",
   "desc": "A true variable font whose blue-violet-red gradient moves with the weight: the colour band shifts as weight changes.",
   "how": "This one is a real variable font — Inter's weight and optical-size axes, outlines and all — whose letters and digits are painted with a vertical blue-violet-red gradient that is itself variable. At weight 100 the violet midpoint sits high and letters read mostly blue; at 900 it drops and heavy letters read mostly red, so dragging the weight slider changes colour and weight together. Set it with CSS font-variation-settings or font-weight; there is no calt trickery and no twin glyphs.",
   "limits": "Chrome 98+ and Firefox 107+ render the variable gradient. Safari/iOS does not render COLR v1 and ignores v0 records inside a v1 table, so the specimen serves it a separate COLRv0-only file: letters flat violet, weight still varies, colour does not. Print/PDF mostly monochrome. The gradient is anchored to the baseline and a fixed height, not each glyph’s bounding box, so descenders sit below the blue end and accents reach into the red; punctuation stays ink, only the stop offset and gradient height vary, the three colours are fixed, and the calt toggle has no effect on this experiment.",
   "sample": "Gradient",
-  "keywords": "variable colr gradient weight axis colour font-variation-settings"
+  "keywords": "variable colr gradient weight axis colour font-variation-settings",
+  "technologies": [
+   "Variable font",
+   "COLR v1",
+   "COLR v0 fallback"
+  ]
  },
  {
   "slug": "hash-identicon",
   "name": "HashIdenticon",
-  "group": "Wild",
+  "group": "Data & graphics",
   "tech": "Annotation",
   "desc": "Type a username and its deterministic 5×5 mirrored identicon appears above it, GitHub-avatar style.",
   "how": "1. Type a lowercase username-like token, like daniel.\n2. A 5×5 mirrored identicon grid in a colour of its own appears above the end of the word.\n3. It is deterministic: daniel always draws the same grid, while daniek draws a different one, because the font runs an 8-bit FNV-1a hash character by character.\n4. There are only 256 possible identicons, so collisions are common and a shared grid proves nothing.",
   "limits": "The hash is only 8 bits, so there are exactly 256 pattern-and-colour combinations (252 cell patterns) and collisions are common — a shared grid proves nothing. Tokens are lowercase letters, digits and . _ - including a trailing dot, underscore or hyphen (hello. identicons the dot; - and 123 get grids too); uppercase and Czech diacritics break them (Daniel identicons only aniel); the grid extends left over the word, so short tokens overhang the text before them, and monochrome renderers see just the plain word.",
   "sample": "daniel daniek alice bob",
-  "keywords": "hash identicon avatar username fnv deterministic"
+  "keywords": "hash identicon avatar username fnv deterministic",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "tic-tac-toe",
   "name": "TicTacToe",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "Play tic-tac-toe against the font: type your moves as digits 1–9 and it replies as O with perfect play — it never loses.",
   "how": "1. Type your moves as digits 1–9, cells numbered left to right and top to bottom, with a space before and after the run, like 529.\n2. You are X, and after every move the font replies as O with perfect play.\n3. The board appears above your last move with a verdict: YOUR MOVE, O WINS, DRAW or ILLEGAL.\n4. A repeated cell, a 0, or a move after the game has ended is flagged red and changes nothing, and the best result available is a draw.",
   "limits": "You always play X and move first, and the font always replies optimally, so the best result available is a draw. The run caps at 9 digits; longer runs and runs glued to a letter stay plain, but a run at the start or end of a text, or in brackets, plays; decimals, times and sums (3.14, 12:30, 1,000) stay plain. Any short digit run plays a game, so a lone 5 in prose draws a board, and games on consecutive lines overlap the line above at ordinary line spacing.",
   "sample": "529 ",
-  "keywords": "tic tac toe noughts crosses game minimax board"
+  "keywords": "tic tac toe noughts crosses game minimax board",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "snake",
   "name": "Snake",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "A playable Snake game in the font: steer with w a s d, every letter carries the 8×8 board after that move, eat apples, do not crash.",
   "how": "1. Type w, a, s or d anywhere to steer; the game starts on the first letter.\n2. Every letter carries the board frame showing the position after that move.\n3. Typing dd eats the first apple.\n4. Crash and the crashing letter turns red with OVER, and later letters trail pale.\n5. Press space to restart, or backspace to undo a move.",
   "limits": "8×8 board, lowercase wasd only, and every wasd letter anywhere starts or continues a game, so ordinary words containing those letters play too. The state table covers every snake reachable within 18 moves; longer games may continue while the body is known, then letters trail pale. Apples are fixed spots, not random, and one can spawn underneath the snake’s body. Each board frame is wider than a letter, so long games wrap on a phone.",
   "sample": "ddwwaass",
-  "keywords": "snake game wasd apple board arcade"
+  "keywords": "snake game wasd apple board arcade",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "mastermind",
   "name": "Mastermind",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "Crack the font’s secret four-colour code: seed digit 1–6, guess with colour letters R G B Y O P, pegs score every guess.",
   "how": "1. Type a seed digit from 1 to 6, and an empty code row appears.\n2. Type four colour letters back to back, from R, G, B, Y, O and P, and the row fills above each letter.\n3. On the fourth letter, black pegs show right colour in the right place and white pegs right colour in the wrong place.\n4. Keep guessing until you crack the code and WIN appears; letters after that trail pale.\n5. Type a new seed digit to restart.",
   "limits": "Six secret codes, four pegs, six colours, repeats allowed. Guesses must be typed back to back without spaces; colour letters typed without a seed digit stay plain and render lowercase. Each letter carries a wide frame, so long games wrap on a phone.",
   "sample": "3RGBY\n3RRGB",
-  "keywords": "mastermind code pegs colours guess game"
+  "keywords": "mastermind code pegs colours guess game",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "minesweeper",
   "name": "Minesweeper",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "Seed digit 1–6 lays five mines on a 5×5 board above it; type coordinates like c3 to dig, numbers count neighbouring mines.",
   "how": "1. Type a seed digit from 1 to 6, and a 5×5 board appears, columns a–e and rows 1–5.\n2. Type coordinates like c3 to dig that square.\n3. Numbers show how many mines touch the square, and empty areas flood open; the centre is always safe.\n4. Dig a mine and it is BOOM.\n5. Reveal every safe square to win.",
   "limits": "5×5 board, five mines, six fixed layouts, centre always safe. Only coordinates and spaces count between digs, and roughly the first fifteen digs are tracked; later coordinates stay plain. Digging after BOOM keeps revealing cells, but the game is already lost.",
   "sample": "3c3a1e5 1a1",
-  "keywords": "minesweeper mines dig board coordinates game"
+  "keywords": "minesweeper mines dig board coordinates game",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "connect-four",
   "name": "ConnectFour",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "Type column digits 1–7 and red discs drop; the font replies in yellow after every move, board above every digit.",
   "how": "1. Type a column digit from 1 to 7, and a red disc drops into that column.\n2. The font replies with a yellow disc.\n3. Connect four of your discs to win, and the winning discs are ringed.\n4. You get at most seven moves; after that, digits trail pale.\n5. Press space to restart.",
   "limits": "The state table covers every board reachable within seven of your moves; longer games may continue while the board is known, then digits trail pale, as they do after a win, until a space starts a fresh game. The font plays decently, not perfectly. Each board frame is wide, so games wrap on a phone.",
   "sample": "444\n4235",
-  "keywords": "connect four discs columns game board"
+  "keywords": "connect four discs columns game board",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "battleship",
   "name": "Battleship",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "Seed digit 1–6 hides two ships on a 5×5 sea above it; type coordinates to fire, red hits, pale misses, sink both to win.",
   "how": "1. Type a seed digit from 1 to 6, and a 5×5 sea appears.\n2. Type coordinates to fire at a square.\n3. A miss shows a pale splash and a hit shows red.\n4. There are two ships, of three and two squares, and SUNK! appears as each one goes down.\n5. Sink both ships to win.",
   "limits": "5×5 sea, ships of length 3 and 2, six fixed layouts. Only coordinates and spaces count between shots, and roughly the first fifteen shots are tracked; later coordinates stay plain. Firing after the win keeps marking the sea.",
   "sample": "3b5c5d5d4e4",
-  "keywords": "battleship ships sea hit miss coordinates game"
+  "keywords": "battleship ships sea hit miss coordinates game",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "lights-out",
   "name": "LightsOut",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "Seed digit 1–6 lights a 5×5 grid above it; press cells by coordinate to toggle them and their neighbours, all off wins.",
   "how": "1. Type a seed digit from 1 to 6, and a 5×5 grid of lights appears.\n2. Type coordinates to press a light.\n3. Pressing toggles that light and its neighbours.\n4. Turn every light off and YOU WIN! appears.\n5. Keep pressing after that and the game continues.",
   "limits": "5×5 grid, six solvable starting patterns. Only coordinates and spaces count between presses, and roughly the first fifteen presses are tracked; later coordinates stay plain. Pressing after the win keeps toggling.",
   "sample": "3c3a1e5",
-  "keywords": "lights out toggle grid puzzle coordinates game"
+  "keywords": "lights out toggle grid puzzle coordinates game",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "quine",
   "name": "Quine",
-  "group": "Wild",
+  "group": "Math & computation",
   "tech": "Annotation",
   "desc": "Type quine and a panel appears above it showing an excerpt of the font's own builder, plus a mini specimen.",
   "how": "1. Type the word quine, followed by a space or punctuation.\n2. The word turns teal and a small panel appears above it.\n3. The panel shows an excerpt of the font's own builder, plus a mini glyph specimen drawn by the font itself.\n4. It is not a true quine: the panel is baked in at build time, and copy, paste and search still see the plain word.",
   "limits": "Not a true quine: a font cannot read its own builder, so the panel is an excerpt baked in at build time and only stays truthful if the font is rebuilt after edits. Only quine/Quine trigger it (not QUINE), a boundary must follow, and the panel reaches about 2.03 em above the baseline and 4.84 em wide, so it needs generous line spacing.",
   "sample": "quine ",
-  "keywords": "quine self describing builder panel meta"
+  "keywords": "quine self describing builder panel meta",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "rarity",
   "name": "Rarity",
-  "group": "Wild",
+  "group": "Writing & proofing",
   "tech": "Colour",
   "desc": "Word frequency you can see: the commonest English words fade pale, rarer words glow magenta.",
   "how": "Type English and every word is coloured by how common it is: the hundred commonest words fade to pale grey, the next bands are light slate and mid blue, and everything rarer — or simply not in the dictionary — lights up saturated magenta. A plain sentence mostly disappears and the interesting words glow. The font carries a two-thousand-word frequency dictionary in three bands, matched as whole words in lowercase and Capitalised forms.",
   "limits": "The ranking is a hand-assembled approximation of published frequency lists, so band boundaries are approximate; only exact listed forms match, so unlisted plurals and past tenses count as rare, as do ALL-CAPS words, proper names and every non-English word; a listed word takes its band colour only once a boundary follows it, and the pale top 100 are deliberately hard to read — do not set body text in this.",
   "sample": "the people of the city have a good house and time, serendipity, ephemeral quixotic zephyr!",
-  "keywords": "rarity frequency common rare words english dictionary"
+  "keywords": "rarity frequency common rare words english dictionary",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
  },
  {
   "slug": "language-id",
   "name": "LanguageID",
-  "group": "Wild",
+  "group": "Reading & languages",
   "tech": "Annotation",
   "desc": "Which language is this sentence? A flag chip — EN, CZ, DE, FR or ES — appears above the first characteristic word.",
   "how": "1. Type a sentence in English, Czech, German, French or Spanish.\n2. Once a characteristic word has been typed and finished, a flag chip with the language code appears above that word and the word itself is coloured.\n3. About 35 telltale words per language do the judging, and the first characteristic word wins.\n4. A full stop, question or exclamation mark resets the font, so the next sentence is judged afresh.",
   "limits": "A sentence with no listed word gets no label, however long it is, and the first evidence word decides even if the rest disagrees, so a foreign name or quotation early in the sentence can mislabel it; only the five languages and their 40–45 listed words each are recognised, ALL-CAPS words do not trigger, a characteristic word at the very end of a text gets no label until a boundary follows, and the chip reaches about 1.51 em above the trigger word; the EN chip flies the cross of St George, not the Union Jack.",
   "sample": "The people have a house and the morning is very good.\nDěkuji, dnes jsem velmi rád a zítra půjdeme do školy.\nIch bin heute sehr glücklich und morgen gehen wir.\nBonjour, merci beaucoup, nous allons à la maison demain.\nHola, muchas gracias, hoy es un día muy bueno.",
-  "keywords": "language identification flag english czech german french spanish"
+  "keywords": "language identification flag english czech german french spanish",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "capital-quiz",
   "name": "CapitalQuiz",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Colour",
   "desc": "Type France = Paris and the whole line turns green if the capital is right, red if it is any other word (96 country/capital pairs).",
   "how": "1. Type a quiz line exactly as Country = Capital, like France = Paris, then a space.\n2. The line turns green if the capital is right and red if the answer is any other word.\n3. Only the 96 table pairs in plain-ASCII English spelling are built in, with exact spacing and no verdict until a trailing boundary.\n4. A wrong multiword answer reddens only its first word.",
   "limits": "Only the 96 table pairs in plain-ASCII English spelling (Reykjavik, Kyiv), exact ‘Country = Capital’ spacing; an ALL-CAPS country stays plain but an ALL-CAPS answer reddens; a wrong multiword answer reddens only its first word, and Bern and Amsterdam are the conventional answers for Switzerland and the Netherlands.",
   "sample": "France = Paris \nSpain = Lisbon ",
-  "keywords": "capital city quiz geography country guess"
+  "keywords": "capital city quiz geography country guess",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
  },
  {
   "slug": "flag-quiz",
   "name": "FlagQuiz",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "Type a country name or code (France, france, FR) and its simplified flag flies above the word (41 flags).",
   "how": "1. Type a country name or code, like France, france or FR, then a space.\n2. A simplified flag is drawn in colour above the word, centred over it.\n3. Each of the 41 listed countries has its flag pre-baked as coloured shapes.\n4. Codes must be uppercase and all-caps names do not trigger, and the flags are honestly simplified.",
   "limits": "Only 41 flags, honestly simplified: coats of arms are omitted or reduced to a disc, Canada's leaf is stylised, the Union Jack's red diagonals are centred, US stars are dots and India's chakra is a ring; codes must be uppercase, ALL-CAPS names do not trigger, a name glued to a letter or digit stays plain, end of text flags too, and the flag needs about 1.6 em of clear space above the word.",
   "sample": "France Germany Japan ",
-  "keywords": "flag country geography quiz code"
+  "keywords": "flag country geography quiz code",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "airport-codes",
@@ -1961,7 +2864,12 @@ const EXPERIMENTS = [
   "how": "1. Type an uppercase airport code like PRG, LHR or JFK, then a space.\n2. The city and country it serves appear in small type above it, city over country.\n3. Sixty major codes are built in, and a hyphen counts as a boundary, so PRG-LHR annotates both ends.\n4. Lowercase and unknown codes stay plain.",
   "limits": "Only 60 listed codes, uppercase exact; end of text annotates too, and a hyphen counts as a boundary so PRG-LHR annotates both ends; long city names crowd neighbouring codes.",
   "sample": "PRG LHR JFK ",
-  "keywords": "airport iata code city country travel flight"
+  "keywords": "airport iata code city country travel flight",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "distance",
@@ -1972,7 +2880,12 @@ const EXPERIMENTS = [
   "how": "1. Type two European cities joined by a hyphen, like Prague-Berlin, then a space.\n2. A red bearing arrow with the great-circle distance and compass point appears above the pair.\n3. All 380 ordered pairs of the 20 built-in cities are precomputed from real coordinates, rounded to the nearest 10 km.\n4. En-dash and all-lowercase forms work too.",
   "limits": "Only 20 listed cities, both capitalised or both lowercase; end of text annotates too; in a chain like Prague-Berlin-Prague only the last leg annotates; straight-line distance rounded to 10 km, bearing to compass octants.",
   "sample": "Prague-Berlin \nParis-London ",
-  "keywords": "distance bearing compass cities kilometres geography travel"
+  "keywords": "distance bearing compass cities kilometres geography travel",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "compass",
@@ -1983,28 +2896,40 @@ const EXPERIMENTS = [
   "how": "1. Type a bearing like 45° or a wind like SW, then a space.\n2. A compass rose appears above it, the red needle pointing along that bearing and a red triangle marking north.\n3. Every multiple of 15 degrees and all 16 winds are built in, each needle pre-drawn.\n4. Other angles show nothing.",
   "limits": "Only 15-degree bearings with a degree sign (under 100 also zero-padded: 045°) and the 16 capitalised winds; end of text works, decimals like 45.0° stay plain, and a lone N, E, S or W also gets a rose.",
   "sample": "45° SW 135° NE ",
-  "keywords": "compass bearing direction north needle rose wind navigation"
+  "keywords": "compass bearing direction north needle rose wind navigation",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  },
  {
   "slug": "hangman",
   "name": "Hangman",
-  "group": "Games & play",
+  "group": "Games & puzzles",
   "tech": "Annotation",
   "desc": "A playable Hangman game: seed digit picks a secret word, guess letters, gallows draws above.",
   "how": "1. Type a space, a seed digit from 1 to 9, your guessed letters and a space, like 9etaoin between spaces.\n2. The gallows and the secret word draw above your guesses, revealing letters you got right.\n3. Each wrong guess adds a part of the figure, and repeated guesses do not count twice.\n4. Six wrong guesses lose and reveal the word in red; complete it first and it turns green.",
   "limits": "Nine built-in secret words, six wrong guesses lose, guesses are a-z only, and a game glued to a letter or digit stays plain; start/end of text is fine and repeated guesses don’t count twice.",
   "sample": "9etaoin",
-  "keywords": "hangman game guess word gallows puzzle"
+  "keywords": "hangman game guess word gallows puzzle",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
  }
 ];
 const $ = id => document.getElementById(id);
-let current = EXPERIMENTS[0], groupFilter = "All", techFilter = "All", query = "";
+let current = EXPERIMENTS[0], groupFilter = "All", query = "";
+const technologyFilter = new Set();
 let paletteState = null; // {bytes, original:[hex], current:[hex], records:[offsets], family}
 
 /* Keep the specimen, browser warning and palette download on the same
    font variant. Support for SVG glyphs does not imply support for animation.
    iOS WebKit can claim SVG support while drawing blank glyphs. */
-const FONT_V = "20261230f";
+const FONT_V = "20261230g";
 const supports = query => typeof CSS !== "undefined" && CSS.supports(query);
 const caps = {
   colrv1: supports("font-tech(color-COLRv1)"),
@@ -2037,17 +2962,37 @@ const style = document.createElement("style");
 style.textContent = EXPERIMENTS.map(fontFace).join("\n");
 document.head.appendChild(style);
 
-const GROUP_ORDER = ["Numbers & maths","Wild","Codes & scanning","Games & play","Data & tables","Time & place","Colour","Code & dev","Science","Typography","Variable axes","Everyday converters","Writing & proofing","Language learners","Early readers & writers"];
+const GROUP_ORDER = ["Expressive type", "Math & computation", "Data & graphics", "Typography & font technology", "Games & puzzles", "Numbers & conversions", "Writing & proofing", "Code & markup", "Identifiers & encodings", "Time & place", "Science & reference", "Reading & languages"];
 function groups(){ return ["All", ...GROUP_ORDER.filter(g => EXPERIMENTS.some(e => e.group === g))]; }
-const TECHS = ["All", "Colour", "Annotation", "Axis", "Glyphs"];
+const TECH_ORDER = ["Contextual (calt)", "State machines", "Annotation", "Positioning", "Custom GPOS", "Outline variants", "Variable font", "FeatureVariations", "COLR v0", "COLR v1", "COLR v0 fallback", "SVG"];
+function technologies(){ return ["All", ...TECH_ORDER.filter(t => EXPERIMENTS.some(e => e.technologies.includes(t)))]; }
+function techIsActive(t){ return t === "All" ? technologyFilter.size === 0 : technologyFilter.has(t); }
+function toggleTechnology(t){
+  if (t === "All") technologyFilter.clear();
+  else if (technologyFilter.has(t)) technologyFilter.delete(t);
+  else technologyFilter.add(t);
+}
+function matchesTechnology(e){
+  return [...technologyFilter].every(t => e.technologies.includes(t));
+}
+function syncTechChips(){
+  for (const id of ["techChips", "homeTechChips"]){
+    const box = $(id); if (!box) continue;
+    for (const b of box.children) b.setAttribute("aria-pressed", techIsActive(b.dataset.technology));
+  }
+}
 function renderTechChips(){
   for (const id of ["techChips", "homeTechChips"]){
     const box = $(id); if (!box) continue; box.innerHTML = "";
-    for (const t of TECHS){
+    for (const t of technologies()){
       const b = document.createElement("button");
-      b.className = "chip"; b.textContent = t;
-      b.setAttribute("aria-pressed", t === techFilter);
-      b.onclick = () => { techFilter = t; renderTechChips(); renderList(); renderHome(); if (window.lucide) lucide.createIcons(); };
+      b.type = "button"; b.className = "chip"; b.textContent = t;
+      b.dataset.technology = t;
+      b.setAttribute("aria-pressed", techIsActive(t));
+      b.onclick = () => {
+        toggleTechnology(t); syncTechChips(); renderList(); renderHome();
+        if (window.lucide) lucide.createIcons();
+      };
       box.appendChild(b);
     }
   }
@@ -2064,11 +3009,14 @@ function renderChips(){
     }
   }
 }
+function filteredExperiments(){
+  return EXPERIMENTS.slice().sort((a,b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)).filter(e =>
+    (groupFilter === "All" || e.group === groupFilter) && matchesTechnology(e));
+}
 function visible(){
   const q = query.trim().toLowerCase();
-  return EXPERIMENTS.slice().sort((a,b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)).filter(e =>
-    (groupFilter === "All" || e.group === groupFilter) && (techFilter === "All" || e.tech === techFilter) &&
-    (!q || (e.name + " " + e.slug + " " + e.group + " " + e.desc + " " + e.keywords).toLowerCase().includes(q)));
+  return filteredExperiments().filter(e =>
+    (!q || (e.name + " " + e.slug + " " + e.group + " " + e.desc + " " + e.keywords + " " + e.technologies.join(" ")).toLowerCase().includes(q)));
 }
 function renderList(){
   const list = $("list"); list.innerHTML = "";
@@ -2086,10 +3034,15 @@ function renderList(){
   }
   if (!list.children.length) list.innerHTML = "<p class='note'>No experiments match.</p>";
 }
+const SINGLE_RUN_SPECIMENS = new Set(["pixelcanvas","turtle","carry","data-plot","pathwriter","equation"]);
 function applyFont(){
   const fam = paletteState && paletteState.family ? paletteState.family : `SmartOT-${current.name}`;
   $("editor").style.fontFamily = `"${fam}", sans-serif`;
   $("editor").style.fontFeatureSettings = $("calt").checked ? '"calt" 1' : '"calt" 0';
+  if (current.slug === "pixelcanvas" || current.slug === "turtle") $("editor").style.fontSize = $("calt").checked ? "clamp(84px,12vw,112px)" : "clamp(17px,2.2vw,26px)";
+  $("editor").style.fontVariationSettings = current.slug === "mode-switch"
+    ? '"MODE" ' + document.querySelector('input[name="modeSwitchValue"]:checked').value
+    : "";
 
 }
 function renderHow(el, text){
@@ -2183,7 +3136,7 @@ function renderHome(){
   home.querySelectorAll(".home-sample").forEach(saveHomeState);
   home.innerHTML = "";
   let lastGroup = null;
-  const sorted = EXPERIMENTS.slice().sort((a,b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)).filter(e => (techFilter === "All" || e.tech === techFilter) && (groupFilter === "All" || e.group === groupFilter));
+  const sorted = filteredExperiments();
   for (const e of sorted){
     if (e.group !== lastGroup){
       const h = document.createElement("div"); h.className = "home-group"; h.textContent = e.group;
@@ -2194,6 +3147,7 @@ function renderHome(){
     const desc = document.createElement("span"); desc.className = "home-desc"; desc.textContent = e.desc;
     const sampleWrap = document.createElement("span"); sampleWrap.className = "home-sample-wrap";
     const sample = document.createElement("span"); sample.className = "home-sample";
+    sample.classList.toggle("single-run", SINGLE_RUN_SPECIMENS.has(e.slug));
     const saved = homeState.get(e.slug);
     const sampleText = saved ? saved.text : e.sample.replace(/\s+$/, "") + " ";
     sample.textContent = sampleText; sample.dataset.font = "SmartOT-" + e.name;
@@ -2218,7 +3172,10 @@ function renderHome(){
     sample.addEventListener("compositionend", () => {
       normaliseHomeSample(sample); saveHomeState(sample);
     });
-    if (e.slug === "data-plot") sample.style.fontSize = "clamp(24px,4vw,36px)";
+    if (e.slug === "pixelcanvas" || e.slug === "turtle") sample.style.fontSize = sample.dataset.calt === "0" ? "20px" : "clamp(60px,8vw,80px)";
+    else if (e.slug === "carry") sample.style.fontSize = "clamp(22px,3vw,34px)";
+    else if (e.slug === "mode-switch") sample.style.fontSize = "clamp(36px,4.8vw,52px)";
+    else if ((e.slug === "data-plot" || e.slug === "equation")) sample.style.fontSize = "clamp(24px,4vw,36px)";
     else if (sampleText.length > 24) sample.style.fontSize = "20px";
     else if (sampleText.length > 16) sample.style.fontSize = "24px";
     const toggle = document.createElement("label"); toggle.className = "switch home-toggle";
@@ -2227,6 +3184,7 @@ function renderHome(){
     input.setAttribute("aria-label", "Smart layer on or off for " + e.name);
     input.onchange = () => { sample.dataset.calt = input.checked ? "1" : "0";
       sample.style.fontFeatureSettings = input.checked ? '"calt" 1' : '"calt" 0';
+      if (e.slug === "pixelcanvas" || e.slug === "turtle") sample.style.fontSize = input.checked ? "clamp(60px,8vw,80px)" : "20px";
       saveHomeState(sample); };
     toggle.appendChild(input);
     toggle.onclick = ev => ev.stopPropagation();
@@ -2255,6 +3213,9 @@ function renderHome(){
     }
     name.onclick = desc.onclick = () => { select(e); window.scrollTo({top:0}); };
     home.appendChild(b);
+  }
+  if (!sorted.length) {
+    const note = document.createElement("p"); note.className = "note"; note.textContent = "No experiments match these filters."; home.appendChild(note);
   }
   const io = new IntersectionObserver(entries => {
     for (const en of entries) if (en.isIntersecting){
@@ -2324,9 +3285,13 @@ function select(e, push = true){
   $("limitsBtn").style.display = e.limits ? "" : "none";
   renderHow($("howText"), e.how || "");
   $("howBtn").style.display = e.how ? "" : "none";
-  $("dataPlotDownload").hidden = e.slug !== "data-plot";
+  $("dataPlotDownload").hidden = !["data-plot","equation"].includes(e.slug);
+  if (!$("dataPlotDownload").hidden) $("dataPlotDownload").querySelector("a").href = `fonts-ttf/SmartOT-${e.name}.ttf?v=${FONT_V}`;
+  $("modeSwitchControl").hidden = e.slug !== "mode-switch";
   $("editor").value = e.sample;
-  $("editor").style.fontSize = e.slug === "data-plot" ? "clamp(28px,4.2vw,48px)" : e.sample.length > 28 ? "clamp(17px,2.2vw,26px)" : e.sample.length > 16 ? "clamp(20px,2.6vw,30px)" : "";
+  $("editor").classList.toggle("single-run", SINGLE_RUN_SPECIMENS.has(e.slug));
+  $("editor").wrap = SINGLE_RUN_SPECIMENS.has(e.slug) ? "off" : "soft";
+  $("editor").style.fontSize = (e.slug === "pixelcanvas" || e.slug === "turtle") ? "clamp(84px,12vw,112px)" : e.slug === "carry" ? "clamp(24px,4vw,46px)" : e.slug === "mode-switch" ? "clamp(44px,6.6vw,72px)" : (e.slug === "data-plot" || e.slug === "equation") ? "clamp(28px,4.2vw,48px)" : e.sample.length > 28 ? "clamp(17px,2.2vw,26px)" : e.sample.length > 16 ? "clamp(20px,2.6vw,30px)" : "";
   $("proof").src = `experiments/${e.slug}/proof.png`;
   $("codePath").textContent = `experiments/${e.slug}/build_${e.slug}.py`;
   $("code").textContent = "Open to load…";
@@ -2359,6 +3324,7 @@ $("copyCode").onclick = async () => {
 };
 $("search").addEventListener("input", e => { query = e.target.value; renderList(); });
 $("calt").addEventListener("change", applyFont);
+$("modeSwitchControl").addEventListener("change", () => { applyFont(); growEditor(); });
 
 /* ---- Palette changer: fetch TTF, parse CPAL, rewrite, reload ---- */
 function tableOffset(view, tag){

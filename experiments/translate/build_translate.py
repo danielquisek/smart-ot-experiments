@@ -8,7 +8,7 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, word_guard
 
 DICT={
  "hello":"ahoj","world":"svět","cat":"kočka","dog":"pes","house":"dům",
@@ -177,8 +177,7 @@ def build_translate(base_path,out_path,family):
     boundary=[glyph_for(f,c) for c in " .,!?;:)]"]
     boundary=[b for b in boundary if b]
     bclass=" ".join(boundary)
-    guard = [glyph_for(f, c) for c in
-             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    guard = word_guard(f)
     fea="@guard = [" + " ".join(sorted({g for g in guard if g})) + "];\n"
     fea+="feature calt {\n"
     for form,name in variants.items():
