@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Build every experiment font (TTF + WOFF2) from base/SmartOT-Base.ttf.
+
+Usage: python3 src/build_all.py [--only slug,slug]
+Requires: fonttools (with brotli for WOFF2).
+"""
+import argparse, os, subprocess, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EXPERIMENTS = [
+    ("phonics", "Phonics"),
+    ("vowels", "Vowels"),
+    ("capitals", "Capitals"),
+    ("tracing", "Tracing"),
+    ("wordshape", "WordShape"),
+    ("rhyme", "Rhyme"),
+    ("spacing", "Spacing"),
+    ("syllable", "Syllable"),
+    ("bdpq", "BDPQ"),
+    ("falsefriends", "FalseFriends"),
+    ("gender", "Gender"),
+    ("cases", "Cases"),
+    ("stress", "Stress"),
+    ("pronounce", "Pronounce"),
+    ("cognates", "Cognates"),
+    ("verbs", "Verbs"),
+    ("minimal", "Minimal"),
+    ("translate", "Translate"),
+    ("math", "Math"),
+    ("rounder", "Rounder"),
+    ("magnitude", "Magnitude"),
+    ("autogroup", "Autogroup"),
+    ("sigfigs", "SigFigs"),
+    ("scientific", "Scientific"),
+    ("prefix", "Prefix"),
+    ("fracdec", "FracDec"),
+    ("ratio", "Ratio"),
+    ("percentbar", "PercentBar"),
+    ("baseconv", "BaseConv"),
+    ("checksum", "Checksum"),
+    ("dimensions", "Dimensions"),
+    ("variables", "Variables"),
+    ("chart", "Chart"),
+    ("spark", "Spark"),
+    ("area", "Area"),
+    ("logchart", "LogChart"),
+    ("temp", "Temp"),
+    ("lint", "Lint"),
+    ("proof", "Proof"),
+    ("mask", "Mask"),
+    ("data", "Data"),
+    ("redact", "Redact"),
+    ("legal", "Legal"),
+    ("locqa", "LocQA"),
+    ("iban", "IBAN"),
+    ("medical", "Medical"),
+    ("chess", "Chess"),
+    ("datetime", "DateTime"),
+    ("units", "Units"),
+    ("typing", "Typing"),
+    ("pwstrength", "PWStrength"),
+    ("smart-edition", "SmartEdition"),
+    ("colourconv", "Colour"),
+]
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="")
+    args = ap.parse_args()
+    only = set(args.only.split(",")) if args.only else None
+    os.makedirs(os.path.join(ROOT, "fonts"), exist_ok=True)
+    os.makedirs(os.path.join(ROOT, "fonts-ttf"), exist_ok=True)
+    from fontTools.ttLib import TTFont
+    for slug, name in EXPERIMENTS:
+        if only and slug not in only:
+            continue
+        ttf = os.path.join(ROOT, "fonts-ttf", f"SmartOT-{name}.ttf")
+        script = os.path.join(ROOT, "experiments", slug, f"build_{slug}.py")
+        print(f"== {slug}", flush=True)
+        subprocess.run([sys.executable, script, "--out", ttf], check=True)
+        f = TTFont(ttf)
+        f.flavor = "woff2"
+        f.save(os.path.join(ROOT, "fonts", f"SmartOT-{name}.woff2"))
+    print("done")
+
+if __name__ == "__main__":
+    main()
