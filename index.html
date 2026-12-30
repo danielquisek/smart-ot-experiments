@@ -156,12 +156,14 @@ button.act,.top-links a,.switch,.sum-label{display:inline-flex;align-items:cente
   .menu-btn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--ink);color:var(--paper);border-radius:var(--pill);padding:8px 16px;font-size:13px;font-family:inherit;cursor:pointer}
   .top-links{display:none}
   nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;max-height:86dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:16px 16px 32px;transform:translateY(105%);transition:transform .28s ease;background:var(--surface)}
-  body.menu-open nav{transform:translateY(0)}
+  body.menu-open nav{transform:translateY(0);animation:sheet-in .3s cubic-bezier(.32,.72,.24,1)}
+  body.menu-closing nav{transform:translateY(105%);animation:sheet-out .25s ease-in}
+  @keyframes sheet-in{from{transform:translateY(105%)}to{transform:translateY(0)}}
+  @keyframes sheet-out{from{transform:translateY(0)}to{transform:translateY(105%)}}
   .backdrop{display:block;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .28s}
   body.menu-open .backdrop{opacity:1;pointer-events:auto}
   body.menu-open{overflow:hidden}
-  body.menu-open #detail,body.menu-open:not(.detail) #detail{display:block!important}
-  body.menu-open main{display:none}
+  body.menu-open #detail,body.menu-open:not(.detail) #detail,body.menu-closing:not(.detail) #detail{display:block!important}
   .sheet-close{display:grid;place-items:center;position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);cursor:pointer}
   nav .search-wrap{margin-right:48px}
 }
@@ -176,7 +178,7 @@ details.more-panel.open{display:block}
 details.more-panel summary{display:none}
 #home{max-width:880px;margin:auto;padding:32px 24px 72px}
 body.detail #home{display:none}
-body:not(.detail):not(.menu-open) #detail,body:not(.detail) .pager{display:none!important}
+body:not(.detail):not(.menu-open):not(.menu-closing) #detail,body:not(.detail) .pager{display:none!important}
 .brand{border:0;background:none;color:var(--ink);font-family:inherit;font-size:16px;cursor:pointer;padding:0}
 .home-group{font-size:13px;color:var(--accent);margin:40px 0 8px}
 .home-item{display:block;width:100%;cursor:pointer;padding:24px 0;border-bottom:1px solid var(--line)}
@@ -2335,8 +2337,14 @@ window.addEventListener("scroll", () => {
   } else document.body.classList.remove("header-hidden");
   lastScrollY = y;
 }, {passive:true});
-$("sheetClose").onclick = () => document.body.classList.remove("menu-open");
-$("backdrop").onclick = () => document.body.classList.remove("menu-open");
+function closeMenu(){
+  if (!document.body.classList.contains("menu-open")) return;
+  document.body.classList.add("menu-closing");
+  document.body.classList.remove("menu-open");
+  setTimeout(() => document.body.classList.remove("menu-closing"), 260);
+}
+$("sheetClose").onclick = closeMenu;
+$("backdrop").onclick = closeMenu;
 $("prevExp").onclick = () => step(-1);
 $("nextExp").onclick = () => step(1);
 renderChips();
