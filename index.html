@@ -2364,6 +2364,25 @@ function closeMenu(){
   setTimeout(() => document.body.classList.remove("menu-closing"), 260);
 }
 $("sheetClose").onclick = closeMenu;
+/* Drag sheet down to close (only when its content is scrolled to top). */
+(() => {
+  const nav = $("navSheet"); let startY = null, dy = 0;
+  nav.addEventListener("touchstart", e => {
+    if (nav.scrollTop > 0) { startY = null; return; }
+    startY = e.touches[0].clientY; dy = 0;
+  }, {passive:true});
+  nav.addEventListener("touchmove", e => {
+    if (startY === null) return;
+    dy = Math.max(0, e.touches[0].clientY - startY);
+    if (dy > 0){ nav.style.animation = "none"; nav.style.transform = `translateY(${dy}px)`; }
+  }, {passive:true});
+  nav.addEventListener("touchend", () => {
+    if (startY === null) return;
+    nav.style.transform = ""; nav.style.animation = "";
+    if (dy > 90) closeMenu();
+    startY = null; dy = 0;
+  });
+})();
 $("backdrop").onclick = closeMenu;
 $("prevExp").onclick = () => step(-1);
 $("nextExp").onclick = () => step(1);
