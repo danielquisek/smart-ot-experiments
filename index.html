@@ -3342,13 +3342,26 @@ $("themeBtn").onclick = () => {
 };
 $("brandBtn").onclick = showHome;
 // Blink can retain a pre-edit glyph run when calt looks back from a
-// newly typed final character. Limit invalidation to the 13 experiments
+// newly typed final character. Limit invalidation to the 90 experiments
 // reproduced in browser QA, in both the detail editor and Home specimens.
 // Never change raw text, selection, native undo or active IME composition.
 const BLINK_EDIT_RESHAPE = /\b(?:HeadlessChrome|Chrome|Chromium)\/\d/.test(navigator.userAgent) && !caps.ios;
 const BLINK_EDIT_RESHAPE_SLUGS = new Set([
-  "rounder","expiry","wordle","data-plot","carry","pathwriter","equation",
-  "circuit","rewrite","nonogram","word-search","turtle","pixelcanvas"
+  "abc-music","animated-svg","axis-demo","barcode","baseconv","battleship",
+  "calendar","capital-quiz","capitals","carry","cases","chess",
+  "circuit","code-mono","colourconv","contrast","csvchart","data",
+  "data-plot","datetime","dimensions","distance","emphasis","entities",
+  "equation","era","erosion","expiry","feature-explorer","fen",
+  "flag-quiz","fracdec","gradients","heading-optical","highlighter","homophones",
+  "icons","ipguard","legal","lights-out","lint","locqa",
+  "log","math","medical","minesweeper","moon","nonogram",
+  "pace","pathwriter","percentbar","periodic","phrasebook","pixelcanvas",
+  "prefix","proof","pwstrength","qr","quote-slant","ratio",
+  "recipe","redact","rewrite","rhyme","rounder","scale-bar",
+  "scientific","selfspecimen","semver","shoes","sigfigs","spreadsheet",
+  "sprout","sudoku","syntax","temp","temperature-weight","tempo",
+  "tennis","tetris","timetable","timezone","translate","turtle",
+  "units","urgency","volume","word-search","wordle","worldmap"
 ]);
 function refreshBlinkCalt(ev, slug, enabled){
   if (!BLINK_EDIT_RESHAPE || ev.isComposing || !enabled ||
