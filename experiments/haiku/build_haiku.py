@@ -1,37 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Haiku: English haiku lines counted and judged as you type.
+"""SmartOT 317 listed English words carry syllable counts; line totals produce 5✓/7✓ or red verdicts.
 
-Each recognised English word gets its syllable count in small blue
-above it, and the running total is carried invisibly through the
-line: a green "5✓" or "7✓" floats above the space where the total
-reaches five or seven, a red "8✗" marks the space where it
-overshoots, and ending a line with punctuation gives the verdict
-above that punctuation -- green tick for 5 or 7, red cross with the
-actual total otherwise. A word at the very end of the text shows
-its count as soon as it is complete; the verdict still needs the
-punctuation (or a trailing space at totals 5, 7 or 8).
+Type a line of English poetry from the 317 curated words. Each word shows a fixed syllable count, and a carried glyph state calculates a running total. Punctuation gives a green 5 or 7 tick, or a red verdict; unknown words break counting for that segment.
 
-How: calt cannot count, so the total lives in glyph identity. A
-built-in dictionary of 204 common English words (1-4 syllables,
-each also capitalised) is matched with the annotation-engine
-pattern: protected inner letters, word-initial twins that
-distinguish line-start from mid-line, the count baked above the
-first letter. The space or punctuation after a matched word
-becomes a carry glyph holding that word's count; a resolve lookup
-then adds it to the total state held by the previous space
-(backtracking over the word with length classes), producing
-space/punctuation state glyphs .t0-.t9 whose baked annotations are
-the ticks and verdicts. Punctuation resets the total, as does a
-forced line break in most layout engines. Text layer untouched:
-calt substitutions only.
-
-Honest limits: only dictionary words count -- an unknown word (or a
-typo, a name, an inflected form not in the table) breaks the line:
-it and the rest of that line show no count and no verdict, which
-is also how you spot the culprit (counting resumes after the next
-punctuation); words must be separated by single spaces; mid-line
-punctuation is treated as a line end and judged/reset there;
-totals cap at "8✗" for anything over seven. English only.
+Limits: Only 317 listed word forms (lowercase/title case), single spaces, pronunciation counts fixed. Unknown words break line counting; end of run shows a word count but no final verdict unless punctuation is typed. Totals cap at 8✗.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -77,6 +49,11 @@ for _count, _words in [
 ]:
     for _w in _words.split():
         WORDS.setdefault(_w, _count)
+
+
+# Additional curated English nature/poetry vocabulary, with fixed syllable counts.
+for _count,_words in [(1, 'bark root bud bloom shore wave tide cave pond grain rye bee moth fly fox bear elk lamb swan hawk gull chime hum drip sigh smile shape walk stand drift gleam scent thin deep high wide tall vast bare wet faint smooth dim'), (2, 'branches cedar acorn berry chestnut ivy mushrooms thistle pollen hedges beaver tiger donkey cattle tortoise beetle magpie seagull blackbird woodland seashore moonbeam raindrop snowstorm moonlit shelter crystal currents snowfall frozen snowing shining flicker rustle flutter dreaming running breathing crying laughing narrow shallow nearby'), (3, 'daffodil rosemary hummingbird dragonflies ladybird bumblebee pelican flamingo kingfisher nightingales afternoons peacefully steadily beginning departing escaping dissolving unspoken unending luminous wonderful'), (4, 'waterlily salamander alligator impossible tranquility understanding')]:
+    for _w in _words.split(): WORDS.setdefault(_w,_count)
 
 BOUNDARY = " .,!?;:"
 PUNCT = ".,!?;:"
@@ -266,7 +243,7 @@ def build_haiku(base_path, out_path, family):
     # recovery: punctuation after an unknown word also resets, so the
     # next line/sentence counts again
     rules.append("  sub @plainPunct space' by space.t0;\n")
-    fea += "lookup Match {\n" + "".join(rules) + "} Match;\n"
+    fea += "lookup Match useExtension {\n" + "".join(rules) + "} Match;\n"
     # word complete at end of text: show its count (no verdict yet).
     # One lookup per word length, longest first, so sunlight is
     # claimed before sun's ignore can block it (ignore rules are
@@ -290,7 +267,7 @@ def build_haiku(base_path, out_path, family):
         if eot:
             name = f"EOT{length}"
             eot_names.append(name)
-            fea += f"lookup {name} {{\n" + "".join(eot) + f"}} {name};\n"
+            fea += f"lookup {name} useExtension {{\n" + "".join(eot) + f"}} {name};\n"
     # resolve carries into running totals, left to right
     rules = []
     for t in range(10):
@@ -306,7 +283,7 @@ def build_haiku(base_path, out_path, family):
             prots = " @prot" * (length - 1)
             rules.append(f"  sub @annS{c}{prots} @carry{c}' "
                          f"lookup ToT{c};\n")
-    fea += "lookup Resolve {\n" + "".join(rules) + "} Resolve;\n"
+    fea += "lookup Resolve useExtension {\n" + "".join(rules) + "} Resolve;\n"
     fea += ("feature calt {\n  lookup Protect;\n  lookup MarkMid;\n"
             "  lookup Match;\n"
             + "".join(f"  lookup {n};\n" for n in eot_names)

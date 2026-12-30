@@ -35,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PALE = (0xBE, 0xBE, 0xC9, 0xFF)
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýžàâäèêëìîïòôöùûüÿñçßæøå'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ'
-LETTERS = LOWER + UPPER
+LETTERS = "".join(dict.fromkeys(LOWER + UPPER + "ąęłńśźżĄĘŁŃŚŹŻćĆľĺŕôĽĹŔÔæœÆŒøØăĂșȘțȚ"))
 DIGITS = "0123456789"
 PUNCT = '.,;:!?()[]{}-–—/&%@#*+=<>|~^_$€£\'’‘“”„«»`"'
 CHARSET = LETTERS + DIGITS + PUNCT + " "

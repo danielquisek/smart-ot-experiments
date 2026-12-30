@@ -171,25 +171,25 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 |---|---|---|
 | **Rewrite** | User-selected single-character substitution: a two-pass GSUB machine draws replacements on the original text (visual only, not redaction). | `rewrite[/>-\|2026/12/30]` |
 | **Lint** | Czech typographic checks: single-letter prepositions, double spaces, straight quotes and more flag red. | `V Praze a v Brně se to řešilo. Řekl "ahoj" , šel 3-5 km...` |
-| **Proof** | Doubled words (CZ/EN/DE/ES/FR), mixed decimal separators and spacing slips flag red. | `the the cat, der der Hund` |
+| **Proof** | 155 repeated-word cues across ten languages, mixed decimal separators and spacing slips flag red. | `the the cat, der der Hund` |
 | **Mask** | Every glyph renders as a dot; spaces and text layer survive. Visual only, not security. | `MojeHeslo123!` |
 | **Redact** | Emails, phones, long digit runs and titled names render as black bars. Visual only. | `Kontakt: jan.novak@example.cz, tel +420 777 123 456` |
-| **Legal** | Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten in EN/CZ/DE/ES/FR). | `1.1 „Supplier“ shall deliver / fünf (6), cinco (5), quatre (4).` |
+| **Legal** | 120 number-word spellings for 0–10 across twelve languages, plus defined-term and modal-verb cues. | `1.1 „Supplier“ shall deliver / fünf (6), cinco (5), quatre (4).` |
 | **LocQA** | Localisation QA: placeholders blue, unmatched braces red, ALL-CAPS orange. | `Vítejte, {name}! Máte {count} zpráv. ULOŽIT SOUBOR` |
 | **Haiku** | English haiku lines count their syllables, green 5✓/7✓ verdicts, red cross on a miss. End lines with punctuation for the verdict. | `mist on the river,` |
 | **Highlighter** | ==marked text== gets a translucent, hand-drawn marker band behind it; ==p: ==g: ==b: pick pink, green or blue. | `Read ==this== first, ==p:check date==, ==g:tick it off==.` |
 | **Entities** | Dates, times, money, e-mails, URLs, phone numbers, percentages and capitalised names each get their own highlight band. | `Tuesday 15 January 2027, 9:30, Anna Novak, €1,250, 12.5%` |
 | **Icons** | A small drawn icon appears before recognised entities: envelope for e-mail, handset for phone, pin for an address, person for a name. | `Jane Smith · jane@mail.com · +420 777 123 456` |
-| **Rarity** | Word frequency you can see: the commonest English words fade pale, rarer words glow magenta. | `the people of the city have a good house and time, serendipity, zephyr!` |
+| **Rarity** | Illustrative English word-commonness bands: listed common words pale, unknown words magenta. | `the people of the city have a good house and time, serendipity, zephyr!` |
 
 ### Code & markup
 
 | Experiment | What it does | Try typing |
 |---|---|---|
 | **Nested** | Bounded three-level bracket matching in GSUB; unclosed and mismatched brackets turn red and underline. | `x = ([a + (b × c)])` |
-| **Syntax** | Code highlighting in the font: keywords purple, strings green, numbers orange, comments grey. | `def greet(name): return "hi " + name  # say hi` |
+| **Syntax** | 99 selected programming keywords, string/number/comment cues, selected Latin accents in strings/comments. | `def greet(name): return "hi " + name  # say hi` |
 | **Markdown** | Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange. | `` **Bold**, `code`, - item, # heading `` |
-| **Log** | Log levels coloured (ERROR red, WARN orange, INFO blue, DEBUG grey), timestamps dimmed. | `08:52:43 ERROR connection failed, 08:52:44 INFO retrying` |
+| **Log** | 16 uppercase log severity aliases coloured, timestamps dimmed. | `08:52:43 ERROR connection failed, 08:52:44 INFO retrying` |
 | **Diff** | Diff colouring: +/− lines green/red (spaced or real +added/−removed at line start), @@ hunks purple, file headers bold. | `@@ -1,2 +1,2 @@ -old line +new line` |
 | **SemVer** | Version segments coloured major/minor/patch; prerelease orange, build metadata grey. | `v1.4.2 2.0.0-rc.1+build.5` |
 | **CodeMono** | `backtick spans` render monospaced (uniform advance, wght 500); backticks dim. | `` Run `npm install` then `x = 42`. `` |
@@ -240,27 +240,27 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 
 | Experiment | What it does | Try typing |
 |---|---|---|
-| **Phonics** | Grapheme teams (sh, ch, ee, oa, dž, ou, ei, äu, ll, rr) coloured as units; silent e pale. | `mein Freund, la llave, el perro.` |
-| **Vowels** | Montessori colouring, pan-Latin: vowels blue, consonants ink. | `Schön, niña, façade, Łódź` |
+| **Phonics** | 41 spelling teams recognised across English, Czech, German, Spanish, Polish, Dutch, Italian and Portuguese; final silent-e cue. | `mein Freund, la llave, el perro.` |
+| **Vowels** | 609 supported orthographic vowel glyphs turn blue, including extended Latin, Greek and modern Cyrillic letter families. | `Schön, niña, façade, Łódź` |
 | **Capitals** | Lowercase sentence start flagged (incl. after Spanish ¡ ¿), sentence-end punctuation green, stray capitals pale. | `Šel domů. pak spal! Šel do Prahy. ¡hola! ¿qué tal?` |
 | **Tracing** | Lowercase a–z dotted stroke paths with green start dots; capitals/diacritics grey. | `mama, táta, babička` |
 | **WordShape** | Ascenders blue, descenders orange, x-height ink — the sky/grass/ground model. | `The quick brown fox jumps over the lazy dog.` |
-| **Rhyme** | Rhyme-capable word endings highlighted orange. | `night light bright, day way stay` |
+| **Rhyme** | 39 common spelling-based word endings highlighted orange. | `night light bright, day way stay` |
 | **Spacing** | Beginner spacing: word space ×2.2, wider sentence punctuation. | `The cat sat. Then it ran.` |
 | **Syllable** | English, Spanish and Czech syllables alternate ink/blue, incl. diphthongs and syllabic r/l. | `Banana, syllable, / Mañana, gracias, / Babička, Petr` |
-| **FalseFriends** | English words that betray Czech speakers flag red. | `Actually, the chef bought fabric.` |
-| **Gender** | Articles coloured by gender (masc blue, fem red, neut green): German, Spanish, French, Italian, Czech and Dutch forms, fixed per form. | `El hombre y la mujer, le chat et la maison, ten pes a ta kočka.` |
-| **Cases** | Czech preposition and following word ending coloured by case. | `Jdu s Petrem a s ženou domů.` |
-| **Stress** | Stressed syllable of common English words turns blue. | `Photograph, photography, banana.` |
-| **Pronounce** | Czech-style respelling above tricky English words. | `Though, through, enough, island.` |
-| **Cognates** | English–Czech look-alike words glow green. | `Hotel, radio, telephone, taxi.` |
-| **Verbs** | Listed irregular verb forms orange; listed regular -ed coloured by sound. | `went, saw, walked, wanted.` |
-| **Minimal** | Minimal pairs: short vowel orange, long vowel blue (ship/sheep, byt/být). | `byt / být    dal / dál / pas / pás    ship / sheep` |
-| **Translate** | Czech translation appears above the English word. | `hello world cat dog house` |
+| **FalseFriends** | 77 English false-friend warning cues for Czech, German, Polish, Spanish and French readers. | `Actually, the chef bought fabric.` |
+| **Gender** | 44 determiners and articles coloured by a fixed gender cue across nine European languages. | `El hombre y la mujer, le chat et la maison, ten pes a ta kočka.` |
+| **Cases** | 26 Czech prepositions and immediately following word-ending cues for four grammatical cases. | `Jdu s Petrem a s ženou domů.` |
+| **Stress** | 335 listed English words with orthographic stress spans highlighted blue. | `Photograph, photography, banana.` |
+| **Pronounce** | 139 fixed rough Czech-style respellings of tricky English words. | `Though, through, enough, island.` |
+| **Cognates** | 144 selected English–Czech or broadly international look-alike word cues glow green. | `Hotel, radio, telephone, taxi.` |
+| **Verbs** | 188 listed irregular English past forms and 148 regular -ed forms colour by one pronunciation. | `went, saw, walked, wanted.` |
+| **Minimal** | 59 English and Czech listed short/long vowel spelling cues. | `byt / být    dal / dál / pas / pás    ship / sheep` |
+| **Translate** | 627 authored English-to-Czech single-word glosses appear above the word. | `hello world cat dog house` |
 | **Typing** | Touch-typing finger-zone colours, home-row underlines, f/j bump dots. | `a s d f g h j k l ;` |
-| **Homophones** | Confusable words coloured by set with a meaning hint above: their/there/they're, its/it's, to/too/two. | `Their house is over there; they're home.` |
-| **Pinyin** | Mandarin vowels coloured by tone: 1 blue, 2 green, 3 orange, 4 red, neutral grey. | `mā má mǎ mà ma — Nǐ hǎo!` |
-| **Phrasebook** | 119 known English travel phrases get a Czech gloss above every word, interlinear-style. | `where is the station.` |
+| **Homophones** | 38 English confusion sets, 83 lexical entries with colour and short meaning hints. | `Their house is over there; they're home.` |
+| **Pinyin** | 74 supported tone-bearing or neutral Mandarin Pinyin letters coloured by tone, including syllabic n/m and ê forms. | `mā má mǎ mà ma — Nǐ hǎo!` |
+| **Phrasebook** | 148 exact English travel/conversation phrases receive Czech interlinear glosses. | `where is the station.` |
 | **LanguageID** | A flag chip — EN, CZ, DE, FR, ES, PL, IT, PT or NL — marks the first characteristic word from a 72,000-spelling discriminative vocabulary. | `Bonjour, merci beaucoup. Děkuji, dnes jsem velmi rád.` |
 
 ## Building

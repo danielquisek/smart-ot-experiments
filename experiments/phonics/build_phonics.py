@@ -1,37 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Phonics: grapheme teams coloured as units (calt + COLR).
+"""SmartOT 41 spelling teams recognised across English, Czech, German, Spanish, Polish, Dutch, Italian and Portuguese; final silent-e cue.
 
-Digraph teams are coloured as one unit, rotating blue -> orange -> green
-through the text; everything else stays ink. Teams:
-  EN consonant: sh ch th wh ph ck ng qu
-  EN vowel:     ee ea oo ai ay oa
-  CZ:           ch, dz-caron (dž), diphthongs ou au eu
-  DE:           ei ie äu (eu already above, shared with CZ)
-  ES:           ll rr
-23 teams in total; no trigraphs (sch, eau, ... do not colour).
-Case variants: lower, Sentence-start (Sh, Ch, Dž, Ou ...) and ALL CAPS.
-Silent e (word-final e/E after a consonant, with a space/punctuation
-boundary after it) renders pale lavender-grey and does not advance the
-colour rotation. Text layer untouched: copy/paste keeps the words.
+Type sheep, mein, llave or Polish sz and the letter teams light up as a unit. The font has 41 editorial spelling patterns (including French/Dutch oe and Italian/Portuguese gn, nh and lh), not language detection or phonetic parsing. A final silent-e pattern remains a spelling heuristic.
 
-How: stage 1 pre-marks every carrier glyph (Latin letters, digits, space,
-common punctuation) as .s0. Stage 2 is one left-to-right contextual lookup
-whose rules are ordered team-first: second-of-team, then team-start
-(colour = next in rotation after the state encoded in the previous
-glyph's suffix .s0-.s3 / .t1-.t3 / .p0-.p3), then silent-e, then plain
-state inheritance through ink letters. So matching is greedy
-left-to-right ("ooa" = oo + a, "school" = s + ch + oo + l) and the
-rotation carries across spaces and punctuation.
-
-Limits: teams are matched by spelling, not pronunciation, so they also
-fire across morpheme boundaries (mishap, hothouse, uphill) and in words
-where the letters are not one sound (chaos, choir, bread vs bead both
-colour ea; the German/Spanish teams likewise fire in English hello,
-field and eight). Silent-e needs a following space/punctuation glyph, so an
-e at the very end of the text run is not paled yet (it pales as soon as
-the next character is typed); it also pales short words like "the"/"be".
-A glyph outside the carrier set (e.g. an emoji or another script)
-resets the rotation to blue for the next team.
+Limits: Only 41 exact spelling teams colour; they are language-agnostic, so same spellings may represent different sounds in different words and languages. Silent-e is approximate.
 """
 import os
 import unicodedata
@@ -54,13 +26,18 @@ BASE_TEAMS = ("sh ch th wh ph ck ng qu "          # EN consonant teams
               "ee ea oo ai ay oa "                # EN vowel teams
               "dž ou au eu "                      # CZ (ch already above)
               "ei ie äu "                         # DE (eu shared with CZ)
-              "ll rr").split()                    # ES
+              "ll rr "                            # ES
+              "cz sz rz dz dź dż "                  # PL
+              "ij oe "                             # NL/FR (spelling cues)
+              "ss tz pf "                          # DE
+              "gn gl gh nh lh "                    # IT/PT
+              "oi ui").split()                    # ES
 VOWELS = set("aeiouyáéíóúůýěäëïöüÿàèìòùâêîôûãõåæœ")
 VOWELS |= {c.upper() for c in list(VOWELS)}
 # y counts as a consonant for the silent-e check ("bye"), ý does not
 VOWELS.discard("y")
 VOWELS.discard("Y")
-BOUNDARY_CHARS = " .,!?:;)\"'„“”‚‘’«»-–—…"
+BOUNDARY_CHARS = " \u00a0.,!?;:)]}\"'„“”‚‘’«»-–—…"
 
 
 def team_forms():

@@ -1,31 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Phrasebook: interlinear EN->CZ phrase gloss (calt + COLR).
+"""SmartOT 148 exact English travel/conversation phrases receive Czech interlinear glosses.
 
-119 whole English phrases are pattern-matched by calt; when a phrase
-is recognised, every word gets its Czech
-equivalent in context drawn small and blue above it, like an
-interlinear gloss in a language textbook:
+Type one of 148 listed English travel phrases, such as where is the station. or we have a reservation., ending with a boundary. A fixed Czech gloss appears above each word; phrases are stored in the font, not translated dynamically.
 
-    kde  je  to        nádraží
-    where is the station
-
-The dictionary is a travel phrasebook -- greetings, directions, food,
-hotel, emergencies, shopping and transport -- plus the original twelve
-everyday sentences. The gloss is word-by-word in phrase context, so
-articles gloss as ten/ta/to and "a" as jeden/jedna/jedno in the case
-Czech needs, and a gloss may be two Czech words where Czech needs
-them ("looking" -> "se dívám"). Text is untouched: copy/paste and
-search still see the English phrase.
-
-Limits: only the 119 phrases in SENTENCES, exact wording and single
-spaces between words; the first word may be capitalised or not, the
-rest must match as written (Prague/Brno/English keep their capital).
-A phrase glosses as soon as it is complete, including at end of
-text; glued to a letter or digit on either side it stays plain.
-Words outside these phrases never gloss (that is Translate's job).
-Long glosses over short words can touch their neighbours, the gloss
-line needs generous line spacing, and a few glosses use the masculine
-form (rád, ztratil) where Czech would change the ending by speaker.
+Limits: Exact phrases with single spaces only, first-word capitalisation supported. Other wording stays literal. Editorial alignment can shift individual meanings; some phrases use masculine forms.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -175,6 +153,10 @@ SENTENCES = [
     ("we fly home tomorrow", ["my", "letíme", "domů", "zítra"]),
     ("where is the tram", ["kde", "je", "ta", "tramvaj"]),
 ]
+
+# Extra editorial fixed travel phrases; aligned glosses, not a translator.
+for _s,_g in [('could you help me', ['mohl byste', 'mi', 'prosím', 'pomoci']), ('I do not understand', ['já', 'tomu', 'vůbec', 'nerozumím']), ('please repeat that slowly', ['prosím', 'zopakujte', 'to', 'pomalu']), ('where can I pay', ['kde', 'mohu', 'já', 'zaplatit']), ('can I have receipt', ['mohu', 'prosím', 'dostat', 'účtenku']), ('the price is wrong', ['ta', 'cena', 'je', 'špatná']), ('is breakfast included', ['je', 'snídaně', 'zahrnuta']), ('we have a reservation', ['my', 'máme', 'jednu', 'rezervaci']), ('here is my passport', ['tady', 'je', 'můj', 'pas']), ('I lost my keys', ['já', 'ztratil jsem', 'svoje', 'klíče']), ('where can we park', ['kde', 'můžeme', 'my', 'zaparkovat']), ('when does it close', ['kdy', 'se', 'to', 'zavírá']), ('what time is it', ['kolik', 'hodin', 'je', 'teď']), ('I feel very cold', ['je', 'mi', 'velká', 'zima']), ('we need some help', ['my', 'potřebujeme', 'trochu', 'pomoci']), ('please call a doctor', ['prosím', 'zavolejte', 'nějakého', 'lékaře']), ('where is the entrance', ['kde', 'je', 'ten', 'vchod']), ('where is the exit', ['kde', 'je', 'ten', 'východ']), ('where is the lift', ['kde', 'je', 'ten', 'výtah']), ('is this seat free', ['je', 'toto', 'místo', 'volné']), ('can we sit here', ['můžeme', 'my', 'sedět', 'tady']), ('this is very good', ['tohle', 'je', 'velmi', 'dobré']), ('we need more time', ['my', 'potřebujeme', 'více', 'času']), ('I am very sorry', ['já', 'se', 'velmi', 'omlouvám']), ('have a nice day', ['mějte', 'jeden', 'hezký', 'den']), ('see you next week', ['uvidíme', 'se', 'příští', 'týden']), ('when is our flight', ['kdy', 'je', 'náš', 'let']), ('how much is it', ['kolik', 'to', 'vlastně', 'stojí']), ('does this contain milk', ['obsahuje', 'tohle', 'nějaké', 'mléko']), ('is the water safe', ['je', 'ta', 'voda', 'bezpečná'])]:
+    if _s not in {x for x,_ in SENTENCES}: SENTENCES.append((_s,_g))
 
 BLUE = (0x00, 0x57, 0xB8, 0xFF)
 GLOSS_SCALE, GLOSS_Y = 0.40, 865

@@ -139,7 +139,8 @@ def table_contracts(c):
             for value in ("unactually ","actuallys ","éactually ","actuallyé "):
                 c.marker(name,value,marker,False)
         elif slug == "cognates":
-            for value in ("hotels ","xhotel ","éhotel ","hotelé ","HOTEL "):
+            c.marker(name,"HOTEL ",marker)
+            for value in ("hotels ","xhotel ","éhotel ","hotelé "):
                 c.marker(name,value,marker,False)
         else:
             for value in ("milks ","xmilk ","émilk ","milkа "):
@@ -165,7 +166,8 @@ def table_contracts(c):
 
     for slug,name,prefix in (("translate","Translate","tr"),("pronounce","Pronounce","pr")):
         for word in builder(slug).DICT:
-            marker=rf"\.{prefix}{re.escape(word)}$"
+            key = "".join(ch if ch.isascii() else f"u{ord(ch):04X}" for ch in word)
+            marker=rf"\.{prefix}{re.escape(key)}$"
             for value in (" "+word+" ",word.capitalize()+" "):
                 c.marker(name,value,marker)
             # Guard true token boundaries with Unicode letters, digits
@@ -183,9 +185,11 @@ def table_contracts(c):
         for p in ("x","é","_","1"):
             c.marker("Stress",p+word.capitalize()+" ",r"\.blue$",False)
         c.marker("Stress","’"+word.capitalize()+" ",r"\.blue$")
-    # Preserve explicitly documented lower-case start limitation.
-    c.marker("Stress","photograph ",r"\.blue$",False)
-    c.marker("Pronounce","though ",r"\.pr",False)
+    # Expanded word matchers support either shaping-run boundary.
+    for suffix in ("", " "):
+        c.marker("Stress","photograph"+suffix,r"\.blue$")
+        c.marker("Pronounce","though"+suffix,r"\.pr")
+    c.marker("Translate","hello",r"\.tr")
 
     for value in builder("qr").PAYLOADS:
         marker=r"\.qr"+re.escape(value.split(":")[1])+r"$"
@@ -219,7 +223,7 @@ def table_contracts(c):
     for name,value,marker in (("Tempo","120.5 BPM ",r"\.ann"),("Aspect","1920x10801 ",r"\.ann"),
            ("Shoes","EU 42.6 ",r"\.sh"),("Calendar","2026-01-03 ",r"\.cal"),
            ("Periodic","Fe2O3 ",r"\.per"),("FEN","fen:startx ",r"\.fen"),
-           ("Translate","hello",r"\.tr"),("QR","qr:displaay",r"\.qr")):
+           ("QR","qr:displaay",r"\.qr")):
         c.marker(name,value,marker,False)
 
     for key,phase in builder("moon").phase_dates():

@@ -1,17 +1,10 @@
 #!/usr/bin/env python3
-"""SmartOT Legal: contract-reading aids (calt + COLR).
-Blue highlight: defined terms (capitalised words in „ “ or " " quotes).
-Purple shall / teal will (inconsistency made visible). Clause numbers
-1.1 / 2.3.4 before a capital: navy, wider, thick underline. Number word
-vs parenthesised digit: five (6) / pět (6) / fünf (6) / cinco (6) /
-quatre (6) red, matching five (5) green. Number words one-ten in
-English, Czech, German, Spanish and French (six is the same word and
-value in English and French, listed once; the following " (digit)"
-keeps words like French un and Spanish uno/dos from firing in
-ordinary text, and whole-word .safe marking keeps un from matching
-inside uno).
-Staged lookups: protect non-initial letters (.safe) for word boundaries,
-then clause, number-check, shall/will, defined-term propagation."""
+"""SmartOT 120 number-word spellings for 0–10 across twelve languages, plus defined-term and modal-verb cues.
+
+Type five (6), pięć (5) or cinque (6): the number word and parenthesised digit are coloured green for a matching value or red for a mismatch. 120 distinct spellings cover 0–10 across English, Czech, German, Spanish, French, Italian, Portuguese, Dutch, Polish, Slovak, Swedish and Finnish. Lowercase, title and uppercase recognised.
+
+Limits: Fixed word spellings and parenthesised 0–10 only. No language detection, grammatical agreement, legal interpretation or arbitrary numeric parsing. The only modal distinction is shall/will.
+"""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 import os
@@ -39,6 +32,25 @@ NUMBERS = [("one",1),("two",2),("three",3),("four",4),("five",5),("six",6),
            # French (six already listed above, same word and value)
            ("un",1),("deux",2),("trois",3),("quatre",4),("cinq",5),
            ("sept",7),("huit",8),("neuf",9),("dix",10)]
+
+# Additional native cardinal-number spellings; shared tokens only once.
+NUMBERS += [(w,i) for words in (
+    "zero uno due tre quattro cinque sei sette otto nove dieci",
+    "zero um dois três quatro cinco seis sete oito nove dez",
+    "nul een twee drie vier vijf zes zeven acht negen tien",
+    "zero jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć",
+    "nula jeden dva tri štyri päť šesť sedem osem deväť desať",
+    "noll ett två tre fyra fem sex sju åtta nio tio",
+    "nolla yksi kaksi kolme neljä viisi kuusi seitsemän kahdeksan yhdeksän kymmenen",
+    ) for i,w in enumerate(words.split())]
+NUMBERS += [("cero",0),("zéro",0),("null",0),("jedno",1),("jednu",1)]
+# Same spelling/value aliases across languages are harmless; differing
+# values would make a global language-agnostic dictionary ambiguous.
+_values = {}
+for _w,_v in NUMBERS:
+    assert _w not in _values or _values[_w] == _v, (_w, _v)
+    _values[_w] = _v
+NUMBERS = list(_values.items())
 assert len({w for w, _ in NUMBERS}) == len(NUMBERS), "duplicate number word"
 
 def build(base_path, out_path, family):
@@ -95,7 +107,7 @@ def build(base_path, out_path, family):
     for g in digits + [period]:
         twin(g, "clause", 4, "clause")
     word_glyphs = []
-    all_words = [w for w, v in NUMBERS] + [w.capitalize() for w, v in NUMBERS] + \
+    all_words = [w for w, v in NUMBERS] + [w.capitalize() for w, v in NUMBERS] + [w.upper() for w,v in NUMBERS] + \
                 ["shall", "Shall", "will", "Will"]
     for w in all_words:
         for ch in w:
@@ -151,18 +163,22 @@ def build(base_path, out_path, family):
             fea += f"  sub {' '.join(seq)} {space} {q} @upper;\n"
     fea += "} clauses;\n"
     # number word vs (digit)
-    fea += "lookup numcheck {\n"
-    lp, rp = parens
-    for word, val in NUMBERS:
-        for w in [word, word.capitalize()]:
-            for d in range(10):
-                lk = "toGreen" if d == val else "toRed"
-                fea += (f"  sub {pat(w, lk)} {space}' lookup {lk} {lp}' lookup {lk} "
-                        f"{digits[d]}' lookup {lk} {rp}' lookup {lk};\n")
-            lk = "toGreen" if val == 10 else "toRed"
-            fea += (f"  sub {pat(w, lk)} {space}' lookup {lk} {lp}' lookup {lk} "
-                    f"{digits[1]}' lookup {lk} {digits[0]}' lookup {lk} {rp}' lookup {lk};\n")
-    fea += "} numcheck;\n"
+    lp,rp=parens
+    numchecks=[]
+    for group in range(0,len(NUMBERS),8):
+        name=f"numcheck{group//8}"
+        numchecks.append(name)
+        fea+=f"lookup {name} useExtension {{\n"
+        for word,val in NUMBERS[group:group+8]:
+            for w in dict.fromkeys((word,word.capitalize(),word.upper())):
+                for d in range(10):
+                    lk="toGreen" if d==val else "toRed"
+                    fea+=(f"sub {pat(w,lk)} {space}' lookup {lk} {lp}' lookup {lk} "
+                          f"{digits[d]}' lookup {lk} {rp}' lookup {lk};\n")
+                lk="toGreen" if val==10 else "toRed"
+                fea+=(f"sub {pat(w,lk)} {space}' lookup {lk} {lp}' lookup {lk} "
+                      f"{digits[1]}' lookup {lk} {digits[0]}' lookup {lk} {rp}' lookup {lk};\n")
+        fea+=f"}} {name};\n"
     # shall / will (guard longer words first)
     fea += "lookup modals {\n"
     for w in ["shall", "Shall", "will", "Will"]:
@@ -181,7 +197,7 @@ def build(base_path, out_path, family):
     for q in quotes_close:
         fea += f"  sub @blue {q}' lookup toBlueClose;\n"
     fea += "} defined;\n"
-    fea += ("feature calt { lookup protect; lookup clauses; lookup numcheck; "
+    fea += ("feature calt { lookup protect; lookup clauses; " + " ".join(f"lookup {n};" for n in numchecks) + " " +
             "lookup modals; lookup defined; } calt;\n")
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, PALETTE)

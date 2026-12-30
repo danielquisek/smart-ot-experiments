@@ -1,28 +1,14 @@
 #!/usr/bin/env python3
-"""SmartOT Cases: Czech grammatical cases colour-coded for foreigners.
+"""SmartOT 26 Czech prepositions and immediately following word-ending cues for four grammatical cases.
 
-HEAVY APPROXIMATION, by design -- a font has no parser, no dictionary and
-no morphology. What it can do:
-  * colour a governing preposition by the case it governs
-    (bez/od/do orange=genitive, v/ve/na green=locative,
-     s/se teal=instrumental, k/ke blue=dative), and
-  * propagate a hidden "case state" through the ONE word immediately
-    following that preposition (invisible .ctx twins), then colour that
-    word's final ending if it looks like the governed case, and
-  * colour distinctive endings anywhere else: -em/-ou teal (instrumental),
-    -ovi/-e-with-caron blue (dative/locative).
-What it cannot do: know the noun's gender/declension, tell homographs
-apart (-u is genitive AND dative; -e/-i/-y serve several cases), reach
-the noun behind an adjective ("v krasne Praze" colours the adjective's
-ending, not Praze), handle case governed by a verb, or colour a final
-word until a boundary (space/punctuation) is typed after it. Endings are
-pattern guesses: e.g. any word after v/na ending -e/-i/-u goes green
-whether or not it is really locative. Text layer untouched.
+Type z domu, podle plánů or kvůli dětem: the preposition and a compatible ending of the next word colour orange for genitive, green for locative, blue for dative and teal for instrumental. Contextual state passes through the one following word only. Lowercase and uppercase forms work at a run start.
+
+Limits: 26 prepositions, four grammatical cases and bounded spelling heuristics, not a declension parser. A final noun still needs a space/punctuation after it. Adjectives, ambiguity and case governed by verbs are not resolved.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-from smartot_helpers import load, glyph_for, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, composite, set_colr, rename, word_guard
 
 TEAL = (0x00, 0x7A, 0x7A, 0xFF)    # instrumental
 BLUE = (0x00, 0x57, 0xB8, 0xFF)    # dative
@@ -37,14 +23,23 @@ PREPS = [("bez", "orange", "Gen"), ("od", "orange", "Gen"),
          ("v", "green", "Loc"), ("ve", "green", "Loc"),
          ("na", "green", "Loc"),
          ("s", "teal", "Instr"), ("se", "teal", "Instr"),
-         ("k", "blue", "Dat"), ("ke", "blue", "Dat")]
+         ("k", "blue", "Dat"), ("ke", "blue", "Dat"),
+         # Unambiguously governed cases in Czech prepositional phrases.
+         ("z", "orange", "Gen"), ("ze", "orange", "Gen"),
+         ("u", "orange", "Gen"), ("podle", "orange", "Gen"),
+         ("kolem", "orange", "Gen"), ("okolo", "orange", "Gen"),
+         ("během", "orange", "Gen"), ("vedle", "orange", "Gen"),
+         ("kromě", "orange", "Gen"), ("místo", "orange", "Gen"),
+         ("proti", "blue", "Dat"), ("naproti", "blue", "Dat"),
+         ("kvůli", "blue", "Dat"), ("díky", "blue", "Dat"),
+         ("vůči", "blue", "Dat"), ("navzdory", "blue", "Dat")]
 CTX_COLOUR = {"Gen": "orange", "Loc": "green", "Instr": "teal", "Dat": "blue"}
 # endings coloured on the word right after a governing preposition
 CTX_ENDINGS = {
-    "Gen": ["ého", "u", "a", "y", "e", "í", "ů"],
-    "Loc": ["ách", "ech", "ích", "ě", "e", "i", "u"],
-    "Dat": ["ému", "ovi", "ě", "e", "i", "u"],
-    "Instr": ["ami", "emi", "imi", "em", "ou", "ím"],
+    "Gen": ["ého", "ých", "ích", "é", "u", "a", "y", "e", "í", "ů"],
+    "Loc": ["ách", "ech", "ích", "ých", "ém", "ím", "ě", "e", "i", "u"],
+    "Dat": ["ému", "ovi", "ům", "ám", "ím", "em", "é", "ě", "e", "i", "u"],
+    "Instr": ["ými", "ami", "emi", "imi", "em", "ou", "ím"],
 }
 # distinctive endings coloured anywhere (no preposition needed)
 GENERAL_ENDINGS = [("ovi", "blue"), ("em", "teal"), ("ou", "teal"),
@@ -77,7 +72,7 @@ def build_cases(base_path, out_path, family):
     fea = ""
     fea += f"@letters = [{' '.join(letters)}];\n"
     fea += f"@bnd = [{' '.join(boundary)}];\n"
-    fea += f"@open = [{' '.join(opening)}];\n"
+    fea += f"@open = [{' '.join(opening)}];\n@guard = [{' '.join(word_guard(f))}];\n"
     for ctx in CTX_COLOUR:
         fea += f"@ctx{ctx} = [{' '.join(g + '.ctx' + ctx for g in letters)}];\n"
     # stage lookups (separate, named, in application order below)
@@ -99,31 +94,31 @@ def build_cases(base_path, out_path, family):
     # 1. colour the preposition itself (whole word: boundary before for
     #    lower case, capitalised forms may start a sentence)
     fea += "lookup PrepColour {\n"
-    for prep, colour, _ctx in PREPS:
-        lk = f"To{colour.capitalize()}"
-        for sp in spaces:
-            fea += f"  sub @open {marked(prep, lk)} {sp};\n"
-            fea += f"  sub {marked(prep.capitalize(), lk)} {sp};\n"
+    for prep,colour,_ctx in sorted(PREPS,key=lambda entry:-len(entry[0])):
+        lk=f"To{colour.capitalize()}"
+        for form in dict.fromkeys((prep,prep.capitalize(),prep.upper())):
+            guard=" ".join(glyph_for(f,ch)+"'" for ch in form)
+            for sp in spaces:
+                fea+=f"ignore sub @guard {guard} {sp};\n"
+                fea+=f"sub {marked(form,lk)} {sp};\n"
     fea += "} PrepColour;\n"
 
     # 2. propagate the governed-case state through the next word only
     fea += "lookup MarkCtx {\n"
     for ctx in CTX_COLOUR:
         fea += f"  sub @ctx{ctx} @letters' lookup ToCtx{ctx};\n"
-    for prep, colour, ctx in PREPS:
-        coloured = " ".join(f"{glyph_for(f, ch)}.{colour}" for ch in prep)
-        coloured_cap = " ".join(
-            f"{glyph_for(f, ch)}.{colour}" for ch in prep.capitalize())
-        for sp in spaces:
-            fea += f"  sub {coloured} {sp} @letters' lookup ToCtx{ctx};\n"
-            fea += f"  sub {coloured_cap} {sp} @letters' lookup ToCtx{ctx};\n"
+    for prep,colour,ctx in PREPS:
+        for form in dict.fromkeys((prep,prep.capitalize(),prep.upper())):
+            coloured=" ".join(f"{glyph_for(f,ch)}.{colour}" for ch in form)
+            for sp in spaces:
+                fea+=f"sub {coloured} {sp} @letters' lookup ToCtx{ctx};\n"
     fea += "} MarkCtx;\n"
 
     # 3. colour the ending of that word if it fits the governed case
     fea += "lookup CtxEnding {\n"
     for ctx, endings in CTX_ENDINGS.items():
         lk = f"To{CTX_COLOUR[ctx].capitalize()}"
-        for ending in endings:  # longest first
+        for ending in sorted(set(endings+[e.upper() for e in endings]),key=len,reverse=True):
             seq = " ".join(f"{glyph_for(f, ch)}.ctx{ctx}' lookup {lk}"
                            for ch in ending)
             fea += f"  sub @ctx{ctx} {seq} @bnd;\n"

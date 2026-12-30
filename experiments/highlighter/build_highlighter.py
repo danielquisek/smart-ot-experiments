@@ -1,32 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Highlighter: ==marked text== gets a translucent marker band
-behind it, drawn in the font (calt + COLR). The text layer is untouched;
-the == markers stay visible but dimmed grey.
+"""SmartOT ==marked text== gets a translucent, hand-drawn marker band behind it; ==p: ==g: ==b: pick pink, green or blue.
 
-Syntax (Obsidian-style highlight, plus colour codes):
-    ==yellow==   ==p:pink==   ==g:green==   ==b:blue==
+Wrap text in double equals, Obsidian-style, and a translucent marker band appears behind it, wobbly and streaky like a real highlighter stroke, with the == markers left visible but dimmed. Add a colour code for pink, green or blue: ==p:check the date==. The opener must not follow a word character and must be followed by a non-space, so 2 == 2 and a==b stay plain. The supported span alphabet now includes selected Czech, Slovak, Polish, Romanian and Western European accented Latin letters.
 
-How: numbered propagation twins (like Markdown's bold spans). The opener
-== (plus optional colour code) dims, then each following glyph swaps to
-a twin carrying a wobbly band layer behind the letter. Band top/bottom
-edges and alpha vary with position in the span (8 phases), so the stroke
-looks hand-drawn and streaky rather than a flat rectangle; the first
-glyph's band has a slanted leading edge, like a marker landing.
-
-Rules, mirroring Markdown's span conventions:
-- The opener must not follow a word character and must be followed by a
-  non-space, so "2 == 2", "a==b" and "== spaced ==" stay plain.
-- Spans cap at 32 glyphs. Past the cap the text (and the closing ==)
-  simply stays plain; an unclosed == highlights 32 glyphs and stops.
-- Inner glyphs are printable ASCII plus Czech diacritics; "=" inside a
-  span ends the highlight (the closing marker is the first == found),
-  and any other glyph (e.g. an emoji or a German umlaut) breaks the
-  propagation chain. No nesting: an opener inside a span starts a
-  new span there and the outer remainder stays plain (==a ==b== c==
-  highlights "a " and "b"). Glued spans (==a====b==) both highlight;
-  a run of three or more equals (===x===) stays plain.
-- The colour code needs text right after the colon: "==p: pink==" is a
-  yellow span containing "p: pink", not a pink span.
+Limits: Spans cap at 32 glyphs — past the cap the text and closing == stay plain, and an unclosed == highlights 32 glyphs and stops; inner glyphs are printable ASCII plus selected European Latin diacritics, an = inside ends the span, and any other glyph breaks it; glued spans (==a====b==) both highlight, ===x=== stays plain, and an opener inside a span starts a new span there, leaving the outer remainder plain; the colour code needs text right after the colon.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -60,7 +37,7 @@ def pal_idx(colour, phase):
 
 
 SPAN_CAP = 32
-CZECH = "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
+CZECH = 'áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽäöüÄÖÜßàâçèêëîïôùûÿÀÂÇÈÊËÎÏÔÙÛŸñÑąęłńóśźżĄĘŁŃÓŚŹŻľĺŕäôĽĹŔÄÔćĆăĂșȘțȚ'
 
 
 def band_glyph(f, adv, phase, first=False):
@@ -107,8 +84,7 @@ def build_highlighter(base_path, out_path, family):
     space = glyph_for(f, " ")
     equal, colon = glyph_for(f, "="), glyph_for(f, ":")
     non_space = [g for g in charset if g != space]
-    word_chars = [glyph_for(f, c) for c in
-                  string.ascii_letters + string.digits + "_" + CZECH]
+    word_chars = list(dict.fromkeys(glyph_for(f,c) for c in string.ascii_letters + string.digits + "_" + CZECH if glyph_for(f,c)))
     target = [g for g in charset if g != equal]  # "=" ends the span
 
     # numbered banded twins, one family per colour

@@ -1,33 +1,13 @@
 #!/usr/bin/env python3
-"""SmartOT Rarity: word frequency you can see (calt + COLR).
+"""SmartOT Rarity: illustrative English word-commonness bands (calt + COLR).
 
-Type English and every word is coloured by how common it is:
-the hundred commonest words fade to pale grey, ranks 101-500 are
-light slate, 501-2000 are mid blue, and everything rarer -- or
-simply not in the dictionary -- lights up saturated magenta. A
-plain sentence mostly disappears; the interesting words glow.
-Text is untouched: copy/paste and search still see plain words.
-
-Mechanism: the font carries a 2000-word frequency dictionary in
-three bands (100 + 400 + 1500 words). A staging lookup marks
-non-initial letters of a run with .mid twins, so each dictionary
-word can be matched as a whole word (plain first letter + mid
-rest + a following boundary) and swapped, letter by letter, for
-twins in its band colour; lowercase and Capitalised forms both
-match. A final lookup turns every letter that is still plain or
-mid -- rare words, names, typos, other languages -- magenta.
-
-Honest limits: the ranking is a hand-assembled approximation of
-published corpus frequency lists (the classic first-100/500 core
-vocabulary, extended by judgement), not a licensed corpus dump,
-so band boundaries are approximate and individual words may sit
-one band off. Only the exact listed forms match: plurals, past
-tenses and other inflections not listed count as rare, as do
-ALL-CAPS words, proper names, and every non-English word. A
-listed word only takes its band colour once a boundary (space or
-punctuation) follows it; until then it glows magenta like a rare
-word. The pale-grey top 100 are deliberately hard to read --
-that is the point, but do not set body text in this.
+Three hand-assembled candidate lists drive the pale-grey, slate and blue
+bands. The third candidate pool is deterministically sampled; its alphabetical
+order is not a measured frequency ranking. Unknown exact forms turn magenta.
+No corpus frequency figures or linguistic rank are inferred. This is a
+visual dictionary-membership demonstration. Capitalized/lowercase exact
+forms need a trailing boundary; all-caps and unlisted inflections remain
+unknown. Pale-grey text is intentionally difficult to read.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))

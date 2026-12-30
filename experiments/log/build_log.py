@@ -1,26 +1,16 @@
 #!/usr/bin/env python3
-"""SmartOT Log: log-line levels and timestamps coloured in the font
-(calt + COLR). The text layer is untouched.
+"""SmartOT 16 uppercase log severity aliases coloured, timestamps dimmed.
 
-- ERROR / FATAL red on a pale red band, WARN / WARNING orange,
-  INFO blue, DEBUG grey. Exact uppercase whole words only: word
-  characters after the first are pre-marked .safe, so "ERRORS" and
-  "xERROR" stay plain, and a level at the very end of a shaping run
-  needs a following boundary glyph (space, ], :, ...) to trigger.
-  Lowercase levels are not recognised.
-- Timestamps HH:MM:SS (with optional .milliseconds) and dates
-  YYYY-MM-DD dimmed slate. The pattern is purely shape-based, so a
-  ratio like 12:34:56 in prose dims too; digit ranges are not checked
-  (99:99:99 dims happily).
-- Square brackets dimmed wherever they appear, including in the
-  message text -- the font cannot tell a [tag] from a [list].
+Paste ERROR, CRITICAL, PANIC, NOTICE, TRACE or other listed uppercase log levels. Errors red, warnings orange, info blue and debug grey, while date/time shapes dim. Unicode letters and identifier characters prevent a level cue inside a word.
+
+Limits: 16 uppercase level spellings followed by supported boundary characters. Timestamps are shape-only; invalid values like 99:99:99 still dim.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 import string
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from smartot_helpers import (load, glyph_for, composite, rect_glyph,
-                             set_colr, rename, fea_class)
+                             set_colr, rename, fea_class, word_guard)
 
 RED = (0xD9, 0x2B, 0x2B, 0xFF)
 PINK = (0xFF, 0xD9, 0xD9, 0xFF)
@@ -33,7 +23,11 @@ I_ERR, I_PINK, I_WARN, I_INFO, I_DBG, I_DIM = range(6)
 
 LEVELS = [("ERROR", "err"), ("FATAL", "err"),
           ("WARNING", "warn"), ("WARN", "warn"),
-          ("INFO", "info"), ("DEBUG", "dbg")]
+          ("INFO", "info"), ("DEBUG", "dbg"),
+          ("EMERGENCY", "err"), ("ALERT", "err"), ("CRITICAL", "err"),
+          ("SEVERE", "err"), ("PANIC", "err"), ("CRIT", "err"),
+          ("ERR", "err"), ("NOTICE", "info"), ("TRACE", "dbg"),
+          ("INFORMATION", "info")]
 LEVEL_IDX = {"err": I_ERR, "warn": I_WARN, "info": I_INFO, "dbg": I_DBG}
 
 
@@ -76,8 +70,8 @@ def build_log(base_path, out_path, family):
     fea = ""
     fea += fea_class("wordPlain", word_chars)
     fea += fea_class("wordSafe", [f"{g}.safe" for g in word_chars])
-    fea += fea_class("wordAll", word_chars +
-                     [f"{g}.safe" for g in word_chars])
+    fea += fea_class("wordAll", list(dict.fromkeys(word_guard(f)+
+                     [f"{g}.safe" for g in word_chars])))
     fea += fea_class("digitPlain", digits)
     fea += fea_class("digitSafe", [f"{g}.safe" for g in digits])
     fea += fea_class("digitTime", [f"{g}.time" for g in digits])

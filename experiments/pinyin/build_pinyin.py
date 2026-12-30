@@ -1,24 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Pinyin: Mandarin tone-marked vowels coloured by tone
-(static calt single substitutions to COLR twins). Text untouched.
+"""SmartOT 74 supported tone-bearing or neutral Mandarin Pinyin letters coloured by tone, including syllabic n/m and ê forms.
 
-  tone 1 (a macron)  blue      tone 2 (a acute)  green
-  tone 3 (a caron)   orange    tone 4 (a grave)  red
-  neutral (unmarked a e i o u u-umlaut)  grey
+Type mā má mǎ mà or syllabic ń ḿ ň ǹ. Precomposed tone letters turn blue, green, orange or red for tones 1–4; ordinary vowels including ê are neutral grey. Circumflex-vowel forms ế/ề are supported.
 
-All 24 tone-marked vowels (a e i o u u-umlaut x 4 tones), lowercase
-and uppercase, plus the unmarked vowels as neutral grey. Verified
-against the base cmap: every one of these glyphs is present in
-SmartOT-Base (Inter), including the u-umlaut tone series
-(U+01D5-U+01DC) -- nothing is missing, so no glyph is synthesised.
-
-Limits: precomposed characters only -- a vowel typed as base letter +
-combining macron/acute/caron/grave may or may not colour depending on
-whether the shaper normalises to precomposed forms; colouring is by
-letter, not by syllable, so unmarked vowels in ordinary English or
-Czech text also go grey (that is the neutral-tone colour), and a
-tone-marked vowel in e.g. Czech (a-acute, e-caron) colours as if it
-were pinyin tone 2/3. No tone numbers (ma1) and no hanzi support.
+Limits: Precomposed supported tone letters only. This is not language detection or syllable parsing: Czech á and ě also count as tones. Unmarked m/n remain consonants, and combining-only marks may not compose.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -31,10 +16,10 @@ COLOURS = [(0x00, 0x57, 0xB8, 0xFF), (0x0E, 0x7A, 0x3D, 0xFF),
            (0x8A, 0x8A, 0x8A, 0xFF)]
 TONES = [
     "āēīōūǖĀĒĪŌŪǕ",   # tone 1, macron
-    "áéíóúǘÁÉÍÓÚǗ",   # tone 2, acute
-    "ǎěǐǒǔǚǍĚǏǑǓǙ",   # tone 3, caron
-    "àèìòùǜÀÈÌÒÙǛ",   # tone 4, grave
-    "aeiouüAEIOUÜ",    # neutral, unmarked
+    "áéíóúǘÁÉÍÓÚǗńŃḿḾếẾ",   # tone 2, acute
+    "ǎěǐǒǔǚǍĚǏǑǓǙňŇ",   # tone 3, caron
+    "àèìòùǜÀÈÌÒÙǛǹǸềỀ",   # tone 4, grave
+    "aeiouüAEIOUÜêÊ",    # neutral, unmarked
 ]
 
 

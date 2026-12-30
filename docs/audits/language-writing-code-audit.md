@@ -1,0 +1,74 @@
+# Language, writing and markup coverage audit
+
+Base: `be90705e82a4b712fdece58fc76911812efe6e41`. This is the Reading & languages (except LanguageID), Writing & proofing and Code & markup portion of the broader 166-experiment audit: **40 experiments reviewed, 24 rebuilt**, with screen-facing descriptions updated without modifying the original English specimen strings. The expressive typography audit is coordinated separately with the spacing/style worker; LanguageID is also separate.
+
+## Approach and evidence
+
+All vocabulary additions in this patch were editorially authored for this project: common English examples, single-sense Czech glosses, orthographic stress and vowel-length cues, grammar/spelling examples, selected programming keyword spellings and log aliases. No external dictionary, corpus, translation API or scraped list was imported. Entries are deliberately cues/examples with clear limits, not claims of complete linguistic analysis. Existing English sample strings were unchanged. Exact casing, token boundaries, supported characters and range limitations are described in both registries.
+
+For six formerly small/slow matching engines (Cognates, Verbs, Minimal, Stress, FalseFriends and Gender), whole-token guarded contextual substitutions replace broad per-letter neutral-state carriers. This makes expanded dictionaries practical and fixes matches inside attached Unicode letters/digits/underscore. Translation/Pronounce now use a compact reverse-contextual annotation stage, preserving term boundaries and all three casing forms without thousands of implicit single substitutions; actual annotation layers use true positional sidebearings rather than an accidental zero origin. Rhyme's previous protection pass could suppress a longer valid suffix containing a shorter one (e.g. ou inside ound); longer suffixes are now checked atomically.
+
+Native HarfBuzz tests in `tests/test_language_expansions.py` iterate all entries and supported case forms for the principal dictionaries, target positions for Verbs/Minimal/Stress, all 120 legal number words, 155 proof tokens, 99 code keywords, 16 log levels, 41 teams, 39 rhyme endings, all tone letters, 317 syllable words and 148 phrases. Test suite: **8 tests passed**, with representative Unicode boundary negatives, raw `calt=0` fallback and GPOS/GDEF invariants. Separately, all 70 existing registry specimen lines for these 40 experiments shaped successfully, no missing `.notdef` glyphs and GPOS/GDEF present. WOFF2 assets were regenerated from the corresponding final TTFs.
+
+## Reading & languages (21)
+
+| Experiment | Finding, action and retained limitation |
+|---|---|
+| Phonics | **Expanded** 23→41 spelling teams; Polish cz/sz/rz/dz/dź/dż, Dutch ij/oe, German ss/tz/pf, Italian/Portuguese gn/gl/gh/nh/lh and oi/ui. These are letter sequences, not sound recognition; false positives are expected in language-ambiguous text. Native checks exercise each team. |
+| Vowels | **Expanded** 609 unique supported vowel glyphs by actual cmap Unicode decomposition, including Vietnamese accents, Latin macrons/breves, Greek and modern Cyrillic vowels. Keeps original accented-y choices and leaves plain y, Cyrillic й/ў dark; no language detection or phonetic parsing. |
+| Capitals | Retain: a capitalization-state demonstration, not proper-name or sentence parser. Existing behavior and sample work. Adding arbitrary name dictionaries would misclassify legitimate capitalization; punctuation/script segmentation remains a limit. |
+| Tracing | Retain: a handcrafted handwriting construction demonstration; only lowercase a–z have drawn tracing paths. Automatically inventing stroke orders for extra scripts would be pedagogically wrong without reviewed templates. |
+| WordShape | Retain: dynamically classifies supported Unicode upper/titlecase and Latin normalized ascenders/descenders. Actual ink shape varies by typeface and script; do not broaden Latin x-height assumptions to unrelated scripts. |
+| Rhyme | **Expanded** 15→39 orthographic suffixes: e.g. ain, eam, eat, ell, ice, ick, ing, ound, out, own. Corrected overlap/protection flaw, all 39 tested. Not a phonetic rhyme dictionary. |
+| Spacing | Retain: word-spacing and punctuation demonstration is not vocabulary-bound. Existing base-space geometry changes by design even when calt is disabled; typography worker owns broader spacing/style issues. |
+| Syllable | Retain: already contains substantial English/Czech/Spanish dictionary plus heuristic rules; truly reliable expansion needs a licensed/reviewed hyphenation or pronunciation resource and dialect policy. Avoid inventing uncertain splits and calling them authoritative. Existing unknown-word and homograph limitations documented. |
+| FalseFriends | **Expanded** 53→77 exact English warning cues, including German gift/mist/fast, Polish brat, Spanish embarrassed/carpet/rope/soap, French location/journey and Czech confection/brigade. Cross-language potential confusions only, never automatic error diagnosis. Explicit whole-token guards, all casing forms tested. |
+| Gender | **Expanded** 28→44 fixed determiner forms, adding Portuguese uma/umas/um/uns/os/as, Slovak/Czech demonstratives tá/táto/toto/tento/onen and Swedish ett/det/detta. Correctly colors newly supported accents. It cannot resolve common gender/gender-case-number ambiguity or language identity; Dutch de intentionally remains excluded. |
+| Cases | **Expanded** 10→26 selected prepositions and longer case-ending cues (Gen z/ze/u/podle/kolem/během etc.; Dat proti/naproti/kvůli/díky/vůči/navzdory). Fixed lowercase run-start and uppercase handling. Dative em after explicit prep covers e.g. kvůli dětem. It follows one word, does not identify a noun or prove its decline/case. |
+| Stress | **Expanded** 150→335 editorial orthographic stress spans; capitalized and uppercase/lowercase whole run tokens. No phonetic/dialect parser; existing ambiguous record/present are noun readings. Every listed span and case form verified by shaping. |
+| Pronounce | **Expanded** 80→139 rough Czech-style respellings including wrist, cliché, knock, knee, salmon and mnemonic. Reverse contextual matching supports all case forms at run boundaries; corrected colored gloss positions. Dialect/context and rough Czech phonetic conventions remain approximations. |
+| Cognates | **Expanded** 29→144 selected international/look-alike lexical cues, including design/technology and scholarly fields; all-caps now supported. The font identifies listed spellings, not etymological cognacy or identical translation. |
+| Verbs | **Expanded** 150→188 irregular forms and 36→148 regular -ed forms. Existing colour categories and whole-word pronunciation examples retained, all 336 forms × case variants tested, suffix collisions resolved. Grammar and context-dependent homonyms remain unresolved. |
+| Minimal | **Expanded** 59 unique listed English/Czech contrast spellings (formerly 26 examples), including pick/peak, lick/leak, fit/feet, rada/ráda, stala/stála and vola/volá. Marks actual contrasting vowel position, uppercase supported. Some original pairs are orthographic rather than strict phonetic minimal pairs; ambiguous read/live retain a single reading. |
+| Translate | **Expanded** 400→627 exact English→Czech glosses, adding home, travel, technology, type-design, nature, foods and common actions. Supports uppercase, beginnings/end of run, Unicode word boundaries. Reverse contextual annotation scales without a huge lookup list; glosses are one editorial sense without inflection or context. |
+| Typing | Retain: deliberate QWERTY finger layout, normalized Latin accents already handled by source; choosing a QWERTZ or other keyboard mapping requires a separate explicit layout, not a silent change to this specimen. |
+| Homophones | **Expanded** 8→38 confusion sets, 18→83 entries, including stationarity, weather/whether, principal/principle, brake/break, flower/flour; now uppercase plus supported apostrophe forms. Only create needed coloured twins for each set, correct glyph-layer coordinates. The hints are not a contextual spellchecker; trailing boundary still required. |
+| Pinyin | **Expanded** 74 supported tonal/neutral glyphs, including marked syllabic ń/ḿ/ň/ǹ and ê/ế/ề. Native tests verify each mapping. Other-language accents are indistinguishable, and combining-only tone spellings may not normalize. |
+| Phrasebook | **Expanded** 119→148 fixed English travel/conversation phrases, including payment, reservations, entrance/exit, more time and asking for help. Every sentence matched and all per-word gloss glyphs verified. Fixed Czech interlinear editorial glosses, not machine translation. |
+
+## Writing & proofing (12)
+
+| Experiment | Finding, action and retained limitation |
+|---|---|
+| Rewrite | Retain: explicit small bounded token transducer; 1–32 ASCII body, one-character replacement, exact syntax. It already generalizes across the supported character domain rather than a fixed word list. Unicode expansion would need a deliberate grammar and new tests; no security claim. |
+| Lint | Retain: Czech typographic rules with explicit NBSP, punctuation and dash checks; changing to an unscoped multilingual rule set would contradict typography conventions. Existing false positives for initials, URLs and code remain documented. |
+| Proof | **Expanded** 23→155 selected function-word repetitions across Czech, English, German, Spanish, French, Italian, Portuguese, Dutch, Polish and Slovak, with extended Latin letter positioning. 155 doubles exercised by native shaping. Legitimate intentional repetitions remain possible; number separator checks are pattern-only. |
+| Mask | Retain: intentionally visual masking, no security. Source has cmap-driven glyph coverage; unsupported glyphs can remain visible and raw text/calt-off retain original content. |
+| Redact | Retain: illustrative pattern redaction, never real privacy protection. Existing bounded email/title/number shapes cannot infer names/phone validity. Enlarging heuristic personal-data lists without proper contextual logic could imply false security. |
+| Legal | **Expanded** 120 distinct cardinal number spellings for 0–10 across twelve languages (original EN/CZ/DE/ES/FR plus IT/PT/NL/PL/SK/SV/FI); uppercase/title/lowercase. Large lookup split into bounded chunks; every listed word tested with correct and wrong number; not legal interpretation or arbitrary numbers. |
+| LocQA | Retain: pattern-based placeholder/brace QA, fixed printf forms and short unmatched-brace scan; broader template language or ICU nested plurals requires actual grammar and tests, not a larger ambiguous pattern list. No false claim of general localization validation. |
+| Haiku | **Expanded** 204→317 conservative English syllable-count words, selected nature and poetic vocabulary. Match/EOT/resolve lookups use extension form to support expanded dictionary. Every word tested with native shaping; unknown words still break a line, pronunciation counts fixed, totals and punctuation limits retained. |
+| Highlighter | **Expanded** selected Western/Central-European accented Latin letters (incl. Polish ć and Romanian ș/ț) in spans, preserving 32-glyph cap and marker syntax. Actual Polish span verifies the final accented letter colours. |
+| Entities | Retain: shapes and titlecase patterns, not semantic NER. International personal names, domains, invalid dates and ambiguity require actual validation and context; metadata already states these limits. |
+| Icons | Retain: pattern illustrations of names, addresses, dates and email; adding arbitrary international name lists could misclassify prose, and existing shape/ASCII-domain constraints remain explicit. |
+| Rarity | **Metadata correction only:** the three hand-assembled bands are illustrative word-commonness lists, not measured corpus ranks (the third band is deterministically sampled from an alphabetically ordered candidate pool). No unlicensed frequency list was imported; no new accuracy claim. |
+
+## Code & markup (7)
+
+| Experiment | Finding, action and retained limitation |
+|---|---|
+| Nested | Retain: real bounded depth-three GSUB stack plus reverse contextual unmatched-opener checks. Explicit scope/run boundary and depth overflow still correct; language-specific code syntax and non-Latin shaping-run splits not inferred. |
+| Syntax | **Expanded** 21→99 keyword spellings across common programming languages; selected Czech, Polish, Slovak, Romanian and Western European Latin letters continue string/comment state; Unicode identifier guard prevents suffix false positives. Tests verify every keyword plus accented string content. Still capped, exact-case, a spelling highlighter, not a lexer (URL/floor division // caveat). |
+| Markdown | **Expanded** selected European Latin letters in bold, headings and code spans, including Polish/Romanian accents. Existing bounded markup patterns, no nested syntax/links/italics. |
+| Log | **Expanded** 6→16 exact uppercase severity names with CRITICAL/ALERT/SEVERE/PANIC/NOTICE/TRACE, etc. Unicode identifier guards; shape-only date/time patterns and explicit boundaries retained. |
+| Diff | **Expanded** accented European Latin letter content in diff colouring, without changing 48-character cap or existing marker grammar. A plus/minus in prose may still trigger; not a diff parser. |
+| SemVer | Retain: explicitly bounded semantic-version sketch (1–2 digit segments and alpha/beta/rc). General prerelease identifiers and full validation require a grammar rewrite; no silent claim of compliance. |
+| CodeMono | **Expanded** additional Polish/Slovak/Romanian accented Latin and Æ/Œ/Ø letters in monospaced backtick spans; genuine fonts and original monospaced geometry retained. Span cap and I/l/1 distinction limits unchanged. |
+
+## Expressive vocabulary coordination
+
+The separate spacing/style audit owns the expressive builders and font assets. Shared editorial suggestions were provided for Urgency, Formality and QuestionDoubt (unambiguous additional English and relevant Czech/German cues); these must be integrated after any overlapping typography changes. Era is numerical, not a lexical dictionary. No overlapping expressive file was changed in this commit.
+
+## Future work
+
+A versioned, clearly licensed pronunciation/hyphenation or frequency resource could provide more systematic Syllable/Rarity coverage. A multilingual dictionary with language selectors, explicit senses and provenance would be needed for genuinely language-aware gender/false-friend/pronunciation analysis. ICU message-format validation and full SemVer would benefit from separate finite-state/grammar designs rather than adding arbitrary ambiguous patterns. Broader script coverage of span experiments and handwriting stroke templates requires matching native shaping and script-specific type design.

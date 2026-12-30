@@ -1,40 +1,15 @@
 #!/usr/bin/env python3
-"""SmartOT Syntax: code syntax highlighting inside the font (calt + COLR).
+"""SmartOT 99 selected programming keywords, string/number/comment cues, selected Latin accents in strings/comments.
 
-Keywords purple, strings green, numbers orange, comments grey. The text
-layer is untouched; all of this is contextual substitution + COLR twins.
+Type a line of code: keywords purple, strings green, numbers orange, comments grey. 99 exact spellings cover common Python, JavaScript/TypeScript, C-family and Java keywords. Forward states carry strings and comments through printable ASCII and selected Central/Western European accented letters.
 
-How it works, and the honest approximations (a font sees a glyph run,
-not a language):
-- Strings: a quote opens a string only after an operator/bracket/space
-  (and, after a space, only if a non-space follows), then a numbered
-  state twin (.str1, .str2, ...) propagates green one glyph per lookup
-  up to a cap of 40 glyphs. Either quote type closes either. Escapes
-  (\\") are not understood, a string longer than the cap stops being
-  green and its closing quote may then be mistaken for an opening one,
-  and a quote glued to a word (return"x") does not open a string.
-  Concatenated strings ("a""b") only colour the first span.
-  Apostrophes inside words (don't) do not open one either.
-- Comments: # or // greys the following glyphs via the same numbered
-  propagation, capped at 48 glyphs, because the font cannot see line
-  ends -- in flowing text the grey simply runs out after the cap.
-  Strings are resolved first, so a quoted span inside a comment stays
-  green and breaks the grey chain; a # inside a string stays green.
-  // is always a comment (floor division and URLs included).
-- Keywords: a fixed list, exact case, matched as whole words. Word
-  characters after the first are pre-marked .safe, so "define" and
-  "xdef" do not light up. A keyword at the very end of a shaping run
-  needs a following boundary glyph (space/punctuation) to trigger.
-- Numbers: decimal digits (with . or , between digits) orange.
-  Hex, exponents and the minus sign are not understood.
-- String/comment spans cover printable ASCII only; an accented letter
-  inside one breaks the propagation chain.
+Limits: Not a language lexer: keywords are exact-case whole words with terminal punctuation/space; strings cap at 40 and comments at 48. // always begins a comment, including URLs and floor division. Unsupported glyphs interrupt spans.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 import string
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-from smartot_helpers import load, glyph_for, composite, set_colr, rename, fea_class
+from smartot_helpers import load, glyph_for, composite, set_colr, rename, fea_class, word_guard
 
 PURPLE = (0x6D, 0x28, 0xD9, 0xFF)
 GREEN = (0x0E, 0x7A, 0x3D, 0xFF)
@@ -46,6 +21,10 @@ KW, STR, NUM, CMT = 0, 1, 2, 3
 KEYWORDS = ["def", "return", "if", "else", "for", "while", "class",
             "import", "from", "function", "const", "let", "var", "new",
             "true", "false", "null", "None", "True", "False", "print"]
+
+KEYWORDS += ['as', 'assert', 'async', 'await', 'break', 'case', 'catch', 'continue', 'debugger', 'default', 'del', 'delete', 'do', 'elif', 'enum', 'except', 'export', 'extends', 'finally', 'global', 'implements', 'in', 'instanceof', 'interface', 'lambda', 'nonlocal', 'not', 'or', 'and', 'is', 'pass', 'raise', 'static', 'super', 'switch', 'throw', 'try', 'typeof', 'void', 'with', 'yield', 'match', 'type', 'package', 'public', 'private', 'protected', 'synchronized', 'native', 'final', 'abstract', 'boolean', 'byte', 'char', 'double', 'float', 'int', 'long', 'short', 'struct', 'union', 'namespace', 'using', 'typedef', 'sizeof', 'template', 'auto', 'extern', 'unsigned', 'signed', 'constexpr', 'nullptr', 'include', 'define', 'ifdef', 'endif', 'elifdef', 'elifndef']
+
+KEYWORDS = list(dict.fromkeys(KEYWORDS))
 STR_CAP = 40
 CMT_CAP = 48
 
@@ -62,8 +41,8 @@ def build_syntax(base_path, out_path, family):
                 layers[name] = [(name, idx)]
         return name
 
-    charset = [glyph_for(f, c) for c in string.printable[:95]]
-    charset = [g for g in charset if g]
+    charset = [glyph_for(f, c) for c in string.printable[:95] + "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽäöüÄÖÜßàâçèêëîïôùûÿÀÂÇÈÊËÎÏÔÙÛŸñÑąęłńóśźżĄĘŁŃÓŚŹŻćĆľĺŕôĽĹŔÔăĂșȘțȚ€…–—„“”’"]
+    charset = list(dict.fromkeys(g for g in charset if g))
     quotes = [glyph_for(f, '"'), glyph_for(f, "'")]
     str_target = [g for g in charset if g not in quotes]
     space = glyph_for(f, " ")
@@ -108,7 +87,7 @@ def build_syntax(base_path, out_path, family):
         fea += fea_class(f"cmt{n}", [f"{g}.cmt{n}" for g in charset])
     fea += fea_class("wordPlain", word_chars)
     fea += fea_class("wordSafe", [f"{g}.safe" for g in word_chars])
-    fea += fea_class("wordAll", word_chars + [f"{g}.safe" for g in word_chars])
+    fea += fea_class("wordAll", list(dict.fromkeys(word_guard(f)+[f"{g}.safe" for g in word_chars])))
     fea += fea_class("digitPlain", digits)
     fea += fea_class("digitSafe", [f"{g}.safe" for g in digits])
     fea += fea_class("digitNum", [f"{g}.num" for g in digits])
@@ -155,8 +134,8 @@ def build_syntax(base_path, out_path, family):
     fea += fea_class("kwBoundary", boundary)
     words = sorted(KEYWORDS, key=len, reverse=True)
     half = (len(words) + 1) // 2
-    for chunk_i, chunk in enumerate((words[:half], words[half:])):
-        fea += f"  lookup Keywords{chunk_i} {{\n"
+    for chunk_i, chunk in enumerate(words[i:i+12] for i in range(0,len(words),12)):
+        fea += f"  lookup Keywords{chunk_i} useExtension {{\n"
         for w in chunk:
             gs = [glyph_for(f, c) for c in w]
             for i, g in enumerate(gs):

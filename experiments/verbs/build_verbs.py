@@ -1,26 +1,15 @@
 #!/usr/bin/env python3
-"""SmartOT Verbs: 150 listed irregular past/participle forms glow orange as
-whole words; for a listed set of regular verbs only the -ed ending is
-coloured by pronunciation: /t/ blue, /d/ green, /ɪd/ purple.
-Dictionary pattern-matched by calt + COLR; text layer untouched.
+"""SmartOT 188 listed irregular English past forms and 148 regular -ed forms colour by one pronunciation.
 
-Boundary safety, three separate named lookups in application order:
-  1. markMid   - any letter/digit preceded by a letter/digit becomes a
-                 .mid twin, so only a word-initial letter stays plain.
-  2. markInner - a .mid followed by another .mid becomes .inner, so only
-                 a word-final letter stays .mid. This also keeps prefix
-                 pairs apart: ran = r a.inner n.mid, rang = r a.inner
-                 n.inner g.mid.
-  3. dictWords - a dictionary word is exactly plain + .inner* + .mid;
-                 "wentx", "xwent", "walkedx" can never match.
-Capitalised variants included. The font cannot tell part of speech
-("saw" the tool also glows) and -ed colouring covers only the listed
-verbs, not every regular verb."""
+Type went or saw and the listed irregular form turns orange; type baked, called or wanted and the -ed ending colours by its sound: blue /t/, green /d/, purple /ɪd/. Whole-word matching covers lowercase, title and uppercase.
+
+Limits: 188 listed irregular forms plus 148 listed regular -ed forms. It cannot determine grammatical usage or pronunciation from context, so saw the tool may also colour; arbitrary new verbs stay plain.
+"""
 import os
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-from smartot_helpers import load, glyph_for, composite, set_colr, rename, letters_of
+from smartot_helpers import load, glyph_for, composite, set_colr, rename, letters_of, word_guard
 
 ORANGE = (0xE8, 0x6E, 0x00, 0xFF)
 BLUE = (0x00, 0x57, 0xB8, 0xFF)
@@ -53,6 +42,19 @@ ED_D = ("played lived loved cleaned called answered arrived believed "
 ED_ID = ("wanted needed decided visited started added collected counted "
          "ended expected invited waited").split()              # /ɪd/ purple
 
+
+IRREGULAR += ['arose', 'arisen', 'awoke', 'awoken', 'bore', 'borne', 'born', 'bred', 'burnt', 'clung', 'crept', 'fled', 'flung', 'forbade', 'forbidden', 'forsook', 'forsaken', 'knelt', 'leant', 'misled', 'mown', 'proven', 'sewn', 'shone', 'shorn', 'slung', 'smelt', 'smote', 'smitten', 'sown', 'spat', 'spun', 'spoilt', 'spread', 'stridden', 'strode', 'striven', 'wrung']
+
+ED_T += ['baked', 'brushed', 'danced', 'dropped', 'escaped', 'fixed', 'guessed', 'hoped', 'kicked', 'knocked', 'locked', 'packed', 'passed', 'picked', 'pressed', 'pushed', 'reached', 'stopped', 'talked', 'touched', 'typed', 'worked', 'wrapped', 'slipped', 'clapped', 'crossed', 'dressed', 'promised', 'noticed']
+
+ED_D += ['agreed', 'allowed', 'amazed', 'annoyed', 'appeared', 'arranged', 'belonged', 'borrowed', 'cheered', 'climbed', 'compared', 'copied', 'cried', 'described', 'discovered', 'filled', 'followed', 'happened', 'imagined', 'joined', 'learned', 'listened', 'moved', 'named', 'opened', 'ordered', 'planned', 'prepared', 'remembered', 'repaired', 'returned', 'saved', 'seemed', 'shared', 'smiled', 'stayed', 'studied', 'travelled', 'traveled', 'tried', 'turned', 'used', 'warned', 'worried']
+
+ED_ID += ['accepted', 'acted', 'adapted', 'admitted', 'assisted', 'attended', 'corrected', 'created', 'demanded', 'depended', 'deposited', 'divided', 'edited', 'elected', 'greeted', 'guided', 'hunted', 'included', 'invented', 'landed', 'lifted', 'loaded', 'minded', 'noted', 'painted', 'planted', 'pointed', 'printed', 'protected', 'recorded', 'repeated', 'rested', 'selected', 'tested', 'treated', 'trusted', 'updated', 'voted', 'wasted']
+
+IRREGULAR = list(dict.fromkeys(IRREGULAR))
+ED_T = list(dict.fromkeys(ED_T))
+ED_D = list(dict.fromkeys(ED_D))
+ED_ID = list(dict.fromkeys(ED_ID))
 # entries: (word, [(position, colour), ...]); positions are letter indices
 ENTRIES = []
 for w in IRREGULAR:
@@ -65,16 +67,10 @@ for words, colour in [(ED_T, "blue"), (ED_D, "green"), (ED_ID, "purple")]:
 
 def build(base_path, out_path, family):
     f = load(base_path)
-    letters = list(dict.fromkeys(letters_of(f)))
-    digits = [glyph_for(f, c) for c in "0123456789"]
-    for g in letters + digits:
-        adv = f["hmtx"][g][0]
-        composite(f, f"{g}.mid", [(g, 0, 0)], adv)
-        composite(f, f"{g}.inner", [(g, 0, 0)], adv)
     # coloured twins for every (letter, colour) the dictionary uses
     needed = {c: [] for c in COLOURS}
     for w, targets in ENTRIES:
-        for form in (w, w.capitalize()):
+        for form in (w, w.capitalize(), w.upper()):
             for i, colour in targets:
                 g = glyph_for(f, form[i])
                 assert g, (w, form[i])
@@ -86,28 +82,20 @@ def build(base_path, out_path, family):
             composite(f, f"{g}.{colour}", [(g, 0, 0)], f["hmtx"][g][0])
             layers[f"{g}.{colour}"] = [(g, COLOURS[colour])]
 
-    fea = f"@wordAll = [{' '.join(letters + [g + '.mid' for g in letters] + digits + [g + '.mid' for g in digits])}];\n"
-    fea += f"@mid = [{' '.join([g + '.mid' for g in letters + digits])}];\n"
-    fea += "lookup markMid {\n" + "".join(
-        f"  sub @wordAll {g}' by {g}.mid;\n" for g in letters + digits) + "} markMid;\n"
-    fea += "lookup markInner {\n" + "".join(
-        f"  sub {g}.mid' @mid by {g}.inner;\n" for g in letters + digits) + "} markInner;\n"
-    for colour, gs in needed.items():
+    fea = "@guard = [" + " ".join(word_guard(f)) + "];\n"
+    for colour,gs in needed.items():
         fea += f"lookup to{colour.capitalize()} {{\n" + "".join(
-            f"  sub {g} by {g}.{colour};\n  sub {g}.mid by {g}.{colour};\n"
-            f"  sub {g}.inner by {g}.{colour};\n" for g in gs) \
-            + f"}} to{colour.capitalize()};\n"
-    fea += "lookup dictWords {\n"
-    for w, targets in ENTRIES:
-        target = dict(targets)
-        for form in (w, w.capitalize()):
-            gs = [glyph_for(f, ch) for ch in form]
-            seq = [gs[0]] + [f"{g}.inner" for g in gs[1:-1]] + [f"{gs[-1]}.mid"]
-            fea += "  sub " + " ".join(
-                f"{g}' lookup to{target[i].capitalize()}" if i in target else g
-                for i, g in enumerate(seq)) + ";\n"
-    fea += "} dictWords;\n"
-    fea += "feature calt { lookup markMid; lookup markInner; lookup dictWords; } calt;\n"
+            f"sub {g} by {g}.{colour};\n" for g in gs) + f"}} to{colour.capitalize()};\n"
+    fea += "lookup dictWords useExtension {\n"
+    for w,targets in sorted(ENTRIES,key=lambda entry:-len(entry[0])):
+        target=dict(targets)
+        for form in dict.fromkeys((w,w.capitalize(),w.upper())):
+            gs=[glyph_for(f,ch) for ch in form]
+            marked=" ".join(g+"'" for g in gs)
+            fea += f"ignore sub @guard {marked}, {marked} @guard;\n"
+            fea += "sub "+" ".join(f"{g}' lookup to{target[i].capitalize()}" if i in target else g+"'"
+                                for i,g in enumerate(gs))+";\n"
+    fea += "} dictWords; feature calt { lookup dictWords; } calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, PALETTE)
     rename(f, family)

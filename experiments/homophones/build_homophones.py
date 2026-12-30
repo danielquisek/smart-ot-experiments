@@ -1,27 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Homophones: easily confused English words are coloured by
-confusion set, with a short meaning hint above each (calt + COLR).
-Text untouched.
+"""SmartOT 38 English confusion sets, 83 lexical entries with colour and short meaning hints.
 
-  their/there/they're  blue      your/you're   purple
-  its/it's             teal      to/too/two    orange
-  then/than            green     affect/effect red
-  loose/lose           magenta   advice/advise brown
+Type their/there/they’re, weather/whether, principal/principle or stationary/stationery. Each listed set shares a colour and a fixed short usage cue above the selected word, covering lowercase, title, uppercase and straight/curly apostrophes where applicable.
 
-18 forms, lowercase and Capitalised, straight (') and curly (')
-apostrophes. A hint appears once a word boundary (space/punctuation)
-follows the word. Boundary-safe via a protect stage (a letter/digit
-preceded by a letter/digit/apostrophe becomes an identical .safe
-twin, so only a genuine word-initial letter stays plain): "their"
-inside "theirs", "to" inside "tomato" and "loose" inside "loosely"
-never trigger, and neither do inflections.
-
-Limits: fixed list only (no there/their variants like theirs/there's,
-no weather/whether, principal/principle ...); ALL-CAPS forms do not
-trigger; the hint is a memory hook, not a definition -- affect is
-usually the verb and effect usually the noun, but both can be the
-other part of speech; the font cannot tell whether the word typed is
-actually the right one, it only labels what was typed.
+Limits: 38 sets with 83 entries, not a grammar or spelling checker. Context can make several meanings appropriate. A trailing boundary is required; only exact listed forms annotate.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -45,7 +27,10 @@ SETS = [
     ((0xB8, 0x00, 0x6E, 0xFF), [("loose", "not tight"), ("lose", "misplace")]),
     ((0x8A, 0x5A, 0x00, 0xFF), [("advice", "noun"), ("advise", "verb")]),
 ]
-PALETTE = [colour for colour, _ in SETS]
+
+# Additional curated English confusion sets.
+SETS += [((55, 91, 170), [('weather', 'climate'), ('whether', 'if')]), ((151, 59, 96), [('hear', 'sound'), ('here', 'place')]), ((43, 115, 91), [('peace', 'calm'), ('piece', 'part')]), ((130, 74, 42), [('right', 'correct'), ('write', 'letters'), ('rite', 'ceremony')]), ((76, 78, 149), [('principal', 'main'), ('principle', 'rule')]), ((116, 68, 124), [('stationary', 'still'), ('stationery', 'paper')]), ((180, 79, 30), [('complement', 'complete'), ('compliment', 'praise')]), ((30, 116, 140), [('passed', 'went by'), ('past', 'earlier')]), ((143, 59, 58), [('breath', 'noun'), ('breathe', 'verb')]), ((91, 110, 38), [('accept', 'receive'), ('except', 'exclude')]), ((123, 72, 48), [('altar', 'sacred table'), ('alter', 'change')]), ((80, 96, 162), [('plain', 'simple'), ('plane', 'aircraft')]), ((157, 52, 93), [('sale', 'selling'), ('sail', 'boat')]), ((35, 104, 121), [('rain', 'water'), ('reign', 'rule'), ('rein', 'strap')]), ((137, 83, 30), [('desert', 'dry land'), ('dessert', 'sweet')]), ((65, 119, 63), [('moral', 'ethics'), ('morale', 'spirits')]), ((119, 54, 143), [('cite', 'quote'), ('sight', 'vision'), ('site', 'location')]), ((49, 85, 155), [('bear', 'animal'), ('bare', 'uncovered')]), ((110, 82, 35), [('brake', 'stop'), ('break', 'damage')]), ((155, 64, 69), [('steel', 'metal'), ('steal', 'take')]), ((42, 112, 92), [('pore', 'opening'), ('pour', 'liquid'), ('poor', 'needy')]), ((103, 76, 151), [('allowed', 'permitted'), ('aloud', 'spoken')]), ((162, 92, 39), [('aisle', 'passage'), ('isle', 'island')]), ((75, 118, 74), [('sew', 'stitch'), ('sow', 'plant'), ('so', 'thus')]), ((46, 88, 149), [('wait', 'pause'), ('weight', 'mass')]), ((145, 62, 107), [('weak', 'not strong'), ('week', 'seven days')]), ((103, 90, 35), [('knight', 'warrior'), ('night', 'darkness')]), ((52, 102, 131), [('new', 'recent'), ('knew', 'past know')]), ((122, 80, 54), [('flower', 'bloom'), ('flour', 'powder')]), ((78, 100, 154), [('tail', 'rear'), ('tale', 'story')])]
+PALETTE = [colour if len(colour)==4 else (*colour,255) for colour, _ in SETS]
 
 
 def scaled_twin(f, gname):
@@ -65,7 +50,7 @@ def scaled_twin(f, gname):
 def forms(word):
     """Lowercase + Capitalised, straight and curly apostrophe."""
     out = []
-    for form in (word, word.capitalize()):
+    for form in (word, word.capitalize(), word.upper()):
         out.append(form)
         if "'" in form:
             out.append(form.replace("'", "’"))
@@ -87,14 +72,16 @@ def build_homophones(base_path, out_path, family):
     layers = {}
     # coloured twins for every letter + apostrophe, per set colour
     twin = {}
-    colourable = [glyph_for(f, c) for c in
-                  "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'’"]
-    for idx in range(len(SETS)):
+    colourable_by_set={}
+    for idx,(_,words) in enumerate(SETS):
+        colourable=sorted({glyph_for(f,ch) for w,_ in words
+                            for form in forms(w) for ch in form})
+        colourable_by_set[idx]=colourable
         for g in colourable:
-            name = f"{g}.hp{idx}"
-            composite(f, name, [(g, 0, 0)], f["hmtx"][g][0])
-            layers[name] = [(g, idx)]
-            twin[(g, idx)] = name
+            name=f"{g}.hp{idx}"
+            composite(f,name,[(g,0,0)],f["hmtx"][g][0])
+            layers[name]=[(g,idx)]
+            twin[g,idx]=name
 
     variants = {}   # form -> (annotated first-letter glyph, set index)
     counter = 0
@@ -117,9 +104,11 @@ def build_homophones(base_path, out_path, family):
                     comps.append((small, x, y))
                     lname = f"{small}.at{name}_{len(baked)}"
                     composite(f, lname, [(small, x, y)], 0)
+                    layer=f["glyf"][lname];layer.recalcBounds(f["glyf"]);f["hmtx"][lname]=(0,layer.xMin)
                     baked.append((lname, idx))
                     x += int(f["hmtx"][g][0] * SCALE)
                 composite(f, name, comps, f["hmtx"][first][0])
+                g=f["glyf"][name];g.recalcBounds(f["glyf"]);f["hmtx"][name]=(f["hmtx"][first][0],g.xMin)
                 layers[name] = [(first, idx)] + baked
                 variants[form] = (name, idx)
 
@@ -146,7 +135,7 @@ def build_homophones(base_path, out_path, family):
     # one nested colour lookup per set: plain/.safe/apostrophe -> twin
     for idx in range(len(SETS)):
         fea += f"lookup toSet{idx} {{\n"
-        for g in colourable:
+        for g in colourable_by_set[idx]:
             fea += f"  sub {g} by {twin[(g, idx)]};\n"
             if g not in apos:
                 fea += f"  sub {g}.safe by {twin[(g, idx)]};\n"

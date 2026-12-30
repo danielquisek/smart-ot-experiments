@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""SmartOT Translate (Say Sans-inspired): type English, Czech
-translation appears above the word. 400-word dictionary pattern-matched by calt;
-translation drawn as scaled glyph composites over the first letter.
-Appears once a word boundary (space/punctuation) follows. Text untouched."""
+"""SmartOT 627 authored English-to-Czech single-word glosses appear above the word.
+
+Type hello, keyboard, typeface or breakfast. Reverse contextual GSUB recognises 627 English entries and places a fixed Czech gloss above each exact word. Lowercase, title and uppercase work at both shaping-run boundaries; attached Unicode word characters block false matches.
+
+Limits: Fixed single-sense glosses, not machine translation; gender, case, inflection, phrase meaning and ambiguity are not resolved. Only listed exact word forms appear.
+"""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -124,6 +126,10 @@ DICT={
  "always":"vždy","never":"nikdy","I":"já","you":"ty","he":"on","she":"ona",
  "we":"my","they":"oni",
 }
+
+# Additional Czech glosses: manually authored single senses, not a corpus.
+_EXTRA = {'neighborhood': 'sousedství', 'neighbor': 'soused', 'color': 'barva', 'gray': 'šedá', 'favorite': 'oblíbený', 'theater': 'divadlo', 'center': 'střed', 'centre': 'střed', 'apartment': 'byt', 'flat': 'byt', 'balcony': 'balkon', 'stairs': 'schody', 'elevator': 'výtah', 'lift': 'výtah', 'garage': 'garáž', 'cellar': 'sklep', 'ceiling': 'strop', 'furniture': 'nábytek', 'sofa': 'pohovka', 'mirror': 'zrcadlo', 'towel': 'ručník', 'soap': 'mýdlo', 'brush': 'kartáč', 'blanket': 'deka', 'pillow': 'polštář', 'fridge': 'lednice', 'oven': 'trouba', 'stove': 'sporák', 'lamp': 'lampa', 'shelf': 'police', 'wallet': 'peněženka', 'receipt': 'účtenka', 'invoice': 'faktura', 'quote': 'nabídka', 'payment': 'platba', 'account': 'účet', 'contract': 'smlouva', 'signature': 'podpis', 'office': 'kancelář', 'meeting': 'schůzka', 'deadline': 'termín', 'project': 'projekt', 'team': 'tým', 'client': 'klient', 'design': 'návrh', 'designer': 'designér', 'typeface': 'písmo', 'typography': 'typografie', 'glyph': 'glyf', 'alphabet': 'abeceda', 'spacing': 'rozestupy', 'paragraph': 'odstavec', 'sentence': 'věta', 'headline': 'titulek', 'screen': 'obrazovka', 'keyboard': 'klávesnice', 'mouse': 'myš', 'software': 'software', 'website': 'web', 'password': 'heslo', 'message': 'zpráva', 'attachment': 'příloha', 'document': 'dokument', 'picture': 'obrázek', 'photograph': 'fotografie', 'camera': 'fotoaparát', 'printer': 'tiskárna', 'colourful': 'barevný', 'colorful': 'barevný', 'train': 'vlak', 'tram': 'tramvaj', 'metro': 'metro', 'platform': 'nástupiště', 'entrance': 'vchod', 'exit': 'východ', 'map': 'mapa', 'address': 'adresa', 'village': 'vesnice', 'square': 'náměstí', 'church': 'kostel', 'castle': 'hrad', 'pharmacy': 'lékárna', 'market': 'trh', 'bakery': 'pekárna', 'museum': 'muzeum', 'hotel': 'hotel', 'passport': 'pas', 'journey': 'cesta', 'suitcase': 'kufr', 'luggage': 'zavazadla', 'reservation': 'rezervace', 'arrival': 'příjezd', 'departure': 'odjezd', 'weather': 'počasí', 'storm': 'bouře', 'fog': 'mlha', 'thunder': 'hrom', 'lightning': 'blesk', 'hill': 'kopec', 'valley': 'údolí', 'meadow': 'louka', 'desert': 'poušť', 'grass': 'tráva', 'leaf': 'list', 'branch': 'větev', 'root': 'kořen', 'stone': 'kámen', 'sand': 'písek', 'wolf': 'vlk', 'lion': 'lev', 'tiger': 'tygr', 'monkey': 'opice', 'goat': 'koza', 'pig': 'prase', 'deer': 'jelen', 'bee': 'včela', 'ant': 'mravenec', 'spider': 'pavouk', 'snake': 'had', 'whale': 'velryba', 'peach': 'broskev', 'pear': 'hruška', 'grape': 'hrozen', 'plum': 'švestka', 'cherry': 'třešeň', 'mushroom': 'houba', 'corn': 'kukuřice', 'beans': 'fazole', 'peas': 'hrášek', 'flour': 'mouka', 'cream': 'smetana', 'yoghurt': 'jogurt', 'yogurt': 'jogurt', 'fish': 'ryba', 'salmon': 'losos', 'sauce': 'omáčka', 'jam': 'džem', 'biscuit': 'sušenka', 'cookie': 'sušenka', 'menu': 'jídelní lístek', 'elbow': 'loket', 'ankle': 'kotník', 'wrist': 'zápěstí', 'thumb': 'palec', 'lung': 'plíce', 'brain': 'mozek', 'stomach': 'žaludek', 'medicine': 'lék', 'pain': 'bolest', 'fever': 'horečka', 'appointment': 'schůzka', 'quiet': 'tichý', 'loud': 'hlasitý', 'soft': 'měkký', 'smooth': 'hladký', 'rough': 'drsný', 'sharp': 'ostrý', 'empty': 'prázdný', 'full': 'plný', 'comfortable': 'pohodlný', 'useful': 'užitečný', 'careful': 'opatrný', 'friendly': 'přátelský', 'honest': 'upřímný', 'patient': 'trpělivý', 'busy': 'zaneprázdněný', 'ready': 'připravený', 'possible': 'možný', 'impossible': 'nemožný', 'correct': 'správný', 'wrong': 'nesprávný', 'simple': 'jednoduchý', 'early': 'brzy', 'late': 'pozdě', 'often': 'často', 'sometimes': 'někdy', 'usually': 'obvykle', 'soon': 'brzy', 'already': 'už', 'again': 'znovu', 'together': 'společně', 'alone': 'sám', 'almost': 'téměř', 'enough': 'dost', 'send': 'poslat', 'receive': 'obdržet', 'pay': 'platit', 'sell': 'prodat', 'draw': 'kreslit', 'paint': 'malovat', 'sing': 'zpívat', 'dance': 'tančit', 'smile': 'usmívat se', 'cry': 'plakat', 'swim': 'plavat', 'ride': 'jet', 'drive': 'řídit', 'carry': 'nést', 'bring': 'přinést', 'catch': 'chytit', 'throw': 'hodit', 'forget': 'zapomenout', 'change': 'změnit', 'move': 'přesunout', 'turn': 'otočit', 'stop': 'zastavit', 'search': 'hledat', 'explain': 'vysvětlit', 'check': 'zkontrolovat', 'count': 'počítat', 'measure': 'měřit', 'compare': 'porovnat', 'decide': 'rozhodnout', 'agree': 'souhlasit', 'thirteen': 'třináct', 'fourteen': 'čtrnáct', 'fifteen': 'patnáct', 'sixteen': 'šestnáct', 'seventeen': 'sedmnáct', 'eighteen': 'osmnáct', 'nineteen': 'devatenáct', 'twenty': 'dvacet', 'thirty': 'třicet', 'forty': 'čtyřicet', 'fifty': 'padesát', 'sixty': 'šedesát', 'seventy': 'sedmdesát', 'eighty': 'osmdesát', 'ninety': 'devadesát', 'million': 'milion'}
+for _en,_cz in _EXTRA.items(): DICT.setdefault(_en,_cz)
 BLUE=(0x00,0x57,0xB8,0xFF)
 
 def scaled_twin(f,gname,scale=0.42):
@@ -142,9 +148,9 @@ def build_translate(base_path,out_path,family):
     # translation composites over first letter, both cases
     variants={}
     for en,cz in DICT.items():
-        for form in (en,en.capitalize()):
+        for form in dict.fromkeys((en,en.capitalize(),en.upper())):
             first=glyph_for(f,form[0])
-            name=f"{first}.tr{en}"
+            name=f"{first}.tr{en}"+(".upper" if form==en.upper() and form!=en.capitalize() else "")
             comps=[(first,0,0)]
             word_w=sum(f["hmtx"][glyph_for(f,ch)][0] for ch in form)
             trans_w=sum(int(f["hmtx"][glyph_for(f,ch)][0]*0.42) for ch in cz if glyph_for(f,ch))
@@ -156,6 +162,7 @@ def build_translate(base_path,out_path,family):
                 comps.append((small,x,y))
                 x+=int(f["hmtx"][g][0]*0.42)
             composite(f,name,comps,f["hmtx"][first][0])
+            g=f["glyf"][name];g.recalcBounds(f["glyf"]);f["hmtx"][name]=(f["hmtx"][first][0],g.xMin)
             variants[form]=name
             # colour only translation layer parts: COLR layers are whole
             # glyphs, so colour via separate layer glyphs is complex; instead
@@ -171,22 +178,31 @@ def build_translate(base_path,out_path,family):
                 small=scaled_twin(f,g)
                 lname=f"{small}.at{en}{x}"
                 composite(f,lname,[(small,x,y)],0)
+                layer=f["glyf"][lname]; layer.recalcBounds(f["glyf"])
+                f["hmtx"][lname]=(0,layer.xMin)
                 baked.append((lname,0))
                 x+=int(f["hmtx"][g][0]*0.42)
             layers[name]=[(first,0xFFFF)]+baked
-    boundary=[glyph_for(f,c) for c in " .,!?;:)]"]
-    boundary=[b for b in boundary if b]
-    bclass=" ".join(boundary)
-    guard = word_guard(f)
-    fea="@guard = [" + " ".join(sorted({g for g in guard if g})) + "];\n"
-    fea+="feature calt {\n"
-    for form,name in variants.items():
-        rest=" ".join(glyph_for(f,ch) for ch in form[1:])
-        fea+=f"  ignore sub @guard {glyph_for(f,form[0])}' {rest} [{bclass}];\n"
-    for form,name in variants.items():
-        rest=" ".join(glyph_for(f,ch) for ch in form[1:])
-        fea+=f"  sub {glyph_for(f,form[0])}' {rest} [{bclass}] by {name};\n"
-    fea+="} calt;\n"
+    # A single reverse contextual lookup can annotate thousands of
+    # dictionary forms without creating one nested lookup per word.
+    # First protect noninitial letters; then reverse rules distinguish
+    # prefixes of longer tokens from exact standalone words.
+    initials=sorted({glyph_for(f,form[0]) for form in variants})
+    safe={g:g+".wordSafe" for g in initials}
+    for g,name in safe.items():
+        composite(f,name,[(g,0,0)],f["hmtx"][g][0])
+    guard=sorted(set(word_guard(f))|set(safe.values()))
+    fea="@guard = ["+" ".join(guard)+"];\n"
+    fea+="@initial = ["+" ".join(initials)+"];\n@protected = ["+" ".join(safe[g] for g in initials)+"];\n"
+    fea+="lookup Protect { sub @guard @initial' by @protected; } Protect;\n"
+    fea+="lookup Annotate useExtension {\n"
+    for form,name in sorted(variants.items(),key=lambda item:-len(item[0])):
+        first=glyph_for(f,form[0])
+        rest=" ".join(safe.get(g,g) for g in (glyph_for(f,ch) for ch in form[1:]))
+        fea+=f"rsub {first}' {rest} @guard by {safe[first]};\n"
+        fea+=f"rsub {first}' {rest} by {name};\n"
+    fea+="} Annotate; lookup Cleanup { sub @protected by @initial; } Cleanup;\n"
+    fea+="feature calt { lookup Protect; lookup Annotate; lookup Cleanup; } calt;\n"
     addOpenTypeFeaturesFromString(f,fea)
     set_colr(f,layers,[BLUE])
     rename(f,family); f.save(out_path); return out_path

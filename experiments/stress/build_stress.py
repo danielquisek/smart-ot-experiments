@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Stress: English word stress, dictionary-matched by calt.
+"""SmartOT 335 listed English words with orthographic stress spans highlighted blue.
 
-150 common words; the stressed syllable's letters turn blue once a word
-boundary follows the word. Capitalised variants included. Text untouched.
+Type photograph, photography or communication and the selected stressed letter span turns blue. There are 335 manually marked entries, with lowercase, title and uppercase whole-word matching at either end of a shaping run.
 
-Limits: fixed dictionary (no general stress rules, no inflections --
-"records"/"photographs" do not match), noun stress for record/present
-(the verbs reCORD/preSENT are not distinguished; a font cannot parse),
-and the colour appears only after a following space/punctuation is typed.
+Limits: Editorial orthographic spans, not phonemic transcription or sentence stress. Existing ambiguous record/present entries retain noun stress. Unlisted words and context variants stay plain.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -73,6 +69,9 @@ WORDS = {
     "window": (0, 3), "winter": (0, 3), "woman": (0, 3),
 }
 
+# Additional editorial orthographic stress spans (not phonemic IPA).
+for _w,_span in {'accountant': (2, 5), 'acquire': (2, 5), 'advantage': (2, 3), 'adventure': (2, 3), 'advice': (2, 4), 'afford': (2, 4), 'agree': (2, 3), 'alone': (1, 4), 'amazing': (1, 3), 'announce': (2, 6), 'annoy': (2, 3), 'apologise': (1, 3), 'approach': (2, 6), 'approve': (2, 5), 'arise': (1, 4), 'assist': (2, 4), 'avoid': (1, 4), 'belong': (2, 4), 'below': (2, 3), 'beside': (2, 4), 'career': (2, 4), 'celebrate': (0, 3), 'children': (0, 4), 'command': (3, 4), 'commit': (3, 3), 'communication': (7, 2), 'complete': (3, 5), 'concern': (3, 4), 'connect': (3, 4), 'consult': (3, 4), 'contribute': (3, 4), 'debate': (2, 4), 'declare': (2, 5), 'define': (2, 4), 'delay': (2, 3), 'demand': (2, 4), 'depend': (2, 4), 'deserve': (2, 5), 'destroy': (2, 5), 'device': (2, 4), 'digital': (0, 2), 'electric': (1, 3), 'election': (1, 3), 'energy': (0, 1), 'enclose': (2, 5), 'encourage': (2, 4), 'engage': (2, 4), 'enlarge': (2, 5), 'entertain': (2, 3), 'equip': (1, 4), 'eventual': (1, 4), 'exchange': (2, 6), 'excuse': (2, 4), 'exist': (2, 3), 'expand': (2, 4), 'expect': (2, 4), 'experience': (2, 3), 'explore': (2, 5), 'express': (2, 5), 'famous': (0, 3), 'feature': (0, 3), 'final': (0, 2), 'flexible': (0, 4), 'focus': (0, 2), 'forest': (0, 2), 'formal': (0, 3), 'frequent': (0, 3), 'friendly': (0, 6), 'furniture': (0, 3), 'garden': (0, 3), 'gentle': (0, 3), 'happy': (0, 3), 'helpful': (0, 3), 'honest': (0, 2), 'hungry': (0, 3), 'image': (0, 2), 'industry': (2, 3), 'inform': (2, 4), 'injure': (2, 4), 'insist': (2, 4), 'instruct': (2, 6), 'intend': (2, 4), 'interpret': (2, 3), 'invest': (2, 4), 'involve': (2, 5), 'jealous': (0, 4), 'journey': (0, 4), 'kindness': (0, 4), 'knowledge': (0, 4), 'labour': (0, 2), 'legal': (0, 2), 'lifetime': (0, 4), 'local': (0, 2), 'manage': (0, 3), 'method': (0, 4), 'million': (0, 3), 'mistake': (0, 3), 'modern': (0, 3), 'necessary': (0, 2), 'neighbour': (0, 5), 'notice': (0, 3), 'number': (0, 3), 'observe': (2, 5), 'obtain': (2, 4), 'occasion': (2, 2), 'offer': (0, 3), 'opinion': (1, 3), 'opposite': (0, 2), 'order': (0, 2), 'organise': (0, 2), 'outside': (0, 3), 'paper': (0, 2), 'paragraph': (0, 3), 'patient': (0, 2), 'perform': (3, 4), 'persuade': (3, 5), 'photograph': (0, 3), 'polite': (0, 2), 'possible': (0, 3), 'predict': (3, 4), 'prevent': (3, 4), 'problem': (0, 4), 'proceed': (3, 4), 'produce': (3, 4), 'profession': (3, 4), 'promote': (3, 4), 'pronounce': (3, 6), 'propose': (3, 4), 'punish': (0, 3), 'purpose': (0, 3), 'react': (2, 3), 'recommend': (5, 4), 'reduce': (2, 4), 'refer': (2, 3), 'reflect': (2, 5), 'relate': (2, 4), 'release': (2, 5), 'rely': (2, 2), 'remain': (2, 4), 'remind': (2, 4), 'remove': (2, 4), 'repair': (2, 4), 'replace': (2, 5), 'reply': (2, 3), 'require': (2, 5), 'resolve': (2, 5), 'respect': (2, 5), 'retain': (2, 4), 'reveal': (2, 4), 'safety': (0, 3), 'satisfy': (0, 3), 'secret': (0, 2), 'select': (2, 4), 'sentence': (0, 3), 'serious': (0, 2), 'service': (0, 3), 'signal': (0, 3), 'silent': (0, 2), 'simple': (0, 3), 'social': (0, 2), 'software': (0, 4), 'steady': (0, 5), 'strategy': (0, 4), 'super': (0, 2), 'study': (0, 3), 'suggest': (3, 4), 'supply': (3, 3), 'surround': (3, 5), 'survive': (3, 4), 'symbol': (0, 3), 'system': (0, 3), 'technical': (0, 4), 'technology': (4, 3), 'tendency': (0, 4), 'theory': (0, 3), 'total': (0, 2), 'trouble': (0, 4), 'travel': (0, 4), 'truly': (0, 3), 'typical': (0, 3), 'unique': (1, 5), 'value': (0, 3), 'variety': (2, 2), 'version': (0, 3), 'victory': (0, 3), 'volume': (0, 3), 'welcome': (0, 3), 'welfare': (0, 3), 'window': (0, 3), 'wisdom': (0, 3), 'wonder': (0, 3), 'yellow': (0, 3)}.items(): WORDS.setdefault(_w,_span)
+
 
 def build_stress(base_path, out_path, family):
     f = load(base_path)
@@ -96,25 +95,16 @@ def build_stress(base_path, out_path, family):
     # Lower case needs a preceding boundary (so "unimportant" stays black);
     # capitalised forms may start a sentence, so no backtrack needed.
     fea += f"@wordGuard = [{' '.join(word_guard(f))}];\n"
-    fea += "lookup StressColour {\n"
-    # Preserve start-of-run capitalised forms, but reject CamelCase and
-    # Unicode-letter prefixes. Mark the same stressed input positions as
-    # the corresponding contextual substitution.
-    for word, (start, length) in WORDS.items():
-        seq = []
-        for i, ch in enumerate(word.capitalize()):
-            g = glyph_for(f, ch)
-            seq.append(f"{g}'" if start <= i < start + length else g)
-        fea += f"  ignore sub @wordGuard {' '.join(seq)} @bnd;\n"
-    for word, (start, length) in WORDS.items():
-        for form in (word, word.capitalize()):
-            seq = []
-            for i, ch in enumerate(form):
-                g = glyph_for(f, ch)
-                seq.append(f"{g}' lookup ToBlue"
-                           if start <= i < start + length else g)
-            pre = "@open " if form == word else ""
-            fea += f"  sub {pre}{' '.join(seq)} @bnd;\n"
+    fea += "lookup StressColour useExtension {\n"
+    # Explicit token guards allow both run boundaries, all case forms,
+    # and reject Unicode letters/digits/marks attached to a word.
+    for word,(start,length) in sorted(WORDS.items(),key=lambda item:-len(item[0])):
+        for form in dict.fromkeys((word,word.capitalize(),word.upper())):
+            gs=[glyph_for(f,ch) for ch in form]
+            marked=" ".join(g+"'" for g in gs)
+            fea += f"ignore sub @wordGuard {marked}, {marked} @wordGuard;\n"
+            seq=" ".join(g+"' lookup ToBlue" if start<=i<start+length else g+"'" for i,g in enumerate(gs))
+            fea += f"sub {seq};\n"
     fea += "} StressColour;\n"
     fea += ("feature calt {\n  lookup StressColour;\n} calt;\n")
     addOpenTypeFeaturesFromString(f, fea)

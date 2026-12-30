@@ -1,26 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Markdown: a simplified Markdown homage inside the font
-(calt + COLR). Not a Markdown renderer -- the source stays visible and
-the text layer is untouched; markers dim and spans restyle in place.
+"""SmartOT Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange.
 
-- Headings: "# " and "## " restyle the following glyphs bigger,
-  faux-bold and coloured (deep blue / teal) via numbered propagation
-  twins, capped at 36 glyphs. A font cannot see line starts, so the
-  trigger is simply hashes + space anywhere: "a # b" becomes a heading
-  too, and "### " is not supported (the third hash starts an H1).
-- Bold: **span** -- markers dim grey, inner glyphs faux-bold ink,
-  capped at 32 glyphs. The opening ** must not follow a word character
-  and must be followed by a non-space, so "** bold **" and intraword
-  a**b**c stay plain. Single-asterisk italic is not supported.
-- Code: `span` -- crimson on a pale band, capped at 32 glyphs, same
-  opening rules as bold. Code is resolved before bold, headings before
-  both, so there is no nesting: markup inside a heading or code span
-  keeps the outer style.
-- Lists: "- " (not after a word character) colours the hyphen orange.
-  In flowing text "a - b" triggers it too; the font cannot see lines.
-- Spans cover printable ASCII only; an accented letter inside a span
-  breaks the propagation chain. A span longer than its cap simply
-  stops being styled, and its closing marker may then be misread.
+Type Markdown source and it restyles in place: hash headings grow bigger, double-star bold turns heavy, backtick code gets a band behind it, and list markers turn orange. The markers stay visible, dimmed, because the text itself never changes. Headings and spans have length caps, and italic, links and nesting are not supported. The supported span alphabet now includes selected Czech, Slovak, Polish, Romanian and Western European accented Latin letters.
+
+Limits: Only # and ## headings up to 36 chars and bold or code spans up to 32 chars; no italic, links or nesting. Unsupported glyphs still break spans; selected European Latin letters are supported.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -84,13 +67,13 @@ def build_markdown(base_path, out_path, family):
         layers[name] = [(bg, bg_idx), (g, idx)]
         return name
 
-    charset = [glyph_for(f, c) for c in string.printable[:95]]
-    charset = [g for g in charset if g]
+    charset = [glyph_for(f, c) for c in string.printable[:95] + 'áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽäöüÄÖÜßàâçèêëîïôùûÿÀÂÇÈÊËÎÏÔÙÛŸñÑąęłńóśźżĄĘŁŃÓŚŹŻľĺŕäôĽĹŔÄÔćĆăĂșȘțȚ']
+    charset = list(dict.fromkeys(g for g in charset if g))
     space = glyph_for(f, " ")
     hash_g, star, grave, hyphen = (glyph_for(f, c) for c in "#*`-")
     non_space = [g for g in charset if g != space]
     word_chars = [glyph_for(f, c) for c in
-                  string.ascii_letters + string.digits + "_"]
+                  string.ascii_letters + string.digits + "_" + 'áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽäöüÄÖÜßàâçèêëîïôùûÿÀÂÇÈÊËÎÏÔÙÛŸñÑąęłńóśźżĄĘŁŃÓŚŹŻľĺŕäôĽĹŔÄÔćĆăĂșȘțȚ']
 
     # heading twins: scaled faux-bold, one family per level
     for suffix, idx, scale in (("ha", I_H1, 1.34), ("hb", I_H2, 1.18)):

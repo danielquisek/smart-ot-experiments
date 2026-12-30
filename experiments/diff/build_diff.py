@@ -1,39 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Diff: unified-diff colouring inside the font (calt + COLR).
-The text layer is untouched.
+"""SmartOT Diff colouring: +/− lines green/red (spaced or real +added/−removed at line start), @@ hunks purple, file headers bold.
 
-A font cannot see line starts directly, so this is a plain
-approximation of diff structure, triggered by marker shapes:
-- "+++ " / "--- " file headers: bold green / red marker, the rest of
-  the segment green / red. The header rules run before the plain
-  added/removed rules and the third sign is never taken as an
-  unspaced marker, so "+++ b/file" stays a header, not a green line.
-- "@@ " hunk headers: purple segment.
-- "+ word" / "- word" added / removed segments: bold marker, the rest
-  of the segment on a pale green / red band. The marker must not
-  follow a word character (so a+b and well-known stay plain), but
-  "a + b" in prose or arithmetic colours just the same -- the font
-  has no idea whether it is looking at a diff.
-- Real diff lines without a space ("+added" / "-removed") colour
-  too, but only at the start of a shaping run: any + or - that
-  follows a letter or printable ASCII character and precedes a
-  letter is guarded safe first, so "a +b", "a+b", "3-5" and
-  "well-known" stay ink and only a run-initial marker (a line start
-  in editors and browsers, which shape line by line) can fire.
-  The price: an unspaced marker after a space in flowing text, or
-  space-indented, is missed, the character after the marker must be
-  a letter ("+}", "+123", "+  indented" are missed), and a non-diff
-  line that happens to start "-word" or "+word" colours anyway.
-- Segments are capped at 48 glyphs of propagation. All markers are
-  marked before any propagation, so a segment stops at the next
-  marker instead of bleeding into it; guarded signs inside a segment
-  (the hyphen in "+added well-known", the plus in "a+b") are
-  propagated through, so they no longer break the band. In flowing
-  text a segment with no following marker simply runs out after the
-  cap. It works best when each diff line is its own
-  paragraph/shaping run, as in most editors. Context lines stay ink.
-- Segments cover printable ASCII only; an accented letter inside one
-  breaks the propagation chain.
+Type diff lines and additions turn green, removals red, hunk headers purple and file headers bold. A plus or minus at the start of a line colours the rest of that line, carried along by invisible state twins, up to a forty-eight character cap. Ordinary prose with a plus sign can colour too, because the font only sees characters. The supported span alphabet now includes selected Czech, Slovak, Polish, Romanian and Western European accented Latin letters.
+
+Limits: Segments cap at 48 chars, printable ASCII plus selected accented European Latin letters; unspaced markers need a letter at line start (+} and space-indented lines missed, a line starting -word colours), while prose a + b still colours.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -97,13 +67,13 @@ def build_diff(base_path, out_path, family):
             layers[name] = [(name, idx)]
         return name
 
-    charset = [glyph_for(f, c) for c in string.printable[:95]]
-    charset = [g for g in charset if g]
+    charset = [glyph_for(f, c) for c in string.printable[:95] + 'áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽäöüÄÖÜßàâçèêëîïôùûÿÀÂÇÈÊËÎÏÔÙÛŸñÑąęłńóśźżĄĘŁŃÓŚŹŻľĺŕäôĽĹŔÄÔćĆăĂșȘțȚ']
+    charset = list(dict.fromkeys(g for g in charset if g))
     space = glyph_for(f, " ")
     plus, hyphen, at = (glyph_for(f, c) for c in "+-@")
     letters = [glyph_for(f, c) for c in string.ascii_letters]
     word_chars = [glyph_for(f, c) for c in
-                  string.ascii_letters + string.digits + "_"]
+                  string.ascii_letters + string.digits + "_" + 'áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽäöüÄÖÜßàâçèêëîïôùûÿÀÂÇÈÊËÎÏÔÙÛŸñÑąęłńóśźżĄĘŁŃÓŚŹŻľĺŕäôĽĹŔÄÔćĆăĂșȘțȚ']
 
     # segment state twins (state 0 is the space after a marker, or the
     # second @ of a hunk header)

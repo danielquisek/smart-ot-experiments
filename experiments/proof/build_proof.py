@@ -1,29 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Proof: proofreading flags (calt + COLR red twins).
+"""SmartOT 155 repeated-word cues across ten languages, mixed decimal separators and spacing slips flag red.
 
-Flags, in red: the second of a doubled common word (Czech a, i, v, se,
-na, je, to; English the, and, of, in, is; German der, die, das, und,
-ist; Spanish el, la, de, en; French le, la, de, et -- 23 distinct
-words, la/de shared by Spanish and French; lower/Capitalised/UPPER,
-single or double space between), both separators of a mixed-separator
-number (1.234,56 / 1,234.56, i.e. thousands group of 3 then the other
-separator), the second space of a double space, a space before
-. , ! ? : ; and straight double quotes. Text layer untouched.
+Type the the, že že, il il or não não. The second exact repeated token flags red. The font contains 155 selected common tokens across Czech, English, German, Spanish, French, Italian, Portuguese, Dutch, Polish and Slovak, plus the original separator/quote/spacing checks.
 
-How: a first calt pass encodes each letter's position in its word in the
-glyph variant (.pre = word-initial, .mid, .final, bare = one-letter word),
-so doubled-word rules match whole words only ("kase se", "the them",
-"der deren", "le les" stay clean) with no boundary lookahead needed.
-
-Limits: only the listed words; doubled words split by punctuation or a
-line break are not caught; a few flagged doubles can be grammatical --
-German der/die/das as relative pronoun + article ("die Frau, die die
-Tür öffnet"), French en en before a gerund ("en en parlant"), la la
-sung, de de before a name like de Gaulle -- so the flag is a nudge to
-check, not a verdict; mixed separators are only recognised in the
-1.234,56 shape (3-digit thousands group), so 12.34,5 is missed and a
-chapter number like 1.234,56 would be flagged; straight single quotes
-are left alone (apostrophes).
+Limits: Only listed repeated words; some repetitions are grammatical or intentional. Mixed-separator tests are shape-only and limited to the supported number shapes.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -41,6 +21,10 @@ WORDS = ["a", "i", "v", "se", "na", "je", "to",
          "der", "die", "das", "und", "ist",      # German
          "el", "la", "de", "en",                 # Spanish
          "le", "et"]                             # French (la/de above)
+
+WORDS += ['že', 'si', 'ale', 'aby', 'ani', 'bez', 'do', 'od', 'pro', 'při', 'za', 'z', 's', 'k', 'u', 'o', 'tohoto', 'ten', 'ta', 'jsou', 'jsme', 'jsem', 'bylo', 'byla', 'bude', 'a', 'an', 'but', 'or', 'for', 'with', 'from', 'at', 'on', 'as', 'if', 'it', 'we', 'you', 'they', 'that', 'which', 'this', 'was', 'were', 'are', 'be', 'ein', 'eine', 'einer', 'einem', 'einen', 'auf', 'aus', 'mit', 'zu', 'von', 'für', 'bei', 'im', 'am', 'nicht', 'los', 'las', 'un', 'una', 'unos', 'unas', 'y', 'o', 'con', 'por', 'para', 'del', 'al', 'que', 'es', 'son', 'les', 'des', 'du', 'une', 'un', 'au', 'aux', 'est', 'sont', 'avec', 'pour', 'dans', 'sur', 'mais', 'ou', 'il', 'lo', 'gli', 'uno', 'è', 'sono', 'della', 'del', 'nel', 'alla', 'da', 'che', 'non', 'na', 'não', 'um', 'uma', 'os', 'as', 'dos', 'das', 'com', 'sem', 'para', 'pelo', 'pela', 'de', 'het', 'een', 'van', 'met', 'bij', 'op', 'tot', 'voor', 'niet', 'i', 'w', 'z', 'na', 'do', 'od', 'po', 'że', 'nie', 'jest', 'są', 'sa', 'sú', 'že', 'aj', 'od', 'ku', 'pre', 'pri']
+
+WORDS = list(dict.fromkeys(WORDS))
 CLOSING = ".,!?:;"
 
 
@@ -49,7 +33,7 @@ def build_proof(base_path, out_path, family):
     upm = f["head"].unitsPerEm
     cm = cmap(f)
     letters = [(chr(cp), g) for cp, g in sorted(cm.items())
-               if cp < 0x180 and unicodedata.category(chr(cp)).startswith("L")]
+               if cp < 0x250 and unicodedata.category(chr(cp)).startswith("L")]
     letter_glyphs = [g for _, g in letters]
 
     # word-position twins (identical rendering, no COLR)
@@ -119,24 +103,22 @@ def build_proof(base_path, out_path, family):
         return ([f"{gs[0]}.pre"] + [f"{g}.mid" for g in gs[1:-1]]
                 + [f"{gs[-1]}.final"])
 
-    fea += "lookup flagDouble {\n"
-    for word in WORDS:
-        forms = {word, word.capitalize(), word.upper()}
-        for first in forms:
+    double_lookups=[]
+    for chunk in range(0,len(WORDS),10):
+        name=f"flagDouble{chunk//10}"; double_lookups.append(name)
+        fea+=f"lookup {name} useExtension {{\n"
+        for word in WORDS[chunk:chunk+10]:
+            forms=tuple(dict.fromkeys((word,word.capitalize(),word.upper())))
+            for first in forms:
+                for second in forms:
+                    for spaces in (f"{space}",f"{space} {space}"):
+                        marked=" ".join(f"{g}' lookup flagErr" for g in word_form(second))
+                        fea+=f"sub {' '.join(word_form(first))} {spaces} {marked};\n"
+            err_form=" ".join(f"{glyph_for(f,c)}.err" for c in word)
             for second in forms:
-                for spaces in (f"{space}", f"{space} {space}"):
-                    marked = " ".join(f"{g}' lookup flagErr"
-                                      for g in word_form(second))
-                    fea += (f"  sub {' '.join(word_form(first))} {spaces} "
-                            f"{marked};\n")
-        # triple repetition: first already flagged, flag the next too
-        err_form = " ".join(f"{glyph_for(f, c)}.err" for c in word)
-        for second in forms:
-            marked = " ".join(f"{g}' lookup flagErr"
-                              for g in word_form(second))
-            fea += f"  sub {err_form} {space} {marked};\n"
-    fea += "} flagDouble;\n"
-
+                marked=" ".join(f"{g}' lookup flagErr" for g in word_form(second))
+                fea+=f"sub {err_form} {space} {marked};\n"
+        fea+=f"}} {name};\n"
     # mixed separators: D{1,3} sep D{3} sep2 D{1,3}, flag both separators
     period, comma = glyph_for(f, "."), glyph_for(f, ",")
     fea += "lookup flagMixed {\n"
@@ -168,8 +150,8 @@ def build_proof(base_path, out_path, family):
 
     fea += ("feature calt {\n"
             "  lookup markPre;\n"
-            "  lookup markPos;\n"
-            "  lookup flagDouble;\n"
+            "  lookup markPos;\n" +
+            "".join(f"  lookup {n};\n" for n in double_lookups) +
             "  lookup flagMixed;\n"
             "  lookup flagSpaceQuote;\n"
             "} calt;\n")

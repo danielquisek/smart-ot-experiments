@@ -1,17 +1,9 @@
 #!/usr/bin/env python3
-"""SmartOT Pronounce: Czech-style respelling above tricky English words.
+"""SmartOT 139 fixed rough Czech-style respellings of tricky English words.
 
-Reuses the the translate experiment engine: dictionary word pattern-matched by
-calt, respelling drawn as scaled glyph composites over the first letter,
-centred over the word, in purple (COLR); the word itself stays foreground.
-Appears once a word boundary (space/punctuation) follows. Capitalised
-variants included. Text layer untouched.
+Type though, through, island, wrist or cliché. A Czech-style approximation appears above the first letter. Reverse contextual substitutions recognise 139 exact entries, with lowercase, title and uppercase at shaping-run boundaries.
 
-Limits: fixed 80-word dictionary, one respelling per word (no dialect or
-context variants -- schedule is the US "skedžul"), respellings are rough
-Czech approximations, not IPA; no inflections ("hours", "debts" do not
-match); a lower-case word at the very start of a text has no preceding
-boundary to match against, so use the capitalised form there.
+Limits: One rough editorial respelling per listed word, not IPA, pronunciation coaching or dialect detection. Unlisted inflections and context variants remain plain; accented respellings use supported base glyphs.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -50,6 +42,9 @@ DICT = {
     "busy": "bizi", "sugar": "šugr", "says": "sez", "again": "egen",
     "doubt": "daut",
 }
+
+# Additional rough Czech respellings; fixed editorial senses/dialects.
+for _w,_p in {'salmon': 'samen', 'column': 'kolam', 'autumn': 'ótam', 'hymn': 'him', 'gnome': 'noum', 'wrist': 'rist', 'wreck': 'rek', 'whistle': 'visl', 'muscle': 'masl', 'design': 'dizajn', 'sign': 'sajn', 'foreign': 'forin', 'campaign': 'kempejn', 'plumber': 'plamr', 'lamb': 'lem', 'comb': 'koum', 'tomb': 'túm', 'bomb': 'bom', 'crumb': 'kram', 'thumb': 'sam', 'numb': 'nam', 'heir': 'ér', 'heirloom': 'érlúm', 'honesty': 'onesti', 'knock': 'nok', 'knee': 'ní', 'knit': 'nit', 'knife': 'najf', 'write': 'rajt', 'wrong': 'rong', 'wrap': 'rep', 'psychic': 'sajkik', 'pneumonia': 'njúmounia', 'pseudonym': 'súdonym', 'mnemonic': 'nemonik', 'ballet': 'balej', 'bouquet': 'bukej', 'buffet': 'bufej', 'cliché': 'klišej', 'cuisine': 'kvizín', 'depot': 'depou', 'elite': 'ilít', 'epitome': 'ipitemi', 'facade': 'fasád', 'genre': 'žánr', 'lingerie': 'lonžerej', 'mischief': 'misčif', 'souvenir': 'súvenýr', 'subtlety': 'satlti', 'indict': 'indajt', 'indictment': 'indajtment', 'victuals': 'vitlz', 'hiccup': 'hikap', 'museum': 'mjuzíam', 'ocean': 'oušn', 'sure': 'šúr', 'issue': 'išú', 'colonel': 'kérnl', 'quay': 'kí', 'queueing': 'kjúing', 'niece': 'nís', 'ceiling': 'síling'}.items(): DICT.setdefault(_w,_p)
 PURPLE = (0x7B, 0x2C, 0xBF, 0xFF)
 SCALE = 0.42
 
@@ -71,9 +66,10 @@ def build_pronounce(base_path, out_path, family):
     layers = {}
     variants = {}
     for en, resp in DICT.items():
-        for form in (en, en.capitalize()):
+        for form in dict.fromkeys((en,en.capitalize(),en.upper())):
             first = glyph_for(f, form[0])
-            name = f"{first}.pr{en}"
+            key = "".join(c if c.isascii() else f"u{ord(c):04X}" for c in en)
+            name = f"{first}.pr{key}"+(".upper" if form==en.upper() and form!=en.capitalize() else "")
             word_w = sum(f["hmtx"][glyph_for(f, ch)][0] for ch in form)
             resp_w = sum(int(f["hmtx"][glyph_for(f, ch)][0] * SCALE)
                          for ch in resp)
@@ -86,35 +82,37 @@ def build_pronounce(base_path, out_path, family):
                 assert g, (en, resp, ch)
                 small = scaled_twin(f, g)
                 comps.append((small, x, y))
-                lname = f"{small}.at{en}{x}"
+                lname = f"{small}.at{key}{x}"
                 if lname not in f.getGlyphOrder():
                     composite(f, lname, [(small, x, y)], 0)
+                layer=f["glyf"][lname]; layer.recalcBounds(f["glyf"])
+                f["hmtx"][lname]=(0,layer.xMin)
                 baked.append((lname, 0))
                 x += int(f["hmtx"][g][0] * SCALE)
             composite(f, name, comps, f["hmtx"][first][0])
+            g=f["glyf"][name];g.recalcBounds(f["glyf"]);f["hmtx"][name]=(f["hmtx"][first][0],g.xMin)
             layers[name] = [(first, 0xFFFF)] + baked
             variants[form] = name
-    spaces = [g for g in (glyph_for(f, " "), glyph_for(f, "\u00a0")) if g]
-    boundary = spaces + [g for g in (glyph_for(f, c) for c in
-                         ".,!?;:)]}\"-–/”’") if g]
-    opening = spaces + [g for g in (glyph_for(f, c) for c in
-                        "([{„“‚‘\"") if g]
-    fea = f"@bnd = [{' '.join(boundary)}];\n@open = [{' '.join(opening)}];\n"
-    fea += f"@wordGuard = [{' '.join(word_guard(f))}];\n"
-    fea += "lookup PronounceAbove {\n"
-    # Capitalised forms can begin a text run, but cannot begin inside
-    # another word (including a word with an accented first character).
-    for form in variants:
-        if form == form.lower():
-            continue
-        rest = " ".join(glyph_for(f, ch) for ch in form[1:])
-        fea += f"  ignore sub @wordGuard {glyph_for(f, form[0])}' {rest} @bnd;\n"
-    for form, name in variants.items():
-        rest = " ".join(glyph_for(f, ch) for ch in form[1:])
-        pre = "@open " if form == form.lower() else ""
-        fea += f"  sub {pre}{glyph_for(f, form[0])}' {rest} @bnd by {name};\n"
-    fea += "} PronounceAbove;\n"
-    fea += "feature calt {\n  lookup PronounceAbove;\n} calt;\n"
+    # A single reverse contextual lookup can annotate thousands of
+    # dictionary forms without creating one nested lookup per word.
+    # First protect noninitial letters; then reverse rules distinguish
+    # prefixes of longer tokens from exact standalone words.
+    initials=sorted({glyph_for(f,form[0]) for form in variants})
+    safe={g:g+".wordSafe" for g in initials}
+    for g,name in safe.items():
+        composite(f,name,[(g,0,0)],f["hmtx"][g][0])
+    guard=sorted(set(word_guard(f))|set(safe.values()))
+    fea="@guard = ["+" ".join(guard)+"];\n"
+    fea+="@initial = ["+" ".join(initials)+"];\n@protected = ["+" ".join(safe[g] for g in initials)+"];\n"
+    fea+="lookup Protect { sub @guard @initial' by @protected; } Protect;\n"
+    fea+="lookup Annotate useExtension {\n"
+    for form,name in sorted(variants.items(),key=lambda item:-len(item[0])):
+        first=glyph_for(f,form[0])
+        rest=" ".join(safe.get(g,g) for g in (glyph_for(f,ch) for ch in form[1:]))
+        fea+=f"rsub {first}' {rest} @guard by {safe[first]};\n"
+        fea+=f"rsub {first}' {rest} by {name};\n"
+    fea+="} Annotate; lookup Cleanup { sub @protected by @initial; } Cleanup;\n"
+    fea+="feature calt { lookup Protect; lookup Annotate; lookup Cleanup; } calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, [PURPLE])
     rename(f, family)
