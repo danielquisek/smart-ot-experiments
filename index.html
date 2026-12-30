@@ -106,13 +106,7 @@ footer{max-width:1280px;margin:auto;padding:var(--space-5);border-top:1px solid 
 <header>
 <p class="eyebrow">OpenType, but make it react</p>
 <h1>Smart <span class="ot">OT</span><br>experiments</h1>
-<p class="lede">Fonts that react to what you type — no app, no parser, just contextual alternates (<code>calt</code>) and colour layers (COLR/CPAL) inside the font. The text underneath never changes: copy it, search it, switch the smart layer off and it is plain text again. Pick an experiment, edit the sample, recolour it, read the code.</p>
-<div class="stats">
-<div class="stat"><b>97</b><span>experiments</span></div>
-<div class="stat"><b>11</b><span>groups</span></div>
-<div class="stat"><b>0</b><span>parsers</span></div>
-<div class="stat"><b>OFL</b><span>fonts · MIT code</span></div>
-</div>
+<p class="lede">97 fonts that react to what you type — just contextual alternates (<code>calt</code>) and colour layers inside the font. The text underneath never changes. Pick one, edit the sample, recolour it, read the code.</p>
 </header>
 <div class="layout">
 <nav aria-label="Experiments">
@@ -125,17 +119,16 @@ footer{max-width:1280px;margin:auto;padding:var(--space-5);border-top:1px solid 
 <h2 id="expName"></h2>
 <p class="desc" id="expDesc"></p>
 <div class="editor-wrap">
-<div class="editor-label"><span>Try it — edit the text</span><span>calt + COLR</span></div>
 <textarea id="editor" aria-label="Editable sample" spellcheck="false"></textarea>
 <div class="row">
 <label class="switch"><input type="checkbox" id="calt" checked> Smart layer</label>
 <button class="act" id="resetSample" type="button">Reset sample</button>
-<span class="note">Type your own text — some features appear once a space or punctuation follows. Experiments, not products: pattern tables, not calculators; no support.</span>
+<span class="note">Some features appear once a space or punctuation follows.</span>
 </div>
 </div>
 
 <details id="paletteBox" open>
-<summary>Palette changer — recolour this experiment live</summary>
+<summary>Palette</summary>
 <p class="note" id="paletteNote">Loading palette…</p>
 <div class="pickers" id="pickers"></div>
 <div class="row">
@@ -146,7 +139,6 @@ footer{max-width:1280px;margin:auto;padding:var(--space-5);border-top:1px solid 
 <button class="act" data-preset="mono" type="button">Mono + accent</button>
 <button class="act primary" id="downloadFont" type="button">Download recoloured font (TTF)</button>
 </div>
-<p class="note">Recolouring rewrites the font's CPAL table in your browser and reloads it — the same trick a brand palette customiser would use. Fonts are OFL, so the download is yours to keep.</p>
 </details>
 
 <details>
@@ -155,16 +147,13 @@ footer{max-width:1280px;margin:auto;padding:var(--space-5);border-top:1px solid 
 </details>
 
 <details id="codeBox">
-<summary>Builder code (Python + fontTools)</summary>
+<summary>Code</summary>
 <div class="row"><button class="act" id="copyCode" type="button">Copy code</button><span class="note" id="codePath"></span></div>
 <pre><code id="code">Open to load…</code></pre>
 </details>
 </main>
 </div>
-<footer>
-<span>Built on <a href="https://github.com/rsms/inter">Inter</a> (SIL Open Font License 1.1, see OFL.txt); code MIT.</span>
-<span>Imagine any of these in your own brand font — that is the custom-edition conversation.</span>
-</footer>
+<footer><span>Built on <a href="https://github.com/rsms/inter">Inter</a> (OFL 1.1); code MIT. Experiments, not products — pattern tables, not calculators.</span><span>Imagine one in your own brand font — that is the custom-edition conversation.</span></footer>
 <script>
 "use strict";
 const EXPERIMENTS = [
