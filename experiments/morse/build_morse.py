@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""SmartOT Morse: Morse code above every letter, always on.
+"""SmartOT Morse: Morse code above every character, always on.
 
-Each a-z / A-Z letter is calt-substituted by a composite of itself
+Each character is calt-substituted by a composite of itself
 (foreground ink) plus its dot/dash pattern drawn as small circles/rects
-centred above it in blue (COLR). No boundary needed: the pattern appears
-as soon as the letter is typed. Patterns are scaled down to fit narrow
-letters (j, l, f...). Text layer untouched.
+centred above it in blue (COLR), layer glyphs baked at their final
+position. No boundary needed: the pattern appears as soon as the
+character is typed. Patterns are scaled down to fit narrow glyphs
+(j, l, f, full stop...). Text layer untouched.
 
-Limits: letters a-z/A-Z only -- no digits, punctuation or accented
-letters (they stay plain); uppercase shows the same pattern as
-lowercase; very narrow letters get a smaller pattern; the pattern sits
-in the ascender space above the letter, so tight line spacing may crowd
-the line above.
+Coverage (ITU codes): a-z/A-Z, digits 0-9, punctuation . , ? and
+ä ö ü ß ñ with their capitals Ä Ö Ü ẞ Ñ.
+
+Limits: only the listed characters -- other punctuation and accented
+letters stay plain; uppercase shows the same pattern as lowercase;
+five- and six-symbol codes (digits, . , ?, ß) are squeezed to the
+glyph's advance, so the pattern over . and , is small; the pattern
+sits in the ascender space above the glyph, so tight line spacing
+may crowd the line above.
 """
 import math
 import os as _os, sys as _sys
@@ -27,7 +32,18 @@ MORSE = {
     "p": ".--.", "q": "--.-", "r": ".-.", "s": "...", "t": "-",
     "u": "..-", "v": "...-", "w": ".--", "x": "-..-", "y": "-.--",
     "z": "--..",
+    # digits (ITU)
+    "1": ".----", "2": "..---", "3": "...--", "4": "....-",
+    "5": ".....", "6": "-....", "7": "--...", "8": "---..",
+    "9": "----.", "0": "-----",
+    # punctuation (ITU)
+    ".": ".-.-.-", ",": "--..--", "?": "..--..",
+    # accented letters (ITU)
+    "ä": ".-.-", "ö": "---.", "ü": "..--", "ß": "...--..",
+    "ñ": "--.--",
 }
+# capital form per character (ß capitalises to ẞ, not "SS")
+CAPITALS = {"ä": "Ä", "ö": "Ö", "ü": "Ü", "ß": "ẞ", "ñ": "Ñ"}
 BLUE = (0x00, 0x57, 0xB8, 0xFF)
 DOT_W, DASH_W, GAP = 84, 196, 48   # nominal pattern metrics (UPM 1000)
 Y = 870                            # pattern centre height
@@ -49,7 +65,12 @@ def symbol_glyph(f, name, cx, sym, scale):
         pen.moveTo((cx - hw, Y - hh)); pen.lineTo((cx + hw, Y - hh))
         pen.lineTo((cx + hw, Y + hh)); pen.lineTo((cx - hw, Y + hh))
     pen.closePath()
-    return add_glyph(f, name, pen.glyph(), 0)
+    glyph = pen.glyph()
+    glyph.recalcBounds(f["glyf"])
+    # COLR layers are drawn at the glyph origin: the artwork must carry
+    # its final position, with lsb == xMin, or renderers that honour
+    # the left side bearing shift every symbol back to the origin.
+    return add_glyph(f, name, glyph, 0, lsb=glyph.xMin)
 
 
 
@@ -59,8 +80,11 @@ def build_morse(base_path, out_path, family):
     layers = {}
     rules = {"lower": [], "upper": []}
     for ch, code in MORSE.items():
-        for form in (ch, ch.upper()):
+        cap = CAPITALS.get(ch, ch.upper())
+        forms = (ch,) if cap == ch else (ch, cap)
+        for form in forms:
             g = glyph_for(f, form)
+            assert g, form
             adv = f["hmtx"][g][0]
             total = sum(DOT_W if s == "." else DASH_W for s in code) \
                 + GAP * (len(code) - 1)
@@ -91,8 +115,8 @@ def build_morse(base_path, out_path, family):
     return out_path
 
 
-LINES = ["sos help radio", "morse code", "abcdefghijklmnopqrstuvwxyz",
-         "ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+LINES = ["sos 123 help radio", "0123456789", "ä ö ü ß ñ . , ?",
+         "abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
 
 
 if __name__ == "__main__":

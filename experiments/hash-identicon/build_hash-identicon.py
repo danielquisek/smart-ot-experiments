@@ -123,23 +123,34 @@ def build_hash_identicon(base_path, out_path, family):
     assert all(plain.values())
     adv = {c: f["hmtx"][plain[c]][0] for c in CHARSET}
 
-    # one reusable cell, a pale tile behind the grid, one pattern
-    # glyph per hash state
-    cell = rect_glyph(f, "ident.cell", 0, 0, CELL, CELL, 0)
+    # a pale tile behind the grid, one pattern glyph per hash state.
+    # Cells are baked into the pattern outline at final position:
+    # COLR v0 layers are drawn at the glyph origin, so a composite
+    # pattern glyph positioning a shared cell via component offsets
+    # renders misplaced in COLR renderers (browsers, HarfBuzz raster).
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from smartot_helpers import add_glyph
     tile_w = 5 * STEP - (STEP - CELL)
     bg = rect_glyph(f, "ident.bg", GRID_X - 14, GRID_Y - 14,
                     GRID_X + tile_w + 14, GRID_Y + tile_w + 14, 0)
     patterns = {}
     for state in range(STATES):
         cells = pattern_cells(state)
-        comps = []
+        pen = TTGlyphPen(None)
         for row in range(5):
             for col in range(3):
                 if cells[row * 3 + col]:
                     for mcol in {col, 4 - col}:  # mirror left-right
-                        comps.append((cell, GRID_X + mcol * STEP,
-                                      GRID_Y + row * STEP))
-        patterns[state] = composite(f, f"ident.pat{state}", comps, 0)
+                        x0 = GRID_X + mcol * STEP
+                        y0 = GRID_Y + row * STEP
+                        pen.moveTo((x0, y0)); pen.lineTo((x0 + CELL, y0))
+                        pen.lineTo((x0 + CELL, y0 + CELL))
+                        pen.lineTo((x0, y0 + CELL)); pen.closePath()
+        glyph = pen.glyph()
+        name = add_glyph(f, f"ident.pat{state}", glyph, 0)
+        glyph.recalcBounds(f["glyf"])
+        f["hmtx"][name] = (0, glyph.xMin)  # COLR layers position by lsb
+        patterns[state] = name
 
     # bulk-create the ~20k state/final twins: extend the glyph order
     # once (the shared composite() helper rebuilds it per glyph)
@@ -306,12 +317,21 @@ def make_proof(font_path, proof_path):
                         [tx, ty, tx + (tile_w + 28) * scale,
                          ty + (tile_w + 28) * scale],
                         fill=(238, 238, 242))
-                    for comp in f["glyf"][layer_glyph].components:
-                        cx = x + (pos.x_offset + comp.x) * scale
-                        cy = baseline - (comp.y + CELL) * scale
-                        draw.rectangle(
-                            [cx, cy, cx + CELL * scale, cy + CELL * scale],
-                            fill=colour)
+                    # pattern cells are baked into the outline; redraw
+                    # them from the state in the glyph name
+                    state = int(layer_glyph.removeprefix("ident.pat"))
+                    for row in range(5):
+                        for col in range(3):
+                            if not pattern_cells(state)[row * 3 + col]:
+                                continue
+                            for mcol in {col, 4 - col}:
+                                cx = x + (pos.x_offset + GRID_X
+                                          + mcol * STEP) * scale
+                                cy = baseline - (GRID_Y + row * STEP
+                                                 + CELL) * scale
+                                draw.rectangle(
+                                    [cx, cy, cx + CELL * scale,
+                                     cy + CELL * scale], fill=colour)
             x += pos.x_advance * scale
     img.save(proof_path)
     return proof_path

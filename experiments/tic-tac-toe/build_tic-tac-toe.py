@@ -2,8 +2,9 @@
 """SmartOT TicTacToe: play tic-tac-toe against the font, it never loses.
 
 Type your moves as digits 1-9 (cells numbered left to right, top to
-bottom), with a space before and after the run: " 529 " plays centre,
-corner, corner. You are X (blue); after every move the font replies
+bottom): "529" plays centre, corner, corner, and the board updates
+as you type, including at the very start or end of a text. You are
+X (blue); after every move the font replies
 as O (red) with perfect minimax play, and the board appears above
 your last move, empty cells hinted with their digit in grey. The
 verdict sits above the board: YOUR MOVE, O WINS, DRAW, or ILLEGAL.
@@ -21,8 +22,7 @@ boundary, ValProp passes mark each digit whose right neighbour is
 marked, so only a complete run of at most 9 digits ending at a
 boundary is marked .v0 (first) / .v1 (rest). Execution runs
 left-to-right, one move per pass: ExecSeed plays the first digit
-from the empty board (only with a boundary on its left too, so a
-run at the very start of a text stays plain), ExecProp passes hold
+from the empty board, ExecProp passes hold
 one contextual rule per reachable board whose nested lookup maps
 the next digit to its post-move variant -- your X placed, the
 font's optimal O reply placed, verdict decided. Terminal and
@@ -37,14 +37,16 @@ checks that no sequence of X moves ever beats the font.
 
 Honest limits: you always play X and move first, the font always
 replies optimally (fastest win, slowest loss, lowest cell on ties),
-so the best result available is a draw. The run needs a boundary
-(space or punctuation) on both sides and caps at 9 digits; longer
-runs, runs glued to a letter, and runs at the very start of a text
-stay plain. Any short digit run between spaces plays a game, so
-" 5 " in prose draws a board. The board is wider than a digit and
-extends left over your moves, so games typed close together
-overlap. Size cost: ~1800 state/board variants.
-Size: 559 KB TTF / 110 KB WOFF2 (base 336 KB).
+so the best result available is a draw. The run caps at 9 digits;
+longer runs and runs glued to a letter stay plain, but a run at the
+start or end of a text, or in brackets, plays. Any short digit run
+between spaces plays a game, so " 5 " in prose draws a board. The
+board is wider than a digit and extends left over your moves, so
+games typed close together overlap, and the board plus verdict
+needs about 2.2 line-heights of clear space above the digits, so
+games on consecutive lines overlap the line above at ordinary
+line spacing. Size cost: ~1800 state/board
+variants.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -61,9 +63,9 @@ from smartot_helpers import (BLUE, INK, RED, add_glyph, composite,
                              glyph_for, load, rename, set_colr)
 
 CAP = 9                 # max digits in a run
-CELL = 300              # board cell size, units (UPM 1000)
-FLOOR_Y = 780           # board bottom edge above the baseline
-BOUNDARY = " .,!?;:)]}%\"\u201d\u2019'/\\|#@$*_~^=&-"
+CELL = 380              # board cell size, units (UPM 1000)
+FLOOR_Y = 760           # board bottom edge above the baseline
+BOUNDARY = " .,!?;:)]}%\"\u201d\u2019'/\\|#@$*_~^=&-([{<:+\u00a0\u2013\u2014\u2026\u00ab\u00bb\u201e\u201c"
 # palette: 0 X blue, 1 O/illegal red, 2 frame+hint grey,
 #          3 win-cell pale green, 4 verdict ink, 5 flagged pale red
 PALETTE = [BLUE, RED, (0xC9, 0xC9, 0xD4, 0xFF), (0xD9, 0xF2, 0xE2, 0xFF),
@@ -276,7 +278,7 @@ def build_font(base_path, out_path, family):
 
     # --- verdict text glyphs (scaled capitals, merged) ---
     glyphset = f.getGlyphSet()
-    def text_glyph(name, text, scale=0.5):
+    def text_glyph(name, text, scale=0.32):
         pen = TTGlyphPen(None)
         x = 0
         for ch in text:
@@ -308,14 +310,14 @@ def build_font(base_path, out_path, family):
         sc = 0.30
         adv = f["hmtx"][src][0] * sc
         x, y = cell_xy(i)
-        dx, dy = x + (CELL - adv) / 2, y + 52
+        dx, dy = x + (CELL - adv) / 2, y + 66
         def draw_hint(pen, src=src, dx=dx, dy=dy):
             rec = DecomposingRecordingPen(glyphset)
             glyphset[src].draw(rec)
             rec.replay(TransformPen(pen, (0.30, 0, 0, 0.30, dx, dy)))
         merged_glyph(f, f"tttHint{i}", draw_hint)
     def draw_xcell(pen):
-        inset, w = 72, 58
+        inset, w = 92, 74
         x0, y0, x1, y1 = inset, inset, CELL - inset, CELL - inset
         for (ax, ay, bx, by) in ((x0, y0, x1, y1), (x0, y1, x1, y0)):
             dx, dy = bx - ax, by - ay
@@ -327,7 +329,7 @@ def build_font(base_path, out_path, family):
     merged_glyph(f, "tttXCell", draw_xcell)
     def draw_ocell(pen):
         cx = cy = CELL / 2
-        for r, flip in ((98, False), (64, True)):
+        for r, flip in ((124, False), (81, True)):
             pts = [(cx + r * math.cos(2 * math.pi * k / 24),
                     cy + r * math.sin(2 * math.pi * k / 24))
                    for k in range(24)]
@@ -340,6 +342,19 @@ def build_font(base_path, out_path, family):
     merged_glyph(f, "tttOCell", draw_ocell)
     merged_glyph(f, "tttWinCell",
                  lambda pen: rect(pen, 6, 6, CELL - 6, CELL - 6))
+
+    placed_cache = {}
+
+    def placed(src, dx, dy):
+        """COLR v0 layers draw at the glyph origin, ignoring the
+        base glyph's component offsets, so every positioned piece
+        needs a wrapper glyph with the offset baked in."""
+        key = (src, dx, dy)
+        if key not in placed_cache:
+            name = f"{src}.at{dx}_{dy}".replace("-", "m")
+            composite(f, name, [(src, dx, dy)], 0)
+            placed_cache[key] = name
+        return placed_cache[key]
 
     def board_variant(digit, board, status):
         """Variant glyph: typed digit + board above + verdict."""
@@ -372,10 +387,14 @@ def build_font(base_path, out_path, family):
                 comps.append(("tttOCell", x0 + cx, FLOOR_Y + cy))
                 colr.append(("tttOCell", 1))
         vx = x0 + (3 * CELL - verdict_w[status]) // 2
-        comps.append((f"tttVerdict{status}", vx, FLOOR_Y + 3 * CELL + 90))
+        comps.append((f"tttVerdict{status}", vx, FLOOR_Y + 3 * CELL + 70))
         colr.append((f"tttVerdict{status}", 1 if status in (1, 3) else 4))
         composite(f, name, comps, adv)
-        layers[name] = colr
+        # COLR layers must be positioned wrappers, not the shared
+        # artwork glyphs (their composite offsets would be ignored)
+        layers[name] = [(placed(src, dx, dy) if (dx, dy) != (0, 0) else src,
+                         idx)
+                        for (src, dx, dy), (_, idx) in zip(comps, colr)]
         return name
 
     def playing_variant(digit, board):
@@ -423,12 +442,17 @@ def build_font(base_path, out_path, family):
     fea += "@glue = [" + " ".join(letters + digits) + "];\n"
     boundary = [glyph_for(f, c) for c in BOUNDARY]
     fea += "@boundary = [" + " ".join(b for b in boundary if b) + "];\n"
+    numpunct = [glyph_for(f, c) for c in ".,:/-+="]
+    fea += "@numpunct = [" + " ".join(b for b in numpunct if b) + "];\n"
     fea += "@terminal = [" + " ".join(sorted(terminal)) + "];\n"
     fea += "@flagged = [" + " ".join(g + ".tttFlag" for g in digits) + "];\n"
     for b in sorted(playing, key=board_code):
         variants = sorted(playing_variants.get(b, {}).values())
         if variants:
             fea += f"@st{board_code(b)} = [" + " ".join(variants) + "];\n"
+    all_playing = sorted({v for dv in playing_variants.values()
+                          for v in dv.values()})
+    fea += "@playingAll = [" + " ".join(all_playing) + "];\n"
     for b in sorted(playing, key=board_code):
         fea += f"lookup Exec{board_code(b)} {{\n"
         for d in range(10):
@@ -461,15 +485,33 @@ def build_font(base_path, out_path, family):
         fea += f"    sub @blocked {g}' by {g}.blocked;\n"
     fea += "  } Protect;\n"
     fea += ("  lookup ValSeed {\n"
+            # 3.14 / 12:30 / 1,000 / 5-3 are numbers, not games
+            "    ignore sub @cmd' @numpunct [@cmd @cmdProt @blocked];\n"
+            "    ignore sub @cmdProt' @numpunct "
+            "[@cmd @cmdProt @blocked];\n"
             "    sub @cmd' lookup ToV0 @boundary;\n"
             "    sub @cmdProt' lookup ToV1 @boundary;\n"
             "  } ValSeed;\n")
+    # end of text also validates: a digit not followed by glue, a
+    # protected/validated/blocked digit or a boundary is the run end
+    fea += ("  lookup ValSeedEnd {\n"
+            "    ignore sub @cmd' [@glue @cmdProt @valid @blocked @boundary];\n"
+            "    ignore sub @cmdProt' [@glue @cmdProt @valid @blocked @boundary];\n"
+            "    sub @cmd' lookup ToV0;\n"
+            "    sub @cmdProt' lookup ToV1;\n"
+            "  } ValSeedEnd;\n")
     for i in range(CAP - 1):
         fea += (f"  lookup ValProp{i} {{\n"
                 "    sub @cmd' lookup ToV0 @valid;\n"
                 "    sub @cmdProt' lookup ToV1 @valid;\n"
                 f"  }} ValProp{i};\n")
-    fea += "  lookup ExecSeed {\n    sub @boundary @cmdV0' lookup SeedExec;\n  } ExecSeed;\n"
+    fea += ("  lookup ExecSeed {\n"
+            "    ignore sub [@cmd @cmdProt @blocked @valid] "
+            "@numpunct @cmdV0';\n"
+            "    sub @boundary @cmdV0' lookup SeedExec;\n"
+            "    ignore sub [@glue @cmd @cmdProt @blocked @valid] @cmdV0';\n"
+            "    sub @cmdV0' lookup SeedExec;\n"
+            "  } ExecSeed;\n")
     for i in range(CAP - 1):
         fea += f"  lookup ExecProp{i} {{\n"
         for b in sorted(playing, key=board_code):
@@ -482,16 +524,31 @@ def build_font(base_path, out_path, family):
                 "    sub @terminal @cmdV1' lookup ToFlag;\n"
                 "    sub @flagged @cmdV1' lookup ToFlag;\n"
                 f"  }} FlagProp{i};\n")
+    # board shows on the last move: followed by a boundary or by
+    # end of text, but not by another move or a glued character
     fea += "  lookup Finalize {\n"
+    fea += ("    ignore sub @playingAll' "
+            "[@glue @cmd @cmdProt @blocked @valid "
+            "@playingAll @terminal @flagged];\n")
     for b in sorted(playing, key=board_code):
         if fin.get(b):
             fea += (f"    sub @st{board_code(b)}' lookup "
-                    f"Fin{board_code(b)} @boundary;\n")
+                    f"Fin{board_code(b)};\n")
     fea += "  } Finalize;\n"
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, PALETTE)
+    # COLR layer glyphs are positioned by their lsb in some
+    # renderers; it must equal xMin
+    for name in list(f.getGlyphOrder()):
+        if "." in name or name.startswith("ttt"):
+            g = f["glyf"][name]
+            g.recalcBounds(f["glyf"])
+            adv, _ = f["hmtx"][name]
+            f["hmtx"][name] = (adv, getattr(g, "xMin", 0))
     rename(f, family)
+    f["OS/2"].usWinAscent = max(f["OS/2"].usWinAscent,
+                                FLOOR_Y + 3 * CELL + 340)
     f.save(out_path)
     print(out_path, "playing boards:", len(playing),
           "terminal variants:", len(terminal),

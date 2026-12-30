@@ -28,12 +28,13 @@ one glyph per character, paint evaluated at the current axis
 location.
 
 Renderer support, honestly: Chrome 98+ and Firefox 107+ render
-COLR v1 gradients and their variation, Safari 18+ renders COLR v1;
-older Safari and most print/PDF pipelines fall back to the plain
-monochrome outlines, which read as ordinary Inter at whatever
-weight was requested. Renderers without variable-font
-support get the default instance (wght 400, centred gradient) if
-they support COLR v1, plain text otherwise.
+COLR v1 gradients and their variation. Safari/WebKit (macOS and
+iOS, all versions at writing) does not render COLR v1 at all --
+without a fallback the glyphs vanish -- so the v1 table also
+carries COLR v0 fallback records: flat violet letters, outlines
+still variable with weight. Most print/PDF pipelines use the
+plain monochrome outlines. Renderers without variable-font
+support get the default instance (wght 400).
 
 Limits: gradient applies to letters (incl. Czech diacritics) and
 digits; punctuation and symbols stay ink. The gradient is anchored
@@ -50,7 +51,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 import os
 
-from fontTools.colorLib.builder import buildCOLR, buildCPAL
+from fontTools.colorLib.builder import buildCOLR, buildCPAL, populateCOLRv0
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.varLib.builder import (buildVarData, buildVarRegionList,
@@ -119,6 +120,14 @@ def build_variable_colr(base_path, out_path, family):
     f["COLR"] = buildCOLR(glyphs, version=1,
                           glyphMap=f.getReverseGlyphMap(),
                           varStore=var_store)
+    # COLR v0 fallback records in the same v1 table: Safari/WebKit
+    # does not render COLR v1 at all (the glyphs vanish on iPhone,
+    # they do not fall back to monochrome), but it does render v0
+    # layers and variable outlines. Flat violet (the gradient
+    # midpoint) at whatever weight was requested.
+    populateCOLRv0(f["COLR"].table,
+                   {g: [(g, 1)] for g in glyphs},
+                   glyphMap=f.getReverseGlyphMap())
     f["CPAL"] = buildCPAL([[tuple(v / 255 for v in c) for c in PALETTE]])
     print(f"variable-colr: {len(glyphs)} gradient glyphs, "
           f"axes {axes}, VarStore regions 2, delta rows {len(items)}")

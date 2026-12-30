@@ -100,7 +100,7 @@ LETTERS = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
            "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
            "àâäèêëìîïòôöùûüÿñçßæøåÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ")
 # glyphs the done-state propagates through (not .!? -- those reset)
-CARRY = LETTERS + "0123456789 ,;:()[]{}\"'«»-–—/"
+CARRY = LETTERS + "0123456789 ,;:()[]{}\"'«»-–—/#$%^*+=<>@~`|\\€£¥©®°•…"
 
 CHIP_Y = 820          # chip bottom, above cap height
 FLAG_W, FLAG_H = 460, 300
@@ -163,13 +163,23 @@ def flag_layers(f, code):
         rect(x0, y0, x1, y0 + h // 4, I_RED)
     frame = frame_glyph(f, f"lid.{code}.flagframe", x0, y0, x1, y1, 10, 0)
     layers.append((frame, I_FRAME))
-    # language code letters right of the flag
+    # language code letters right of the flag, baked at final
+    # position: COLR v0 layers are drawn at the glyph origin, so a
+    # composite layer glyph carrying the offset renders misplaced.
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
     x = x1 + 70
     for ch in code:
         g = glyph_for(f, ch)
         small = scaled_twin(f, g)
         lname = f"lid.{code}.code{ch}"
-        composite(f, lname, [(small, int(x), CHIP_Y + 338)], 0)
+        rec = DecomposingRecordingPen(f.getGlyphSet())
+        f.getGlyphSet()[small].draw(rec)
+        pen = TTGlyphPen(None)
+        rec.replay(TransformPen(pen, (1, 0, 0, 1, int(x), CHIP_Y + 338)))
+        glyph = pen.glyph()
+        add_glyph(f, lname, glyph, 0)
+        glyph.recalcBounds(f["glyf"])
+        f["hmtx"][lname] = (0, glyph.xMin)
         layers.append((lname, I_LANG[code]))
         x += f["hmtx"][g][0] * CODE_SCALE
     return layers
@@ -207,7 +217,7 @@ def build_language_id(base_path, out_path, family):
                               f["hmtx"][g][0])
                     layers[twin] = [(g, I_LANG[code])] + list(extra)
                 twin_of[(code, src)] = twin
-    boundary_done = [glyph_for(f, c) for c in " ,;:)]}»\"'"]
+    boundary_done = [glyph_for(f, c) for c in " ,;:)]}»\"'-–—/"]
     boundary_done = [b for b in boundary_done if b]
     boundary_end = [glyph_for(f, c) for c in ".!?"]
     done_class = sorted(set(done_of.values()) |

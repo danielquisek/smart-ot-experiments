@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """SmartOT Vowels: Montessori vowel/consonant colouring (calt + COLR).
 
-Vowels render blue, consonants stay ink. Vowel set (both cases):
-a e i o u and the Czech diacritic vowels á é í ó ú ů ý ě. Plain y/Y is a
-consonant (ink); ý/Ý is a vowel (blue). Static calt single substitutions
+Vowels render blue, consonants stay ink. Pan-Latin vowel set (both
+cases, 80 letters): a e i o u, the Czech á é í ó ú ů ý ě, plus
+ä ö ü, à â ã å, æ œ, è ê ë, ì î ï, ò ô õ ø, ù û, ÿ, ą ę, ő ű and
+dotless ı / dotted İ. Plain y/Y is a consonant (ink); ý/Ý/ÿ/Ÿ are
+vowels (blue). Static calt single substitutions
 to blue twins, so it works identically while typing or on finished text.
 Consonants are the untouched base glyphs, so they follow the text
 colour (ink by default). Text layer untouched.
 
-Limits: only the listed vowels colour; other Latin vowels (ä, ö, ü, à,
-æ, œ ...) stay ink, and the colouring is by letter, not sound, so the
-u in "quick" or the e in "the" colours even where it is barely sounded.
+Limits: only the 80 listed vowels colour; vowel letters outside the
+list (macron/breve/tilde forms such as ā, ă, ẽ, or Vietnamese stacked
+diacritics) stay ink, and the colouring is by letter, not sound, so
+the u in "quick" or the e in "the" colours even where it is barely
+sounded. Plain y/Y counts as a consonant.
 """
 import os
 
@@ -22,7 +26,10 @@ from smartot_helpers import load, glyph_for, composite, set_colr, rename
 
 HERE = os.path.dirname(_os.path.abspath(__file__))
 BLUE = (0x00, 0x57, 0xB8, 0xFF)
-VOWEL_CHARS = "aeiouáéíóúůýěAEIOUÁÉÍÓÚŮÝĚ"
+VOWEL_CHARS = ("aeiouáéíóúůýě"          # plain + Czech
+               "äöüàâãåæœèêëìîïòôõøùûÿąęőűı"   # pan-Latin additions
+               "AEIOUÁÉÍÓÚŮÝĚ"
+               "ÄÖÜÀÂÃÅÆŒÈÊËÌÎÏÒÔÕØÙÛŸĄĘŐŰİ")
 
 
 def build_vowels(base_path, out_path, family):
@@ -51,10 +58,10 @@ def glyphs(path, text):
 
 
 LINES = [
+    "Schön, niña, façade, Łódź",
     "Máma má mísu a táta pije čaj.",
-    "The quick brown fox jumps over.",
-    "Á É Í Ó Ú Ů Ý Ě   á é í ó ú ů ý ě",
-    "y a Y souhlásky, ý a Ý samohlásky.",
+    "ä ö ü à æ œ è ë ì ï ò ø ù ÿ ą ę ő ű ı",
+    "Ä Ö Ü À Æ Œ È Ë Ì Ï Ò Ø Ù Ÿ Ą Ę Ő Ű İ",
 ]
 
 

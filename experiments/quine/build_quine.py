@@ -62,7 +62,8 @@ LINE_H = 380          # panel line height, font units
 PANEL_Y = 800         # panel bottom, above cap height
 LETTERS = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
            "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
-           "àâäèêëìîïòôöùûüÿñçßæøåÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ")
+           "àâäèêëìîïòôöùûüÿñçßæøåÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ"
+           "0123456789")  # digits too: 1quine must not trigger
 
 
 def scaled_twin(f, gname):
@@ -117,7 +118,20 @@ def bake(f, panel):
             if ch != " ":
                 small = scaled_twin(f, g)
                 lname = f"quine.p{li}.{len(layers)}"
-                composite(f, lname, [(small, int(x), baseline)], 0)
+                # Bake the character at its panel position: COLR v0
+                # layers are drawn at the glyph origin, so a composite
+                # layer glyph carrying the (x, baseline) offset renders
+                # misplaced (panel text collapsed at the left edge).
+                from fontTools.pens.recordingPen import \
+                    DecomposingRecordingPen
+                rec = DecomposingRecordingPen(f.getGlyphSet())
+                f.getGlyphSet()[small].draw(rec)
+                pen = TTGlyphPen(None)
+                rec.replay(TransformPen(pen, (1, 0, 0, 1, int(x), baseline)))
+                glyph = pen.glyph()
+                add_glyph(f, lname, glyph, 0)
+                glyph.recalcBounds(f["glyf"])
+                f["hmtx"][lname] = (0, glyph.xMin)
                 layers.append((lname, idx))
             x += adv
     return layers
@@ -144,7 +158,7 @@ def build_quine(base_path, out_path, family):
                       f["hmtx"][g][0])
             layers[twin] = [(g, I_TEAL)] + list(extra)
             twins[(form, wi)] = (src, twin)
-    boundary = [glyph_for(f, c) for c in " .,!?;:)]}\"'"]
+    boundary = [glyph_for(f, c) for c in " .,!?;:)]}\"'-–—/"]
     boundary = [b for b in boundary if b]
     fea = "@letters = [" + " ".join(letters) + "];\n"
     fea += "@wordAll = [" + " ".join(letters + [f"{g}.mid" for g in letters]) + "];\n"

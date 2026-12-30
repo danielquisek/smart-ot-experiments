@@ -2,8 +2,10 @@
 """SmartOT Minimal: minimal-pair vowel contrast for Czech learners.
 Short-i words (ship, sit, live...) colour only the i orange; long ee/ea
 words (sheep, seat, leave...) colour only the vowel team blue, so the
-pair difference is the only thing that lights up. Dictionary
-pattern-matched by calt + COLR; text layer untouched.
+pair difference is the only thing that lights up. Czech vowel-length
+pairs work the same way: the short vowel in byt/dal/pas is orange, the
+long vowel in být/dál/pás blue. Dictionary pattern-matched by
+calt + COLR; text layer untouched.
 
 Boundary safety, three separate named lookups in application order:
   1. markMid   - any letter/digit preceded by a letter/digit becomes a
@@ -12,9 +14,10 @@ Boundary safety, three separate named lookups in application order:
                  a word-final letter stays .mid.
   3. dictWords - a dictionary word is exactly plain + .inner* + .mid;
                  "ships", "sheepish", "sitting" can never match.
-Capitalised variants included. Only the listed pairs are covered, and
-the font cannot know that "read" is sometimes /red/ or adjectival
-"live" is /laɪv/ - it always shows the listed pronunciation."""
+Capitalised variants included. Only the listed pairs are covered
+(10 English, 3 Czech), and the font cannot know that "read" is
+sometimes /red/ or adjectival "live" is /laɪv/ - it always shows the
+listed pronunciation."""
 import os
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -40,6 +43,14 @@ for w in LONG_EE_EA:
     i = max(w.find("ee"), w.find("ea"))
     assert i >= 0, w
     ENTRIES.append((w, [(i, "blue"), (i + 1, "blue")]))
+
+# Czech vowel-length pairs: (short-vowel word, long-vowel word);
+# the vowel is the second letter in each. byt (flat) / být (to be),
+# dal (gave) / dál (further), pas (passport) / pás (belt).
+CZ_PAIRS = [("byt", "být"), ("dal", "dál"), ("pas", "pás")]
+for short, long in CZ_PAIRS:
+    ENTRIES.append((short, [(1, "orange")]))
+    ENTRIES.append((long, [(1, "blue")]))
 
 
 def build(base_path, out_path, family):
@@ -99,8 +110,10 @@ SAMPLES = ["ship / sheep    sit / seat",
            "bit / beat      grin / green",
            "pin / peel      chip / cheap",
            "slip / sleep    rid / read",
+           "byt / být       dal / dál",
+           "pas / pás       Byt / Být",
            "Ship, Sheep, Sit, Seat.",
-           "ships, sheepish, sitting"]
+           "ships, sheepish, sitting, byty"]
 VIDEO = ["ship, sheep, sit, seat.", "live, leave, fill, feel."]
 
 

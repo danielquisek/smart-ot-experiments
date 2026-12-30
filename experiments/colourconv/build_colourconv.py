@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """SmartOT Colour: type a colour value, conversions appear above
 with a live swatch. rgb(R,G,B) <-> #RRGGBB <-> cmyk(C,M,Y,K).
-Web-safe cube (steps of 51, 216 colours) + named CSS colours.
-Text layer untouched; appears once a boundary follows."""
+Web-safe cube (steps of 51, 216 colours) + 28 named CSS colours +
+14 Czech colour names (červená, modrá, zelená, ...), all lowercase
+exact spelling. Text layer untouched; appears once a boundary
+follows."""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -17,6 +19,14 @@ NAMED={"red":(255,0,0),"lime":(0,255,0),"blue":(0,0,255),"yellow":(255,255,0),
 "olive":(128,128,0),"maroon":(128,0,0),"gold":(255,215,0),"silver":(192,192,192),
 "coral":(255,127,80),"salmon":(250,128,114),"khaki":(240,230,140),"indigo":(75,0,130),
 "violet":(238,130,238),"beige":(245,245,220),"ivory":(255,255,240),"turquoise":(64,224,208)}
+
+# Czech colour names at their CSS-equivalent values (zelená is CSS
+# green, not lime; fialová is CSS purple, not violet)
+NAMED_CZ={"červená":(255,0,0),"modrá":(0,0,255),"zelená":(0,128,0),
+"žlutá":(255,255,0),"černá":(0,0,0),"bílá":(255,255,255),
+"růžová":(255,192,203),"fialová":(128,0,128),"oranžová":(255,165,0),
+"hnědá":(165,42,42),"šedá":(128,128,128),"zlatá":(255,215,0),
+"stříbrná":(192,192,192),"tyrkysová":(64,224,208)}
 
 def cmyk(r,g,b):
     if (r,g,b)==(0,0,0): return (0,0,0,100)
@@ -37,7 +47,7 @@ def entries():
         out.append((hx,f"rgb({r},{g},{b})",f"cmyk({c},{m},{y},{k})",(r,g,b)))
         out.append((hx.lower(),f"rgb({r},{g},{b})",f"cmyk({c},{m},{y},{k})",(r,g,b)))
         out.append((f"cmyk({c},{m},{y},{k})",hx,f"rgb({r},{g},{b})",(r,g,b)))
-    for name,(r,g,b) in NAMED.items():
+    for name,(r,g,b) in {**NAMED,**NAMED_CZ}.items():
         hx=f"#{r:02X}{g:02X}{b:02X}"; c,m,y,k=cmyk(r,g,b)
         out.append((name,hx,f"rgb({r},{g},{b})",(r,g,b)))
         out.append((f"rgb({r},{g},{b})",hx,f"cmyk({c},{m},{y},{k})",(r,g,b)))
@@ -111,8 +121,11 @@ def build(base_path,out_path,family):
     for rgb in rgbs:
         for g in typed_glyphs: twin(g,rgb)
     fea=""
+    # glued-letter guard, Czech letters included so áčervená and
+    # áorange stay plain like xorange does
     guard = [glyph_for(f, c) for c in
-             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+             "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"]
     fea += "@guard = [" + " ".join(sorted({g for g in guard if g})) + "];\n"
     for rgb in rgbs:
         firsts=[variants[t] for t in variants if entry_rgb[t]==rgb]

@@ -109,7 +109,8 @@ def build_axis_demo(base_path, out_path, family):
     fea += "  lookup Spec {\n"
     for spec, suffix, _w, _o in SETTINGS:
         glyphs = [glyph_for(f, c) for c in spec]
-        fea += ("    ignore sub @plain " + glyphs[0] + "' "
+        fea += ("    ignore sub [@plain " + glyph_for(f, "_") + "] "
+                + glyphs[0] + "' "
                 + " ".join(glyphs[1:]) + f" {space};\n")
     for spec, suffix, _w, _o in SETTINGS:
         marked = " ".join(f"{glyph_for(f, c)}' lookup ToSpec" for c in spec)

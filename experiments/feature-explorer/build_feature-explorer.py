@@ -75,7 +75,11 @@ def build_feature_explorer(base_path, out_path, family):
         pen = TTGlyphPen(f.getGlyphSet())
         f.getGlyphSet()[gname].draw(
             TransformPen(pen, (sx, 0, 0, sy, 0, dy)))
-        add_glyph(f, name, pen.glyph(), int(f["hmtx"][gname][0] * sx))
+        glyph = pen.glyph()
+        add_glyph(f, name, glyph, int(f["hmtx"][gname][0] * sx))
+        glyph.recalcBounds(f["glyf"])
+        # COLR layer glyphs position by lsb; it must equal xMin
+        f["hmtx"][name] = (int(f["hmtx"][gname][0] * sx), glyph.xMin)
         return name
 
     underlines = {}
@@ -189,10 +193,29 @@ def build_feature_explorer(base_path, out_path, family):
                          [f"{target[i]}.fx{feature}1"
                           for i in non_space_idx])
 
+    # classes for the nested-tag guard below
+    fea += fea_class("fxTagAny",
+                     [f"{glyph_for(f, ch)}.fxtag{feature}"
+                      for feature in FEATURES for ch in feature])
+    fea += fea_class("fxScopeChar",
+                     target + [f"{space}.fx{feature}start"
+                               for feature in FEATURES])
     fea += "feature calt {\n"
     # 1. mark tags: whole word, exactly one space, then a sample;
-    #    letters swap left to right (backtrack = swapped twins)
+    #    letters swap left to right (backtrack = swapped twins).
+    #    A tag inside another tag's 16-glyph sample is just sample
+    #    text: ignore a tag whose preceding glyphs, back to an
+    #    already-marked tag, are all sample characters (a "|" or any
+    #    other scope-ending glyph, or the cap, breaks the guard, so
+    #    the next demo on the line still fires).
     fea += "  lookup Tags {\n"
+    for feature in FEATURES:
+        glyphs = [glyph_for(f, ch) for ch in feature]
+        ctx = " ".join([glyphs[0] + "'"] + glyphs[1:])
+        for dist in range(1, CAP + 1):
+            fea += (f"    ignore sub @fxTagAny "
+                    + "@fxScopeChar " * dist
+                    + f"{ctx} {space} @targetNS;\n")
     for feature in FEATURES:
         glyphs = [glyph_for(f, ch) for ch in feature]
         ctx = " ".join([glyphs[0] + "'"] + glyphs[1:])
@@ -233,17 +256,32 @@ def build_feature_explorer(base_path, out_path, family):
     # 4. frac conversion: numerator digits, slash, denominator digits
     slash = glyph_for(f, "/")
     digit_twin = lambda d, n: f"{glyph_for(f, d)}.fxfrac{n}"
+    # numerator conversion only for a whole run of 1-3 digits: the
+    # glyph before the run must be a non-digit scoped glyph (start
+    # space, letter, punctuation twin...), so 1234/5 stays lining
+    # instead of converting its last three digits.
+    for n in range(1, CAP + 1):
+        fea += fea_class(f"fxFracDigit{n}",
+                         [digit_twin(x, n) for x in DIGITS])
+    non_digit = [f"{g}.fxfrac{n}" for g, ch in zip(target, target_chars)
+                 if ch not in DIGITS for n in range(1, CAP + 1)]
+    non_digit += [f"{space}.fxfracstart"] + list(numr.values()) \
+        + list(dnom.values()) + [fraction]
+    fea += fea_class("fracNonDigit", non_digit)
     fea += "  lookup FracNumr {\n"
     for length in (3, 2, 1):
-        for d in DIGITS:
-            for n in range(1, CAP - length + 1):
-                # context: this digit, (length-1) more digits, slash
-                mid = " ".join(
-                    f"[{ ' '.join(digit_twin(x, n + i) for x in DIGITS) }]"
-                    for i in range(1, length))
-                ctx = (f"{digit_twin(d, n)}' {mid} "
-                       f"{slash}.fxfrac{n + length}").replace("  ", " ")
-                fea += f"    sub {ctx} by {numr[d]};\n"
+        for pos in range(length):
+            for d in DIGITS:
+                for start in range(1, CAP - length + 1):
+                    n = start + pos
+                    back = "@fracNonDigit " + "".join(
+                        f"@fxFracDigit{start + j} " for j in range(pos))
+                    mid = "".join(
+                        f"@fxFracDigit{start + j} "
+                        for j in range(pos + 1, length))
+                    ctx = (f"{back}{digit_twin(d, n)}' {mid}"
+                           f"{slash}.fxfrac{start + length}")
+                    fea += f"    sub {ctx} by {numr[d]};\n"
     fea += "  } FracNumr;\n"
     fea += "  lookup FracSlash {\n"
     numr_class = "[" + " ".join(numr.values()) + "]"

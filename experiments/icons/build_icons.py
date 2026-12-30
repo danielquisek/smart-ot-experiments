@@ -32,7 +32,7 @@ part); URLs need http://, https:// or www.; phones need grouped
 formats (+420 777 123 456, 415-555-0132, (415) 555-0132, ...);
 dates are YYYY-MM-DD, DD/MM/YYYY (also . or -), "12 May 2027",
 "May 12, 2027", times HH:MM; money is $/£/€ before an amount or
-USD/EUR/GBP/dollars/pounds/euros after one; percent is an amount
+USD/EUR/GBP/CZK/Kč/dollars/pounds/euros after one (glued or spaced); percent is an amount
 before % or the word percent; a name is two capitalised words;
 an address is a house number, capitalised street words and a
 listed street suffix (Street, Road, Avenue, Lane, Drive, ... St,
@@ -41,8 +41,9 @@ Rd, Ave, ...).
 Limits: shapes, not meaning. Any two capitalised words earn a
 person ("Quick Brown" too; The/This/weekdays are excepted, single
 capitalised words and plain numbers stay plain), a bare domain
-(example.com) earns nothing, contiguous phone numbers and dates
-without a year are missed, and a suffix amount hard after another
+(example.com) earns nothing, contiguous phone numbers without a
+leading + and dates without a year are missed, invalid dates/times
+(99/99/9999, 25:70) still earn a calendar, and a suffix amount hard after another
 number ("777 123 456 USD") can earn a second icon. Latin letters
 only (to Latin Extended-A); all-caps names do not match.
 """
@@ -270,7 +271,7 @@ def build_icons(base_path, out_path, family):
 
     cont = {g: twin(g, "cont") for g in letters + digits}
     done = {g: twin(g, "done") for g in
-            letters + digits + [G[c] for c in "+()$£€-._%"] if g}
+            letters + digits + [G[c] for c in "+()$£€-._%:,/"] if g}
     lower_cont = [cont[g] for g in lower]
     digits_cont = [cont[g] for g in digits]
 
@@ -386,10 +387,10 @@ def build_icons(base_path, out_path, family):
         f"  sub @localAny {G['@']}' lookup toMail "
         + " ".join(["@domainAny"] * dlen)
         + f" {G['.']} @asciiLetters [@asciiLowerCont @asciiUpperCont];\n"
-        for dlen in range(1, 16))
+        for dlen in range(1, 33))
     stage("emailMark", email_mark)
     # claim the local part backwards and the domain forwards
-    stage("emailBack", "  sub @localAny' lookup toMail @mailTwins;\n", 30)
+    stage("emailBack", "  sub @localAny' lookup toMail @mailTwins;\n", 70)
     stage("emailFwd",
           f"  sub @mailTwins [@domainAny {G['.']}]' lookup toMail;\n", 30)
     # if claiming stopped at an unclaimable letter/digit (e.g. á in the
@@ -458,7 +459,7 @@ def build_icons(base_path, out_path, family):
     fea += single_lookup("toStreet", street_twin)
     stage("streetClaim",
           "  sub @streetTarget' lookup toStreet "
-          "[@streetTwins @addrEndCaps];\n", 40)
+          "[@streetTwins @addrEndCaps];\n", 80)
     # pin before a house number (1-5 digits, optional letter: 12A)
     # that stands directly before the claimed street name
     pin_rules = []
@@ -469,6 +470,18 @@ def build_icons(base_path, out_path, family):
                 f"{' @digitsCont' * (ndig - 1)}{house_letter} "
                 "@streetSpaces @streetCaps;\n")
     stage("addrPin", "".join(pin_rules))
+
+    # Interior marking shared by date/time and phone: matched glyphs
+    # become .done twins so a tail of the match (the 30:45 inside
+    # 9:30:45, the year inside a date) cannot earn a second icon.
+    keep_done = {g: g for g in spaces}
+    keep_done.update({g: done[g] for g in digits + letters})
+    keep_done.update({cont[g]: twin(cont[g], "done", base=g)
+                      for g in digits + letters})
+    for ch in ")-:,/":
+        keep_done[G[ch]] = done[G[ch]]
+    fea += single_lookup("toKeepDone", keep_done)
+    kd = "' lookup toKeepDone"
 
     # ---- 5. date / time -------------------------------------------------------
     month_caps = {glyph_for(f, m[0]): glyph_for(f, m[0]) for m in MONTHS}
@@ -516,6 +529,26 @@ def build_icons(base_path, out_path, family):
         date_rules.append(
             f"  sub @digits' lookup insCal{' @digitsCont' * (hlen - 1)} "
             f"{G[':']} {num(2)};\n")
+    def mark_interior(rule):
+        """Add toKeepDone to every token after the icon-marked one."""
+        toks = rule.strip().rstrip(";").split()
+        out = []
+        seen_icon = False
+        i = 0
+        while i < len(toks):
+            tok = toks[i]
+            if tok == "lookup":
+                out += [tok, toks[i + 1]]
+                seen_icon = True
+                i += 2
+                continue
+            if seen_icon and not tok.endswith("'"):
+                tok += kd
+            out.append(tok)
+            i += 1
+        return "  " + " ".join(out) + ";\n"
+
+    date_rules = [mark_interior(r) for r in date_rules]
     stage("dateInsert", "".join(date_rules))
 
     # ---- 6. phone -------------------------------------------------------------
@@ -529,18 +562,10 @@ def build_icons(base_path, out_path, family):
     def grouped(sizes, sep="@sp"):
         return f" {sep} ".join(group(n) for n in sizes)
 
-    # Interior glyphs of a phone match are marked .done too: the
-    # scanner only skips the marked run, and the tail of an
-    # international number (777 123 456) is itself a national number
-    # that must not earn a second handset.
-    keep_done = {g: g for g in spaces}
-    keep_done.update({g: done[g] for g in digits})
-    keep_done.update({cont[g]: twin(cont[g], "done", base=g)
-                      for g in digits})
-    keep_done[G[")"]] = done[G[")"]]
-    keep_done[G["-"]] = done[G["-"]]
-    fea += single_lookup("toKeepDone", keep_done)
-    kd = "' lookup toKeepDone"
+    # Interior glyphs of a phone match are marked .done too (see
+    # toKeepDone above): the scanner only skips the marked run, and
+    # the tail of an international number (777 123 456) is itself a
+    # national number that must not earn a second handset.
 
     def marked_group(n, first="@digits"):
         return f"{first}{kd}" + f" @digitsCont{kd}" * (n - 1)
@@ -604,13 +629,18 @@ def build_icons(base_path, out_path, family):
     amount_rest = f"[@digitsCont {G[',']} {G['.']} @digits]"
     for length in range(12, 0, -1):
         amount = "@digits' lookup insMoney" + f" {amount_rest}" * (length - 1)
-        for word in ("USD", "EUR", "GBP", "dollars", "pounds", "euros"):
+        for word in ("USD", "EUR", "GBP", "CZK", "Kč",
+                     "dollars", "pounds", "euros"):
             money_rules.append(f"  sub {amount} @sp {seq(word)};\n")
-            money_rules.append(f"  sub {amount} {seq(word)};\n")
+            # glued suffix (50USD, 50Kč): protect has made every
+            # letter of the suffix .cont, including the first
+            glued = " ".join(cont[glyph_for(f, ch)] for ch in word)
+            money_rules.append(f"  sub {amount} {glued};\n")
     stage("moneyInsert", "".join(money_rules))
 
     # ---- 8. percent ---------------------------------------------------------------
-    fea += insert_lookup("insPercent", "percent", {g: g for g in digits})
+    fea += insert_lookup("insPercent", "percent",
+                         {**{g: g for g in digits}, G["-"]: G["-"]})
     percent_rules = []
     for length in range(8, 0, -1):
         amount = ("@digits' lookup insPercent"
@@ -618,6 +648,12 @@ def build_icons(base_path, out_path, family):
         percent_rules.append(f"  sub {amount} {G['%']};\n")
         percent_rules.append(f"  sub {amount} @sp {G['%']};\n")
         percent_rules.append(f"  sub {amount} @sp {seq('percent')};\n")
+        # -50%: icon before the minus, as with -$50
+        minus = (f"{G['-']}' lookup insPercent @digits' lookup toKeepDone"
+                 + f" {amount_rest}' lookup toKeepDone" * (length - 1))
+        percent_rules.append(f"  sub {minus} {G['%']};\n")
+        percent_rules.append(f"  sub {minus} @sp {G['%']};\n")
+        percent_rules.append(f"  sub {minus} @sp {seq('percent')};\n")
     stage("percentInsert", "".join(percent_rules))
 
     # ---- 9. capitalised name -------------------------------------------------------
@@ -636,9 +672,20 @@ def build_icons(base_path, out_path, family):
         marked = ("@upper' lookup insPerson"
                   + " @lowerCont' lookup toNameDone" * a
                   + " @sp' lookup keepSpace @upper' lookup toNameDone")
+        # hyphenated first name: Mary-Jane Watson, person before Mary
+        marked_h = ("@upper' lookup insPerson"
+                    + " @lowerCont' lookup toNameDone" * a
+                    + f" {G['-']}' lookup toKeepDone"
+                    + " @upper' lookup toNameDone")
         for b in range(1, 12):
             name_rules.append(
                 f"  sub {marked} {' '.join(['@lowerCont'] * b)};\n")
+            # surname only needs confirming, not measuring: one
+            # lowercase after its capital is enough lookahead
+            name_rules.append(
+                f"  sub {marked_h} "
+                f"{' '.join(['@lowerCont'] * b)} @sp "
+                f"@upper @lowerCont;\n")
     stage("nameInsert", "".join(name_rules))
 
     # ---- assemble calt --------------------------------------------------------------

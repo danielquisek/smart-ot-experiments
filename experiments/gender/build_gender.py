@@ -1,17 +1,30 @@
 #!/usr/bin/env python3
-"""SmartOT Gender: German articles coloured by gender
-(calt + COLR, underlined twins). Exact word forms only
+"""SmartOT Gender: articles coloured by gender, German first plus
+Spanish/French/Italian/Czech/Dutch forms (calt + COLR, underlined
+twins). Exact word forms only
 (lowercase, Capitalised, UPPER); an article inside a longer word
 (diese, denn, dass, denen) does not trigger. Text untouched.
 
 Simple fixed mapping (documented ambiguity: the font cannot know the
-noun, so each form gets one colour):
-  masculine blue:  der den dem des ein einen einem eines
-  feminine red:    die einer eine
-  neuter green:    das
-Ambiguous in real German: die/den/der also serve plurals, des/dem/ein/
-einem/eines also serve neuter, der/einer also serve feminine dative/
-genitive. Here they always show the colour above.
+noun or even the language, so each of the 28 forms gets one colour):
+  masculine blue:  der den dem des ein einen einem eines   (DE)
+                   el los un   le les   il lo gli   ten    (ES/FR/IT/CZ)
+  feminine red:    die einer eine                          (DE)
+                   la las una   une                       (ES/FR/IT)
+                   ta                                      (CZ)
+  neuter green:    das   to   het                          (DE/CZ/NL)
+Shared forms colour once for every language that uses them: la/una
+(ES+IT, la also FR), un (ES+FR+IT). Dutch de is deliberately left
+out: it is also the Spanish/French/Italian preposition "of/from",
+so it would colour constantly in the wrong language.
+Ambiguous in real use: die/den/der also serve German plurals,
+des/dem/ein/einem/eines also serve neuter, der/einer also serve
+feminine dative/genitive; les is the French plural for both genders
+(here fixed blue, as the plural of le); le is also the Italian
+feminine plural; ten/ta/to are Czech demonstratives (ten/ta/to =
+"that"), and to/ten/ta/la also occur as ordinary words in other
+languages (English to/ten, ...). Here they always show the colour
+above.
 
 Word-boundary engine (multi-stage, separate named lookups in order):
  1. protect: a letter preceded by a letter/digit -> identical .safe twin.
@@ -36,6 +49,12 @@ for _w in "der den dem des ein einen einem eines".split():
 for _w in "die einer eine".split():
     ARTICLES[_w] = "fem"
 ARTICLES["das"] = "neut"
+for _w in "el los un le les il lo gli ten".split():   # ES/FR/IT/CZ masc
+    ARTICLES[_w] = "masc"
+for _w in "la las una une ta".split():                # ES/FR/IT/CZ fem
+    ARTICLES[_w] = "fem"
+for _w in "to het".split():                           # CZ/NL neut
+    ARTICLES[_w] = "neut"
 PALETTE_INDEX = {"masc": 0, "fem": 1, "neut": 2}
 
 
@@ -147,6 +166,14 @@ def build_gender(base_path, out_path, family):
     f.save(out_path)
     print(out_path, len(ARTICLES), "articles")
     return out_path
+
+
+LINES = [
+    "Der Mann und die Frau sehen das Kind.",
+    "El hombre y la mujer, le chat",
+    "et la maison, ten pes a ta kočka.",
+    "Il cane, lo zaino, gli amici, het huis.",
+]
 
 
 if __name__ == "__main__":

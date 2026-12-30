@@ -21,7 +21,10 @@ Rules, mirroring Markdown's span conventions:
 - Inner glyphs are printable ASCII plus Czech diacritics; "=" inside a
   span ends the highlight (the closing marker is the first == found),
   and any other glyph (e.g. an emoji or a German umlaut) breaks the
-  propagation chain. No nesting.
+  propagation chain. No nesting: an opener inside a span starts a
+  new span there and the outer remainder stays plain (==a ==b== c==
+  highlights "a " and "b"). Glued spans (==a====b==) both highlight;
+  a run of three or more equals (===x===) stays plain.
 - The colour code needs text right after the colon: "==p: pink==" is a
   yellow span containing "p: pink", not a pink span.
 """
@@ -138,6 +141,9 @@ def build_highlighter(base_path, out_path, family):
     fea += fea_class("hlAll", [f"{g}.hl{c}{n}" for c in "YPGB"
                                for n in range(1, SPAN_CAP + 1)
                                for g in target])
+    fea += fea_class("guardPrev", [equal, f"{equal}.safe"]
+                     + [f"{g}.hl{c}{n}" for c in "YPGB"
+                        for n in range(1, SPAN_CAP + 1) for g in target])
 
     # nested substitution lookups (defined before the chained ones;
     # HarfBuzz applies lookups in definition order)
@@ -158,36 +164,52 @@ def build_highlighter(base_path, out_path, family):
     # it may still close a span, so the close lookup accepts .safe
     fea += (f"  lookup Guard {{ sub @wordChars {equal}' by {equal}.safe;"
             f" }} Guard;\n")
-    # colour-coded openers first, so ==p: is not read as yellow "p:..."
-    fea += "  lookup OpenCode {\n"
-    for code, colour in CODES.items():
-        cg = glyph_for(f, code)
-        fea += (f"    sub {equal}' lookup toOpen{colour} {equal}' "
-                f"lookup toOpen{colour} {cg}' lookup toDim {colon}' "
-                f"lookup toDim{colour} @nonSpace;\n")
-    fea += "  } OpenCode;\n"
-    fea += ("  lookup OpenYellow {\n"
-            f"    sub {equal}' lookup toOpenY {equal}' lookup toOpenY "
-            f"@nonSpace;\n  }} OpenYellow;\n")
-    # propagation: numbered twins count the span, capping it
-    for colour in "YPGB":
-        start = (f"{equal}.open{colour}" if colour == "Y"
-                 else f"{colon}.dim{colour}")
-        fea += (f"  lookup prop{colour}0 {{ sub {start} @target' "
-                f"by @hl{colour}1; }} prop{colour}0;\n")
-        for n in range(1, SPAN_CAP):
-            fea += (f"  lookup prop{colour}{n} {{ sub @hl{colour}{n} "
-                    f"@target' by @hl{colour}{n + 1}; }} prop{colour}{n};\n")
-    # closing == right after the highlighted run (or an empty span)
-    fea += "  lookup Close {\n"
-    fea += (f"    sub @hlAll {equal}' lookup toClose {equal}' "
-            f"lookup toClose;\n")
-    fea += (f"    sub @hlAll {equal}.safe' lookup toClose {equal}' "
-            f"lookup toClose;\n")
-    for colour in "YPGB":
-        fea += (f"    sub {equal}.open{colour} {equal}' lookup toClose "
-                f"{equal}' lookup toClose;\n")
-    fea += "  } Close;\n"
+    # Two open/propagate/close rounds: the second round lets a span
+    # glued to the previous span's closing marker (==a====b==) open,
+    # which the first round cannot see because its opener is still
+    # part of the first span's closing == at that point. Opener
+    # guards: not after =/.safe/a highlighted glyph (so ===x===,
+    # a===b and a nested == stay plain or close the span), and not
+    # followed by another = (empty spans and === runs stay plain).
+    guard_prev = "@guardPrev"
+    for rnd in (1, 2):
+        # colour-coded openers first, so ==p: is not yellow "p:..."
+        fea += f"  lookup OpenCode{rnd} {{\n"
+        for code, colour in CODES.items():
+            cg = glyph_for(f, code)
+            fea += (f"    ignore sub {guard_prev} {equal}' {equal}' "
+                    f"{cg} {colon} @nonSpace;\n")
+            fea += (f"    ignore sub {equal}' {equal}' {cg} {colon} "
+                    f"{equal};\n")
+            fea += (f"    sub {equal}' lookup toOpen{colour} {equal}' "
+                    f"lookup toOpen{colour} {cg}' lookup toDim {colon}' "
+                    f"lookup toDim{colour} @nonSpace;\n")
+        fea += f"  }} OpenCode{rnd};\n"
+        fea += (f"  lookup OpenYellow{rnd} {{\n"
+                f"    ignore sub {guard_prev} {equal}' {equal}' "
+                f"@nonSpace;\n"
+                f"    ignore sub {equal}' {equal}' {equal};\n"
+                f"    sub {equal}' lookup toOpenY {equal}' "
+                f"lookup toOpenY @nonSpace;\n"
+                f"  }} OpenYellow{rnd};\n")
+        # propagation: numbered twins count the span, capping it
+        for colour in "YPGB":
+            start = (f"{equal}.open{colour}" if colour == "Y"
+                     else f"{colon}.dim{colour}")
+            fea += (f"  lookup prop{colour}0r{rnd} {{ sub {start} "
+                    f"@target' by @hl{colour}1; }} prop{colour}0r{rnd};\n")
+            for n in range(1, SPAN_CAP):
+                fea += (f"  lookup prop{colour}{n}r{rnd} "
+                        f"{{ sub @hl{colour}{n} @target' "
+                        f"by @hl{colour}{n + 1}; }} "
+                        f"prop{colour}{n}r{rnd};\n")
+        # closing == right after the highlighted run
+        fea += f"  lookup Close{rnd} {{\n"
+        fea += (f"    sub @hlAll {equal}' lookup toClose {equal}' "
+                f"lookup toClose;\n")
+        fea += (f"    sub @hlAll {equal}.safe' lookup toClose {equal}' "
+                f"lookup toClose;\n")
+        fea += f"  }} Close{rnd};\n"
     fea += "} calt;\n"
 
     addOpenTypeFeaturesFromString(f, fea)

@@ -12,14 +12,17 @@ pattern but carry no visible bit, so any sentence you type is
 quietly carrying "HELLO HELLO HELLO..." in its letterforms.
 Add a question mark and the font confesses: the bit above each
 letter appears in blue (spaces and punctuation show no bit) and
-the decoded word HELLO floats above the question mark. The text layer is untouched throughout (calt
-only); copy the sentence and you get plain text, no hidden payload.
+the decoded word HELLO floats above the question mark -- even
+above a lone "?", since the font cannot know how much carrier
+text came before it. The text layer is untouched throughout
+(calt only); copy the sentence and you get plain text, no hidden
+payload.
 
 How: the bit position is carried in glyph identity. Scoped glyphs
 are seeded to .p0 twins, then one left-to-right lookup propagates
-position: a .p0 glyph behind a position-k glyph becomes .p(k+1 mod
-20), its outline chosen by bit k+1 of the pattern. Reveal is a
-second stage: the question mark becomes a decoded-word glyph and
+position: a .p0 glyph behind a position-k glyph becomes
+.p(k+1 mod 25), its outline chosen by bit k+1 of the pattern.
+Reveal is a second stage: the question mark becomes a decoded-word glyph and
 24 right-to-left passes (one glyph per pass, the only direction
 calt state can walk backwards) swap each preceding character for a
 twin carrying its bit digit above it.
@@ -30,7 +33,6 @@ exactly 24 glyphs back from the question mark, and any
 question mark triggers it (a genuine question confesses too); the
 hidden word is fixed in the font -- typing a different payload is
 impossible, only the carrier text is yours.
-Size cost: 281 KB TTF / 87 KB WOFF2 (base 336 KB).
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -48,7 +50,7 @@ LETTERS = "abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž"
 SEPS = " .,!?;:"
 SCOPED = LETTERS + SEPS
 HIDDEN = "HELLO"
-BITS = "".join(f"{ord(c) - 64:05b}" for c in HIDDEN)  # 20 bits
+BITS = "".join(f"{ord(c) - 64:05b}" for c in HIDDEN)  # 25 bits
 PERIOD = len(BITS)
 REVEAL_PASSES = 24
 SMALL = 0.42
@@ -113,7 +115,10 @@ def build_stego(base_path, out_path, family):
             x = (adv[ch] - dw) // 2
             name = f"{plain[ch]}.r{bit}"
             composite(f, name, [(src, 0, dy), (digit, x, ANN_Y)], adv[ch])
-            layers[name] = [(src, 0xFFFF), (baked_layer(digit, x, ANN_Y), 0)]
+            # COLR layers draw at the origin: bake the bit-1 raise in
+            carrier_layer = baked_layer(src, 0, dy) if dy else src
+            layers[name] = [(carrier_layer, 0xFFFF),
+                            (baked_layer(digit, x, ANN_Y), 0)]
     # separator reveal twins (plain, just carry the reveal leftwards)
     for ch in SEPS:
         if ch in plain:
@@ -185,6 +190,12 @@ def build_stego(base_path, out_path, family):
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, [BLUE, GREEN])
+    for name in list(f.getGlyphOrder()):
+        if ".at" in name:
+            g = f["glyf"][name]
+            g.recalcBounds(f["glyf"])
+            adv_g, _ = f["hmtx"][name]
+            f["hmtx"][name] = (adv_g, getattr(g, "xMin", 0))
     rename(f, family)
     f.save(out_path)
     print(out_path, "glyphs:", len(f.getGlyphOrder()), "bits:", BITS)

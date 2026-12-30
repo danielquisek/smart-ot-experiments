@@ -232,8 +232,10 @@ def build_anatomy(base_path, out_path, family):
         layers[twin] = lay
 
     word_chars = [glyph_for(f, c) for c in
-                  string.ascii_letters + string.digits + "_"]
-    boundary = [glyph_for(f, c) for c in " .,!?;:)]·|"]
+                  string.ascii_letters + string.digits + "_"
+                  + "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
+                  + "àâäèêëìîïòôöùûüÿñçßæøåÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ"]
+    boundary = [glyph_for(f, c) for c in " .,!?;:)]·|\"'}-–—/"]
     fea = fea_class("wordChars", [g for g in word_chars if g])
     fea += fea_class("boundary", [b for b in boundary if b])
     fea += "feature calt {\n"

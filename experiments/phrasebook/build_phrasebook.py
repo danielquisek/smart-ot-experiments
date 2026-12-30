@@ -2,7 +2,7 @@
 """SmartOT Phrasebook: interlinear EN->CZ phrase gloss (calt + COLR).
 
 119 whole English phrases are pattern-matched by calt; when a phrase
-is recognised (and a boundary follows it), every word gets its Czech
+is recognised, every word gets its Czech
 equivalent in context drawn small and blue above it, like an
 interlinear gloss in a language textbook:
 
@@ -20,8 +20,8 @@ search still see the English phrase.
 Limits: only the 119 phrases in SENTENCES, exact wording and single
 spaces between words; the first word may be capitalised or not, the
 rest must match as written (Prague/Brno/English keep their capital).
-A boundary (space/punctuation) must follow the phrase, so a phrase at
-the very end of a text run does not gloss until you type past it.
+A phrase glosses as soon as it is complete, including at end of
+text; glued to a letter or digit on either side it stays plain.
 Words outside these phrases never gloss (that is Translate's job).
 Long glosses over short words can touch their neighbours, the gloss
 line needs generous line spacing, and a few glosses use the masculine
@@ -244,7 +244,8 @@ def build(base_path, out_path, family):
     bclass = " ".join(boundary)
     letters = [gf(c) for c in
                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-               "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"]
+               "0123456789"
+               "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽäöüßàâçèêëîïôùûÿñøåæœãÄÖÜÀÂÇÈÊËÎÏÔÙÛŸÑØÅÆŒÃ"]
     lclass = " ".join(sorted({g for g in letters if g}))
 
     fea = ""
@@ -294,11 +295,16 @@ def build(base_path, out_path, family):
                 # never gloss a phrase glued onto a preceding word
                 rules.append(f"  ignore sub [{lclass}] {' '.join(ignore)} [{bclass}];\n")
                 rules.append(f"  sub {' '.join(seq)} [{bclass}];\n")
+                # end of text also glosses (not glued on either side)
+                rules.append(f"  ignore sub [{lclass}] {' '.join(ignore)};\n")
+                rules.append(f"  ignore sub {' '.join(ignore)} [{lclass}];\n")
+                rules.append(f"  sub {' '.join(seq)};\n")
     # Chunk the rules into extension lookups: 119 phrases make ~1800
     # chaining rules, whose subtable offsets overflow a single lookup
     # (16-bit offsets). useExtension gives 32-bit offsets; the feature
     # applies the chunks in order, so longest-first still holds.
-    chunk = 128
+    chunk = 125  # multiple of 5 rules per word, so ignore+sub
+    # groups never split across lookups (ignore is lookup-local)
     names = []
     for i in range(0, len(rules), chunk):
         name = f"pbRules{len(names)}"

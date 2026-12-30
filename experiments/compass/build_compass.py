@@ -10,9 +10,9 @@ a degree sign -- 0°, 15°, 30°, ..., 345° (the ones under 100 also
 work zero-padded to three figures: 000°, 045°, 090°) -- and the 16
 compass winds in capitals: N NNE NE ENE E ESE SE SSE S SSW SW WSW
 W WNW NW NNW. The token must not be glued to a letter or digit on
-the left, and a boundary (space or punctuation) must follow it, so
-the rose appears once the next character is typed; "x45°", "45°x",
-"360°", "7°" and lowercase "ne" never trigger. The needle is baked
+either side; end of text is fine, so the rose appears as soon as
+the token is complete. "x45°", "45°x", "360°", "7°", a decimal
+like "45.0°" and lowercase "ne" never trigger. The needle is baked
 artwork, one rotated polygon pair per direction (32 directions:
 the 24 fifteen-degree bearings plus the 8 odd winds at 22.5-degree
 offsets); the red half points along the bearing, the dark half is
@@ -214,13 +214,20 @@ def build_compass(base_path, out_path, family):
     fea = "@cmpAlnum = [" + " ".join(alnum) + "];\n"
     fea += "@cmpSafe = [" + " ".join(safe) + "];\n"
     fea += "@cmpBnd = [" + " ".join(boundary) + "];\n"
+    dec = [glyph_for(f, c) for c in ".,"]
+    fea += "@cmpDec = [" + " ".join(x for x in dec if x) + "];\n"
     fea += "lookup cmpProtect {\n" + "".join(
-        f"  sub [@cmpAlnum @cmpSafe] {glyph_for(f, c)}' "
+        f"  sub [@cmpAlnum @cmpSafe @cmpDec] {glyph_for(f, c)}' "
         f"by {glyph_for(f, c)}.safe;\n" for c in token_chars) + "} cmpProtect;\n"
     fea += "lookup cmpAnnotate {\n"
     for tok in sorted(variants, key=len, reverse=True):
         s = seq(tok)
         fea += f"  sub {s[0]}' {' '.join(s[1:])} @cmpBnd by {variants[tok]};\n"
+    for tok in sorted(variants, key=len, reverse=True):
+        s = seq(tok)
+        fea += (f"  ignore sub {s[0]}' {' '.join(s[1:])} "
+                "[@cmpAlnum @cmpSafe];\n")
+        fea += f"  sub {s[0]}' {' '.join(s[1:])} by {variants[tok]};\n"
     fea += "} cmpAnnotate;\n"
     fea += "feature calt {\n  lookup cmpProtect;\n  lookup cmpAnnotate;\n} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)

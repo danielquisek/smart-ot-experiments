@@ -126,7 +126,7 @@ def build_animated_svg(base_path, out_path, family):
             twins[(word, i)] = name
 
     # calt: exact standalone word -> animated twins
-    letter_glyphs = [glyph_for(f, c) for c in LETTERS]
+    letter_glyphs = [glyph_for(f, c) for c in LETTERS + "0123456789"]
     fea = f"@animLetters = [{' '.join(letter_glyphs)}];\n"
     for word in WORDS:
         fea += f"lookup To{word.capitalize()} {{\n"

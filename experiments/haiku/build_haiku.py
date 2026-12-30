@@ -1,40 +1,37 @@
 #!/usr/bin/env python3
-"""SmartOT Haiku: Czech haiku lines counted and judged as you type.
+"""SmartOT Haiku: English haiku lines counted and judged as you type.
 
-Each recognised Czech word gets its syllable count in small blue
+Each recognised English word gets its syllable count in small blue
 above it, and the running total is carried invisibly through the
 line: a green "5✓" or "7✓" floats above the space where the total
 reaches five or seven, a red "8✗" marks the space where it
 overshoots, and ending a line with punctuation gives the verdict
 above that punctuation -- green tick for 5 or 7, red cross with the
-actual total otherwise. So a 5-7-5 haiku checks itself line by
-line, in Czech, whose syllables (vowel nuclei, ou/au/eu as one,
-syllabic r/l as in vlk or mlha) are regular enough to table.
+actual total otherwise. A word at the very end of the text shows
+its count as soon as it is complete; the verdict still needs the
+punctuation (or a trailing space at totals 5, 7 or 8).
 
 How: calt cannot count, so the total lives in glyph identity. A
-built-in dictionary of about 200 common Czech words (1-4 syllables,
-each also capitalised for line starts) is matched with the
-annotation-engine pattern: protected inner letters, word-initial
-twins that distinguish line-start from mid-line, the count baked
-above the first letter. The space or punctuation after a matched
-word becomes a carry glyph holding that word's count; a resolve
-lookup then adds it to the total state held by the previous space
+built-in dictionary of 204 common English words (1-4 syllables,
+each also capitalised) is matched with the annotation-engine
+pattern: protected inner letters, word-initial twins that
+distinguish line-start from mid-line, the count baked above the
+first letter. The space or punctuation after a matched word
+becomes a carry glyph holding that word's count; a resolve lookup
+then adds it to the total state held by the previous space
 (backtracking over the word with length classes), producing
 space/punctuation state glyphs .t0-.t9 whose baked annotations are
 the ticks and verdicts. Punctuation resets the total, as does a
-line break in most layout engines. Text layer untouched: calt
-substitutions only.
+forced line break in most layout engines. Text layer untouched:
+calt substitutions only.
 
 Honest limits: only dictionary words count -- an unknown word (or a
 typo, a name, an inflected form not in the table) breaks the line:
-it and the rest of that line show no count and no verdict,
-which is also how you spot the culprit (counting resumes
-after the next punctuation); words must be followed by a single
-space or .,!?;: (no verdict at a bare line end, end lines with
-punctuation or a trailing space); mid-line punctuation is treated
-as a line end and judged/reset there; totals cap at "8✗" for
-anything over seven. Czech only.
-Size cost: 359 KB TTF / 111 KB WOFF2 (base 336 KB).
+it and the rest of that line show no count and no verdict, which
+is also how you spot the culprit (counting resumes after the next
+punctuation); words must be separated by single spaces; mid-line
+punctuation is treated as a line end and judged/reset there;
+totals cap at "8✗" for anything over seven. English only.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -236,6 +233,17 @@ def build_haiku(base_path, out_path, family):
             fea += (f"lookup To{tag}{i} {{\n"
                     f"  sub {src} by {ann[(word, tag)]};\n"
                     f"}} To{tag}{i};\n")
+    # guard for end-of-text words: a glued letter/digit (plain,
+    # protected or mid twin) means the word is not complete
+    guard_chars = ("abcdefghijklmnopqrstuvwxyz"
+                   "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+                   "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
+                   "äöüßàâçèêëîïôùûÿñøåæœãÄÖÜÀÂÇÈÊËÎÏÔÙÛŸÑØÅÆŒÃ")
+    guard = [glyph_for(f, c) for c in guard_chars]
+    guard = [g for g in guard if g]
+    guard += [f"{plain[c]}.prot" for c in letters]
+    guard += [f"{plain[c]}.mid" for c in letters]
+    fea += cls("guard", guard)
     rules = []
     for i, (word, count) in enumerate(variants):
         rest = " ".join(f"{plain[c]}.prot" for c in word[1:])
@@ -244,6 +252,10 @@ def build_haiku(base_path, out_path, family):
                      f"@boundary;\n")
         rules.append(f"  sub @stateSpace {plain[word[0]]}.mid' "
                      f"lookup ToannC{i}{rest} @boundary;\n")
+    # (end-of-text words are handled by length-split lookups below,
+    # after Match: an ignore for a short prefix word -- sun in
+    # sunlight -- otherwise blocks the long word, because this
+    # lookup is large enough for feaLib to split into subtables)
     max_len = max(len(w) for w, _ in variants)
     for c in range(1, 5):
         for length in range(1, max_len + 1):
@@ -255,6 +267,30 @@ def build_haiku(base_path, out_path, family):
     # next line/sentence counts again
     rules.append("  sub @plainPunct space' by space.t0;\n")
     fea += "lookup Match {\n" + "".join(rules) + "} Match;\n"
+    # word complete at end of text: show its count (no verdict yet).
+    # One lookup per word length, longest first, so sunlight is
+    # claimed before sun's ignore can block it (ignore rules are
+    # lookup-local).
+    eot_names = []
+    for length in range(max_len, 0, -1):
+        eot = []
+        for i, (word, count) in enumerate(variants):
+            if len(word) != length:
+                continue
+            rest = " ".join(f"{plain[c]}.prot" for c in word[1:])
+            rest = (" " + rest) if rest else ""
+            eot.append(f"  ignore sub {plain[word[0]]}'{rest} "
+                       f"@guard;\n")
+            eot.append(f"  sub {plain[word[0]]}' "
+                       f"lookup ToannS{i}{rest};\n")
+            eot.append(f"  ignore sub @stateSpace "
+                       f"{plain[word[0]]}.mid'{rest} @guard;\n")
+            eot.append(f"  sub @stateSpace {plain[word[0]]}.mid' "
+                       f"lookup ToannC{i}{rest};\n")
+        if eot:
+            name = f"EOT{length}"
+            eot_names.append(name)
+            fea += f"lookup {name} {{\n" + "".join(eot) + f"}} {name};\n"
     # resolve carries into running totals, left to right
     rules = []
     for t in range(10):
@@ -272,7 +308,9 @@ def build_haiku(base_path, out_path, family):
                          f"lookup ToT{c};\n")
     fea += "lookup Resolve {\n" + "".join(rules) + "} Resolve;\n"
     fea += ("feature calt {\n  lookup Protect;\n  lookup MarkMid;\n"
-            "  lookup Match;\n  lookup Resolve;\n} calt;\n")
+            "  lookup Match;\n"
+            + "".join(f"  lookup {n};\n" for n in eot_names)
+            + "  lookup Resolve;\n} calt;\n")
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, [BLUE, GREEN, RED])
     rename(f, family)

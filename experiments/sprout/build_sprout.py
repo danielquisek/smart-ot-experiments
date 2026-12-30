@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """SmartOT Sprout: spring words grow shoots and roots.
 
-Forty-four English spring and nature words -- spring, rain, sunshine,
-seed, sprout, tulip, bloom, meadow, bee and their kin -- turn green
+Seventy-four spring and nature words -- forty-four English (spring,
+rain, sunshine, seed, sprout, tulip, bloom, meadow, bee and their
+kin) and thirty Czech (jaro, semínko, květ, strom, včela, motýl,
+louka, řeka, hnízdo and their kin) -- turn green
 and grow: a shoot with two leaves rises from the top of every letter,
 taller towards the end of the word as if the word itself were
 growing left to right, and brown roots branch below the baseline.
@@ -29,7 +31,7 @@ hyphen or apostrophe counts as a word boundary ("spring-clean"
 sprouts), but a digit or underscore glued to the word blocks it
 ("spring2" stays plain); roots hang below the baseline, so tight
 line spacing can clip them or tangle with the line below.
-Size cost: 251 KB TTF / 84 KB WOFF2 (base 336 KB).
+Size cost: 275 KB TTF / 89 KB WOFF2 (base 336 KB).
 """
 
 import os as _os, sys as _sys
@@ -50,7 +52,13 @@ WORDS = ["spring", "rain", "sunshine", "sun", "warm", "breeze",
          "flower", "flowers", "tulip", "tulips",
          "daisy", "daisies", "meadow", "meadows", "forest", "tree",
          "trees", "river", "grow", "grows", "growing", "bee", "bees",
-         "bird", "birds", "nest"]
+         "bird", "birds", "nest",
+         # Czech nature words, same artwork and case forms
+         "jaro", "semínko", "květ", "list", "strom", "zahrada",
+         "déšť", "slunce", "včela", "motýl", "tráva", "kořen",
+         "pupen", "rosa", "louka", "les", "řeka", "pták", "hnízdo",
+         "vejce", "sníh", "led", "vítr", "mrak", "duha", "houba",
+         "mech", "kapradí", "žalud", "šiška"]
 STAGES = 3  # growth stages by letter position: 0, 1, 2+
 SHOOT_H = {0: 110, 1: 165, 2: 220}
 ROOT_H = {0: 110, 1: 145, 2: 180}

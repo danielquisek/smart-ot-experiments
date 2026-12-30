@@ -153,6 +153,11 @@ EXPERIMENTS = [
     ("distance", "Distance"),
     ("compass", "Compass"),
     ("hangman", "Hangman"),
+    ("mastermind", "Mastermind"),
+    ("minesweeper", "Minesweeper"),
+    ("connect-four", "ConnectFour"),
+    ("battleship", "Battleship"),
+    ("lights-out", "LightsOut"),
 ]
 
 def main():

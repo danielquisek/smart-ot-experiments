@@ -6,6 +6,9 @@ through the text; everything else stays ink. Teams:
   EN consonant: sh ch th wh ph ck ng qu
   EN vowel:     ee ea oo ai ay oa
   CZ:           ch, dz-caron (dž), diphthongs ou au eu
+  DE:           ei ie äu (eu already above, shared with CZ)
+  ES:           ll rr
+23 teams in total; no trigraphs (sch, eau, ... do not colour).
 Case variants: lower, Sentence-start (Sh, Ch, Dž, Ou ...) and ALL CAPS.
 Silent e (word-final e/E after a consonant, with a space/punctuation
 boundary after it) renders pale lavender-grey and does not advance the
@@ -23,7 +26,8 @@ rotation carries across spaces and punctuation.
 Limits: teams are matched by spelling, not pronunciation, so they also
 fire across morpheme boundaries (mishap, hothouse, uphill) and in words
 where the letters are not one sound (chaos, choir, bread vs bead both
-colour ea). Silent-e needs a following space/punctuation glyph, so an
+colour ea; the German/Spanish teams likewise fire in English hello,
+field and eight). Silent-e needs a following space/punctuation glyph, so an
 e at the very end of the text run is not paled yet (it pales as soon as
 the next character is typed); it also pales short words like "the"/"be".
 A glyph outside the carrier set (e.g. an emoji or another script)
@@ -48,7 +52,9 @@ PALETTE = [INK, BLUE, ORANGE, GREEN, PALE]
 
 BASE_TEAMS = ("sh ch th wh ph ck ng qu "          # EN consonant teams
               "ee ea oo ai ay oa "                # EN vowel teams
-              "dž ou au eu").split()              # CZ (ch already above)
+              "dž ou au eu "                      # CZ (ch already above)
+              "ei ie äu "                         # DE (eu shared with CZ)
+              "ll rr").split()                    # ES
 VOWELS = set("aeiouyáéíóúůýěäëïöüÿàèìòùâêîôûãõåæœ")
 VOWELS |= {c.upper() for c in list(VOWELS)}
 # y counts as a consonant for the silent-e check ("bye"), ý does not
@@ -190,8 +196,8 @@ def glyphs(path, text):
 
 LINES = [
     "Sheep in the shop, cheese on toast.",
-    "Quick queen, phone cake, sing song.",
-    "Whale watching, this thing, bread rain.",
+    "mein Freund, la llave, el perro.",
+    "Häuser, Liebe, Zeit, calle, carro.",
     "Chata u louky, džem a auto.",
 ]
 

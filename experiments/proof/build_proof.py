@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
 """SmartOT Proof: proofreading flags (calt + COLR red twins).
 
-Flags, in red: the second of a doubled common word (a, i, v, se, na, je,
-to, the, and, of, in, is; lower/Capitalised/UPPER, single or double space
-between), both separators of a mixed-separator number (1.234,56 /
-1,234.56, i.e. thousands group of 3 then the other separator), the second
-space of a double space, a space before . , ! ? : ; and straight double
-quotes. Text layer untouched.
+Flags, in red: the second of a doubled common word (Czech a, i, v, se,
+na, je, to; English the, and, of, in, is; German der, die, das, und,
+ist; Spanish el, la, de, en; French le, la, de, et -- 23 distinct
+words, la/de shared by Spanish and French; lower/Capitalised/UPPER,
+single or double space between), both separators of a mixed-separator
+number (1.234,56 / 1,234.56, i.e. thousands group of 3 then the other
+separator), the second space of a double space, a space before
+. , ! ? : ; and straight double quotes. Text layer untouched.
 
 How: a first calt pass encodes each letter's position in its word in the
 glyph variant (.pre = word-initial, .mid, .final, bare = one-letter word),
-so doubled-word rules match whole words only ("kase se", "the them" stay
-clean) with no boundary lookahead needed.
+so doubled-word rules match whole words only ("kase se", "the them",
+"der deren", "le les" stay clean) with no boundary lookahead needed.
 
 Limits: only the listed words; doubled words split by punctuation or a
-line break are not caught; mixed separators are only recognised in the
+line break are not caught; a few flagged doubles can be grammatical --
+German der/die/das as relative pronoun + article ("die Frau, die die
+Tür öffnet"), French en en before a gerund ("en en parlant"), la la
+sung, de de before a name like de Gaulle -- so the flag is a nudge to
+check, not a verdict; mixed separators are only recognised in the
 1.234,56 shape (3-digit thousands group), so 12.34,5 is missed and a
 chapter number like 1.234,56 would be flagged; straight single quotes
 are left alone (apostrophes).
@@ -31,7 +37,10 @@ from smartot_helpers import (RED, PINK, load, cmap, glyph_for, composite,
                               fea_class)
 
 WORDS = ["a", "i", "v", "se", "na", "je", "to",
-         "the", "and", "of", "in", "is"]
+         "the", "and", "of", "in", "is",
+         "der", "die", "das", "und", "ist",      # German
+         "el", "la", "de", "en",                 # Spanish
+         "le", "et"]                             # French (la/de above)
 CLOSING = ".,!?:;"
 
 
@@ -173,10 +182,12 @@ def build_proof(base_path, out_path, family):
 
 LINES = [
     "Se se to to stalo a a znovu.",
-    "The the cat and and dog is is here.",
+    "the the cat, der der Hund",
+    "Die die Katze und und ist ist hier.",
+    "El el gato, la la casa, le le chat.",
     "Cena 1.234,56 Kč, price 1,234.56.",
     'Řekl "ahoj"  a šel domů .',
-    "Správně: 1 234,56 Kč, „ahoj“.",
+    "Správně: 1 234,56 Kč, „ahoj“. Der Hund, le chat.",
 ]
 
 

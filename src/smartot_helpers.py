@@ -181,3 +181,85 @@ def add_axis_twins(f, base_path, suffix, wght, opsz=14, chars="",
         add_glyph(f, name, pen.glyph(), adv, lsb=round(lsb_inst * sx + dx))
         twins[ch] = name
     return twins
+
+
+# --- game frame kit (Snake/Mastermind/board games) ---
+import math as _math
+from fontTools.pens.recordingPen import DecomposingRecordingPen as _RecPen
+from fontTools.pens.transformPen import TransformPen as _TransformPen
+
+
+def rect_pen(pen, x0, y0, x1, y1):
+    pen.moveTo((x0, y0)); pen.lineTo((x1, y0))
+    pen.lineTo((x1, y1)); pen.lineTo((x0, y1)); pen.closePath()
+
+
+def circle_pen(pen, cx, cy, r, reverse=False):
+    sign = -1 if reverse else 1
+    pts = [(cx + r * _math.cos(sign * 2 * _math.pi * k / 24),
+            cy + r * _math.sin(sign * 2 * _math.pi * k / 24))
+           for k in range(24)]
+    pen.moveTo(pts[0])
+    for p in pts[1:]:
+        pen.lineTo(p)
+    pen.closePath()
+
+
+class FrameKit:
+    """Positioned COLR layers + text/artwork glyphs for game frames.
+
+    COLR v0 layer glyphs are drawn at the glyph origin, so every
+    layer must carry its final position in its own outline:
+    wrap() makes a composite layer glyph containing the artwork
+    component at its final offset. Never list a shared artwork
+    glyph as a layer while positioning it only in the base glyph.
+    """
+
+    def __init__(self, f):
+        self.f = f
+        self.layers = {}
+        self._wrap = {}
+        self.glyphset = f.getGlyphSet()
+
+    def wrap(self, src, dx, dy):
+        key = (src, dx, dy)
+        if key not in self._wrap:
+            name = f"{src}.at{dx}_{dy}".replace("-", "m")
+            composite(self.f, name, [(src, dx, dy)], 0)
+            self._wrap[key] = name
+        return self._wrap[key]
+
+    def merged(self, name, draw):
+        pen = TTGlyphPen(None)
+        draw(pen)
+        glyph = pen.glyph()
+        glyph.recalcBounds(self.f["glyf"])
+        return add_glyph(self.f, name, glyph, 0, lsb=glyph.xMin)
+
+    def text(self, name, text, scale=0.30):
+        pen = TTGlyphPen(None)
+        x = 0
+        for ch in text:
+            if ch == " ":
+                x += int(281 * scale)
+                continue
+            src = glyph_for(self.f, ch)
+            rec = _RecPen(self.glyphset)
+            self.glyphset[src].draw(rec)
+            rec.replay(_TransformPen(pen, (scale, 0, 0, scale, x, 0)))
+            x += int(self.f["hmtx"][src][0] * scale)
+        glyph = pen.glyph()
+        glyph.recalcBounds(self.f["glyf"])
+        add_glyph(self.f, name, glyph, 0, lsb=glyph.xMin)
+        return x
+
+    def variant(self, name, parts, advance):
+        """parts: [(layerGlyph, paletteIndex)] already positioned."""
+        composite(self.f, name, [(n, 0, 0) for n, _ in parts], advance)
+        self.layers[name] = parts
+        return name
+
+    def centred(self, ch, advance, colour_idx):
+        g = glyph_for(self.f, ch)
+        dx = (advance - self.f["hmtx"][g][0]) // 2
+        return (self.wrap(g, dx, 0), colour_idx)

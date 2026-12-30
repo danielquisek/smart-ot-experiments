@@ -3,9 +3,9 @@
 (calt + COLR).
 
 Type a listed country name -- Capitalised or lowercase, "France"
-or "france" -- or its two-letter code in capitals ("FR"), finish
-it with a space or punctuation, and a simplified flag is drawn in
-colour above the word, centred over it. The word itself stays ink
+or "france" -- or its two-letter code in capitals ("FR"), and a
+simplified flag is drawn in colour above the word, centred over
+it, as soon as the word is complete. The word itself stays ink
 and the text is untouched. A few aliases work too: Britain,
 America, USA and Czech Republic.
 
@@ -16,9 +16,8 @@ colours, plus a thin grey frame -- positioned above the word and
 centred on the word's width, which the builder knows for every
 form. One calt lookup holds an ignore rule per form (a letter or
 digit glued in front blocks it) and then one substitution rule per
-form, longest first, requiring a trailing boundary so "Francex"
-and "FRance" stay plain and the flag only appears once the word is
-finished.
+form, longest first, with a trailing boundary or end of text, so
+"Francex" and "FRance" stay plain.
 
 Honest limits: only the 41 flags in the table below are drawn, and
 they are honest simplifications -- stripes, crosses, discs and
@@ -28,9 +27,8 @@ Canada's maple leaf is a stylised red leaf shape, the Union Jack's
 red diagonals are centred instead of offset, the US stars are a
 grid of dots, and India's chakra is a ring. Codes must be
 uppercase ("fr" does nothing), ALL-CAPS country names do not
-trigger, and a name glued to a neighbouring letter or left without
-a trailing space or punctuation (a newline alone is not a
-boundary) gets no flag. The flag needs about 1.6 em of clear
+trigger, and a name glued to a neighbouring letter or digit gets
+no flag (a newline alone is not a boundary). The flag needs about 1.6 em of clear
 space above the word, and flags on neighbouring words can crowd
 each other.
 """
@@ -347,7 +345,13 @@ def build_flag_quiz(base_path, out_path, family):
     boundary = [b for b in boundary if b]
     guard = [glyph_for(f, c)
              for c in "abcdefghijklmnopqrstuvwxyz"
-                      "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"]
+                      "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+                      "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
+                      "äöüßàâçèêëîïôùûÿñøåæœãÄÖÜÀÂÇÈÊËÎÏÔÙÛŸÑØÅÆŒÃ"
+                      "αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
+                      "абвгдежзийклмнопрстуфхцчшщъыьэюя"
+                      "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"]
+    guard = [x for x in guard if x]
     fea = "@guard = [" + " ".join(guard) + "];\n"
     fea += "@boundary = [" + " ".join(boundary) + "];\n"
     fea += "feature calt {\n"
@@ -360,6 +364,16 @@ def build_flag_quiz(base_path, out_path, family):
         rest = " ".join(glyph_for(f, ch) for ch in form[1:])
         fea += (f"  sub {glyph_for(f, form[0])}'"
                 f"{' ' + rest if rest else ''} @boundary "
+                f"by {twins[form]};\n")
+    # end of text also confirms the word (not glued to a letter/digit)
+    for form in ordered:
+        rest = " ".join(glyph_for(f, ch) for ch in form[1:])
+        fea += (f"  ignore sub @guard {glyph_for(f, form[0])}'"
+                f"{' ' + rest if rest else ''};\n")
+        fea += (f"  ignore sub {glyph_for(f, form[0])}'"
+                f"{' ' + rest if rest else ''} @guard;\n")
+        fea += (f"  sub {glyph_for(f, form[0])}'"
+                f"{' ' + rest if rest else ''} "
                 f"by {twins[form]};\n")
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)

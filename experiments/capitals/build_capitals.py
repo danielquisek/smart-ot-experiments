@@ -4,19 +4,26 @@
 Three flags, all live while typing, text layer untouched:
   * a lowercase letter after a sentence end (. ! ? + space) renders
     orange with a small crown dot above it -- the sentence should have
-    started with a capital;
-  * a sentence-ending . ! ? renders green;
+    started with a capital; the same applies directly after a Spanish
+    opening ¡ or ¿ (with or without a space), which should also be
+    followed by a capital;
+  * a sentence-ending . ! ? renders green, and so do the Spanish
+    opening ¡ and ¿;
   * a capital letter after lowercase + space (mid-sentence) renders
     pale red -- it probably should not be capitalised there.
 
 How: three separate named lookups in application order.
   1. flagLower:  letter/closing-punct [. ! ?] space lowercase' ->
                  lowercase.flag (digit + . is an ordinal, "1. místo",
-                 so it does not flag; digit + ! ? does)
+                 so it does not flag; digit + ! ? does), and
+                 [¡ ¿] lowercase' / [¡ ¿] space lowercase' ->
+                 lowercase.flag
   2. greenEnd:   letter/closing-punct [. ! ?]' -> .green, digit
-                 [! ?]' -> .green, and digit .' with a space + capital
+                 [! ?]' -> .green, digit .' with a space + capital
                  after it (so "3.5" decimals and "1. místo" ordinals
-                 stay ink, "400. Další" still greens)
+                 stay ink, "400. Další" still greens), and every
+                 [¡ ¿]' -> .green (they only ever open a sentence,
+                 so unlike . ! ? they need no preceding letter)
   3. flagUpper:  lowercase space capital' -> capital.pale
      (backtrack includes .flag twins, so ". a B" flags both a and B;
      "a. B" is safe because the glyph before the space is period.green,
@@ -32,6 +39,8 @@ Limits / false positives (by design, it only sees spelling):
     sentence starts.
   * Abbreviations look like sentence ends: "např. toto" flags t orange
     and greens the full stop; "e.g. this" likewise.
+  * Spanish ¡/¿ always green and always demand a capital next, even
+    mid-sentence ("dijo ¡hola!"), where Spanish usage in fact agrees.
   * The very first letter of the text run is not checked (no sentence
     end before it), and neither is a lowercase after an opening quote
     or bracket following the full stop (". „ano" -- the quote breaks
@@ -91,7 +100,8 @@ def build_capitals(base_path, out_path, family):
     spaces = [g for g in (space, nbsp) if g]
     digits = [glyph_for(f, str(d)) for d in range(10)]
     ends = [glyph_for(f, c) for c in ".!?"]
-    assert all(ends) and space
+    inverted = [glyph_for(f, c) for c in "¡¿"]
+    assert all(ends) and all(inverted) and space
 
     layers = {}
     # orange crown-dot twins for lowercase letters
@@ -108,8 +118,8 @@ def build_capitals(base_path, out_path, family):
     for g in upper:
         composite(f, f"{g}.pale", [(g, 0, 0)], f["hmtx"][g][0])
         layers[f"{g}.pale"] = [(g, 2)]
-    # green twins for sentence-ending punctuation
-    for g in ends:
+    # green twins for sentence-ending punctuation and Spanish ¡ ¿
+    for g in ends + inverted:
         composite(f, f"{g}.green", [(g, 0, 0)], f["hmtx"][g][0])
         layers[f"{g}.green"] = [(g, 1)]
 
@@ -119,6 +129,7 @@ def build_capitals(base_path, out_path, family):
     fea += fea_class("spaces", spaces)
     fea += fea_class("digits", digits)
     fea += fea_class("ends", ends)
+    fea += fea_class("inverted", inverted)
     fea += fea_class("letters", lower + upper)
     bang = [glyph_for(f, c) for c in "!?"]
     fea += fea_class("bang", bang)
@@ -130,7 +141,7 @@ def build_capitals(base_path, out_path, family):
     fea += "lookup toFlag {\n" + "".join(
         f"  sub {g} by {g}.flag;\n" for g in lower) + "} toFlag;\n"
     fea += "lookup toGreen {\n" + "".join(
-        f"  sub {g} by {g}.green;\n" for g in ends) + "} toGreen;\n"
+        f"  sub {g} by {g}.green;\n" for g in ends + inverted) + "} toGreen;\n"
     fea += "lookup toPale {\n" + "".join(
         f"  sub {g} by {g}.pale;\n" for g in upper) + "} toPale;\n"
 
@@ -142,10 +153,13 @@ def build_capitals(base_path, out_path, family):
         "lookup flagLower {\n"
         "  sub @endPre @ends @spaces @lower' lookup toFlag;\n"
         "  sub @digits @bang @spaces @lower' lookup toFlag;\n"
+        "  sub @inverted @lower' lookup toFlag;\n"
+        "  sub @inverted @spaces @lower' lookup toFlag;\n"
         "} flagLower;\n"
         "lookup greenEnd {\n"
         "  sub @endPre @ends' lookup toGreen;\n"
         "  sub @digits @bang' lookup toGreen;\n"
+        "  sub @inverted' lookup toGreen;\n"
         f"  sub @digits {ends[0]}' lookup toGreen @spaces @upper;\n"
         "} greenEnd;\n"
         "lookup flagUpper {\n"
@@ -173,9 +187,9 @@ def glyphs(path, text):
 
 LINES = [
     "šel domů. pak spal! opravdu? ano.",
-    "Správně velká písmena. Další věta je v pořádku.",
+    "¡hola! ¿qué tal? ¡Hola! ¿Qué tal?",
+    "Správně velká písmena. Další věta.",
     "Šel do Prahy a Daniel zůstal doma.",
-    "the cat sat. then it ran! why? because.",
 ]
 
 

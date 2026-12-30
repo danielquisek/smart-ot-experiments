@@ -12,9 +12,11 @@ bearing for all 380 ordered pairs at build time (distance rounded
 to the nearest 10 km, bearing rounded to the nearest compass
 octant, arrow glyph drawn rotated to that octant). Each pair's
 first letter has a twin glyph carrying the annotation as scaled
-glyph composites. calt pattern-matches "City-City" (hyphen or
-en-dash, both capitalised or both lowercase) once a boundary --
-space or punctuation -- follows. A protect lookup first twins any
+glyph composites (also in the base glyph, as the mono fallback).
+calt pattern-matches "City-City" (hyphen or en-dash, both
+capitalised or both lowercase) once the pair is complete, at end
+of text or when a boundary -- space or punctuation -- follows. In
+a chain like Prague-Berlin-Prague only the last leg annotates. A protect lookup first twins any
 letter that follows a letter or digit, so pairs glued inside
 longer words never fire: "xPrague-Berlin ", "Prague-Berlinx " and
 "Prague-Prague " stay plain.
@@ -22,8 +24,8 @@ longer words never fire: "xPrague-Berlin ", "Prague-Berlinx " and
 Limits: only the 20 cities in the table, single-word names spelled
 as listed (Prague not Praha, Vienna not Wien, Zurich without the
 umlaut), both capitalised or both lowercase -- mixed case like
-"Prague-berlin" does not trigger. A trailing boundary is required
-(end of line alone is not one; type a space). Distances are
+"Prague-berlin" does not trigger. End of text annotates too; a
+newline alone is not a boundary. Distances are
 straight-line great-circle between city centres, rounded to
 10 km, not road, rail or flight distances; the arrow and compass
 point show the initial bearing, rounded to 45-degree octants, so
@@ -186,7 +188,6 @@ def build_distance(base_path, out_path, family):
                 word_w = sum(adv(glyph_for(f, ch)) for ch in word)
                 twin = (f"{first}.dist_{form_a}_{form_b}_"
                         f"{text.replace(' ', '')}")
-                composite(f, twin, [(first, 0, 0)], adv(first))
                 glyphs = [glyph_for(f, ch) for ch in text]
                 assert all(glyphs), text
                 text_w = sum(round(adv(g) * TEXT_SCALE) for g in glyphs)
@@ -202,6 +203,8 @@ def build_distance(base_path, out_path, family):
                             (layer_at(scaled_twin(g, TEXT_SCALE),
                                       x, TEXT_Y), 0))
                     x += round(adv(g) * TEXT_SCALE)
+                composite(f, twin, [(g, 0, 0) for g, _ in twin_layers],
+                          adv(first))
                 layers[twin] = twin_layers
                 variants[(form_a, form_b)] = twin
 
@@ -232,12 +235,22 @@ def build_distance(base_path, out_path, family):
     # annotate stage is chunked into lookups of 200 rules; a twin
     # substituted by an earlier chunk matches no later context.
     rules = []
-    for (form_a, form_b), twin in sorted(
-            variants.items(), key=lambda kv: -len(kv[0][0]) - len(kv[0][1])):
+    ordered = sorted(variants.items(),
+                     key=lambda kv: -len(kv[0][0]) - len(kv[0][1]))
+    for (form_a, form_b), twin in ordered:
         sa, sb = seq(form_a), seq(form_b)
         for sep in (hyphen, endash):
             rest = " ".join(sa[1:] + [sep] + sb)
             rules.append(f"  sub {sa[0]}' {rest} @distBnd by {twin};\n")
+    # end of text (ignore+sub pairs stay in one chunk: the boundary
+    # rules above are an even count and chunks are 200)
+    for (form_a, form_b), twin in ordered:
+        sa, sb = seq(form_a), seq(form_b)
+        for sep in (hyphen, endash):
+            rest = " ".join(sa[1:] + [sep] + sb)
+            rules.append(f"  ignore sub {sa[0]}' {rest} "
+                         f"[@distAlnum @distSafe {hyphen} {endash}];\n")
+            rules.append(f"  sub {sa[0]}' {rest} by {twin};\n")
     lookup_names = []
     for i in range(0, len(rules), 200):
         name = f"distAnnotate{i // 200}"

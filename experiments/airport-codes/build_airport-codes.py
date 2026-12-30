@@ -9,17 +9,19 @@ appear above it (calt + COLR). Text untouched.
 Mechanism: 60 major airport codes are pattern-matched by calt. Each
 code's first letter has a twin glyph carrying the annotation as
 scaled glyph composites (city in blue over country in slate),
-centred over the three-letter code. The annotation shows once a
-boundary follows the code -- space, punctuation, hyphen, slash --
-so "PRG-LHR " annotates both ends of the route. A protect lookup
+centred over the three-letter code. The annotation shows once the
+code is complete -- at end of text, or when a boundary follows it
+(space, punctuation, hyphen, slash) -- so "PRG-LHR" annotates both
+ends of the route. The base glyph carries the annotation too, so
+non-COLR renderers show it in ink. A protect lookup
 first twins any letter that follows a letter or digit, so codes
 glued inside longer words never fire: "XPRG ", "PRGX " and "PRG1 "
 stay plain, as do lowercase "prg " and unknown codes.
 
 Limits: only the 60 codes in the table below, uppercase exact --
 lowercase or mixed case never triggers, and there is no way to
-extend the table from the keyboard. A trailing boundary is
-required (end of line alone is not one; type a space). The stacked
+extend the table from the keyboard. End of text annotates too;
+a newline alone is not a boundary. The stacked
 annotation rises well above cap height and long city names
 ("San Francisco", "Johannesburg") are wider than the code, so use
 a generous line-height (about 1.75) and expect neighbouring codes
@@ -185,12 +187,16 @@ def build_airport_codes(base_path, out_path, family):
         first = glyph_for(f, code[0])
         code_w = sum(adv(glyph_for(f, ch)) for ch in code)
         twin = f"{first}.ac_{code}"
-        composite(f, twin, [(first, 0, 0)], adv(first))
-        layers[twin] = ([(first, 0xFFFF)]
-                        + text_layers(city, code_w // 2, CITY_Y,
-                                      CITY_SCALE, 0)
-                        + text_layers(country, code_w // 2, COUNTRY_Y,
-                                      COUNTRY_SCALE, 1))
+        twin_layers = ([(first, 0xFFFF)]
+                       + text_layers(city, code_w // 2, CITY_Y,
+                                     CITY_SCALE, 0)
+                       + text_layers(country, code_w // 2, COUNTRY_Y,
+                                     COUNTRY_SCALE, 1))
+        # layer glyphs are baked at final position, so the base
+        # composite can include them as the mono fallback
+        composite(f, twin, [(g, 0, 0) for g, _ in twin_layers],
+                  adv(first))
+        layers[twin] = twin_layers
         variants[code] = twin
 
     alnum = [glyph_for(f, c) for c in dict.fromkeys(ALNUM_CHARS)]
@@ -208,6 +214,12 @@ def build_airport_codes(base_path, out_path, family):
     for code in sorted(variants):
         rest = " ".join(f"{glyph_for(f, ch)}.safe" for ch in code[1:])
         fea += (f"  sub {glyph_for(f, code[0])}' {rest} @acBnd "
+                f"by {variants[code]};\n")
+    for code in sorted(variants):
+        rest = " ".join(f"{glyph_for(f, ch)}.safe" for ch in code[1:])
+        fea += (f"  ignore sub {glyph_for(f, code[0])}' {rest} "
+                "[@acAlnum @acSafe];\n")
+        fea += (f"  sub {glyph_for(f, code[0])}' {rest} "
                 f"by {variants[code]};\n")
     fea += "} acAnnotate;\n"
     fea += "feature calt {\n  lookup acProtect;\n  lookup acAnnotate;\n} calt;\n"

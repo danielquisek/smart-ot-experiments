@@ -3,7 +3,13 @@
 Blue highlight: defined terms (capitalised words in „ “ or " " quotes).
 Purple shall / teal will (inconsistency made visible). Clause numbers
 1.1 / 2.3.4 before a capital: navy, wider, thick underline. Number word
-vs parenthesised digit: five (6) / pět (6) red, matching five (5) green.
+vs parenthesised digit: five (6) / pět (6) / fünf (6) / cinco (6) /
+quatre (6) red, matching five (5) green. Number words one-ten in
+English, Czech, German, Spanish and French (six is the same word and
+value in English and French, listed once; the following " (digit)"
+keeps words like French un and Spanish uno/dos from firing in
+ordinary text, and whole-word .safe marking keeps un from matching
+inside uno).
 Staged lookups: protect non-initial letters (.safe) for word boundaries,
 then clause, number-check, shall/will, defined-term propagation."""
 import os as _os, sys as _sys
@@ -23,7 +29,17 @@ PALETTE = [BLUE, LBLUE, PURPLE, TEAL, NAVY, RED, GREEN, LRED, LGREEN]
 NUMBERS = [("one",1),("two",2),("three",3),("four",4),("five",5),("six",6),
            ("seven",7),("eight",8),("nine",9),("ten",10),
            ("jeden",1),("jedna",1),("dva",2),("tři",3),("čtyři",4),("pět",5),
-           ("šest",6),("sedm",7),("osm",8),("devět",9),("deset",10)]
+           ("šest",6),("sedm",7),("osm",8),("devět",9),("deset",10),
+           # German
+           ("eins",1),("zwei",2),("drei",3),("vier",4),("fünf",5),
+           ("sechs",6),("sieben",7),("acht",8),("neun",9),("zehn",10),
+           # Spanish
+           ("uno",1),("dos",2),("tres",3),("cuatro",4),("cinco",5),
+           ("seis",6),("siete",7),("ocho",8),("nueve",9),("diez",10),
+           # French (six already listed above, same word and value)
+           ("un",1),("deux",2),("trois",3),("quatre",4),("cinq",5),
+           ("sept",7),("huit",8),("neuf",9),("dix",10)]
+assert len({w for w, _ in NUMBERS}) == len(NUMBERS), "duplicate number word"
 
 def build(base_path, out_path, family):
     f = load(base_path)
@@ -176,7 +192,10 @@ def build(base_path, out_path, family):
 SAMPLES = ["1.1 „Supplier“ shall deliver five (6) copies.",
            "2.3.4 „Base Font“ will run pět (5) let.",
            '3.2 The "Client" will pay ten (9) faktur.',
-           "4.1 Platnost tři (3) roky, jeden (2) dodatek."]
+           "4.1 Platnost tři (3) roky, jeden (2) dodatek.",
+           "5.1 Lieferung fünf (6) Stück, drei (3) Jahre.",
+           "6.1 Entrega cinco (5) copias, diez (9) días.",
+           "7.1 Livraison quatre (4) exemplaires, sept (7) jours."]
 VIDEO = ["1.1 „Supplier“ shall pay", "five (6), will sign."]
 
 

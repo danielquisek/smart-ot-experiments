@@ -33,14 +33,16 @@ Rules, mirroring Highlighter's span conventions:
   the very end of a text run stays plain). Inside a ==span== the span
   style wins, because propagation runs before the trigger lookup.
 - The == markers and style codes stay visible, dimmed grey
-  (PaintSolid). Where COLRv1 is unsupported the twins fall back to
-  their monochrome composite outlines: plain text, no gradient.
+  (PaintSolid). Safari/WebKit does not render COLR v1 (the glyphs
+  can vanish entirely), so the v1 table also carries COLR v0
+  fallback records: one flat layer per twin in a representative
+  colour of its style (steel / pink / deep cyan, markers dim).
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 import string
 
-from fontTools.colorLib.builder import buildCOLR, buildCPAL
+from fontTools.colorLib.builder import buildCOLR, buildCPAL, populateCOLRv0
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.ttLib.tables.otTables import PaintFormat as PF
 
@@ -103,12 +105,21 @@ def build_gradients(base_path, out_path, family):
             "Format": PF.PaintSolid, "PaletteIndex": index, "Alpha": 1.0}}
 
     paints = {}
+    # COLR v0 fallback records in the same v1 table: Safari/WebKit
+    # does not render COLR v1 at all (glyphs can vanish, not fall
+    # back to monochrome), but it does render v0 layers. Each twin
+    # gets one flat layer in a representative colour of its style.
+    fallback = {}
+    FALLBACK_INDEX = {"C": pal_index[(0x5B, 0x6B, 0x82, 0xFF)],
+                      "S": pal_index[(0xDB, 0x27, 0x77, 0xFF)],
+                      "G": pal_index[(0x03, 0x69, 0xA1, 0xFF)]}
 
     def grad_twin(g, style, suffix):
         name = f"{g}.grad{suffix}"
         if name not in f["glyf"]:
             composite(f, name, [(g, 0, 0)], f["hmtx"][g][0])
             paints[name] = gradient_paint(g, style)
+            fallback[name] = [(g, FALLBACK_INDEX[style])]
         return name
 
     def dim_twin(g, suffix):
@@ -116,6 +127,7 @@ def build_gradients(base_path, out_path, family):
         if name not in f["glyf"]:
             composite(f, name, [(g, 0, 0)], f["hmtx"][g][0])
             paints[name] = solid_paint(g, 0)
+            fallback[name] = [(g, 0)]
         return name
 
     charset = [glyph_for(f, c) for c in string.printable[:95] + CZECH]
@@ -235,6 +247,8 @@ def build_gradients(base_path, out_path, family):
     addOpenTypeFeaturesFromString(f, fea)
     f["COLR"] = buildCOLR(paints, version=1,
                           glyphMap=f.getReverseGlyphMap())
+    populateCOLRv0(f["COLR"].table, fallback,
+                   glyphMap=f.getReverseGlyphMap())
     f["CPAL"] = buildCPAL([[tuple(v / 255 for v in c) for c in palette]])
     rename(f, family)
     f.save(out_path)

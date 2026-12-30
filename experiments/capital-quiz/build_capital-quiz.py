@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """SmartOT CapitalQuiz: guess the capital, get a verdict (calt + COLR).
 
-Type a quiz line in the exact form "France = Paris" and finish it
-with a space or punctuation: if the capital is right for that
-country the whole line -- country, equals sign and answer -- turns
-green; if the answer is any other word it turns red. So
+Type a quiz line in the exact form "France = Paris": if the
+capital is right the whole line -- country, equals sign and
+answer -- turns green as soon as it is complete; finish a wrong
+answer with a space or punctuation and it turns red instead. So
 "Spain = Lisbon " is red even though Lisbon is a real capital
 (Portugal's), and "France = Banana " is red too. The first letter
 of the country and of the answer may be lower- or uppercase
@@ -19,7 +19,7 @@ answer word's letters into ink "pending" twins, chaining rightwards
 from the quiz equals sign through letters only. (3) green holds one
 chained rule per table pair: the exact country, quiz equals and
 pending capital followed by a boundary recolours every letter
-green. (4) Sixteen red passes then convert pending letters to red
+green. (4) Forty red passes then convert pending letters to red
 from the end of the word backwards -- a pending letter touching a
 boundary or an already-red letter turns red, one letter per pass --
 so any finished answer that was not the right capital ends up red,
@@ -31,16 +31,18 @@ correct answer can never be repainted red.
 
 Honest limits: only the table below is quizzed -- an unlisted
 country, a missing or differently spaced "=" ("France=Paris",
-double spaces), ALL-CAPS, or a glued-on letter ("xFrance",
-"France = Paris2") leaves the line plain ink, and no verdict shows
-until a trailing space or punctuation is typed (a newline alone is
-not a boundary). Spellings are the plain-ASCII English forms in the
+double spaces), an ALL-CAPS country, or a glued-on letter
+("xFrance", "France = Paris2") leaves the line plain ink. A
+correct capital turns green at once, even at end of text; a wrong
+answer only turns red once a trailing space or punctuation is
+typed (a newline alone is not a boundary), so a half-typed answer
+is never judged. An ALL-CAPS answer counts as wrong and reddens. Spellings are the plain-ASCII English forms in the
 table (Reykjavik, Bogota, Kyiv), so an accented or alternative
-spelling counts as a wrong answer and turns red. Multiword
+spelling counts as a wrong answer and turns red once finished. Multiword
 countries and capitals in the table work when right ("New Zealand
 = Wellington ", "Costa Rica = San Jose "), but a wrong multiword
 answer only reddens its first word. A wrong answer longer than
-sixteen letters reddens only its last sixteen. Countries with
+forty letters reddens only its last forty. Countries with
 several capitals or disputed ones are left out; Bern (Switzerland)
 and Amsterdam (Netherlands) are the conventional quiz answers.
 """
@@ -111,8 +113,12 @@ assert all(all(ch.isascii() and (ch.isalpha() or ch == " ")
 
 GREEN = (0x0E, 0x7A, 0x3D, 0xFF)
 RED = (0xD9, 0x2B, 0x2B, 0xFF)
-LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-RED_PASSES = 16        # longest wrong answer fully reddened
+LETTERS = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+           "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
+           "äöüßàâçèêëîïôùûÿñøåæœãÄÖÜÀÂÇÈÊËÎÏÔÙÛŸÑØÅÆŒÃ"
+           "αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
+           "абвгдежзийклмнопрстуфхцчшщъыьэюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ")
+RED_PASSES = 40        # longest wrong answer fully reddened
 
 
 def fix_component_flags(f):
@@ -139,6 +145,8 @@ def build_capital_quiz(base_path, out_path, family):
     # verdict twins (COLR) and ink state twins (pending / quiz)
     for ch in LETTERS + "=":
         g = glyph_for(f, ch)
+        if not g:
+            continue
         adv = f["hmtx"][g][0]
         for suffix, idx in (("green", 0), ("red", 1)):
             name = f"{g}.{suffix}"
@@ -159,21 +167,23 @@ def build_capital_quiz(base_path, out_path, family):
     def g(ch):
         return glyph_for(f, ch)
 
-    boundary = [g(c) for c in " .,;:!?)]"]
+    boundary = [g(c) for c in " .,;:!?)]}\"'/-–—”’"]
     guard = [g(c) for c in LETTERS + "0123456789"]
+    guard = [x for x in guard if x]
+    boundary = [x for x in boundary if x]
     fea = "@guard = [" + " ".join(guard) + "];\n"
     fea += "@boundary = [" + " ".join(boundary) + "];\n"
-    fea += "@letter = [" + " ".join(g(c) for c in LETTERS) + "];\n"
-    fea += "@pending = [" + " ".join(g(c) + ".pend" for c in LETTERS) + "];\n"
-    fea += "@redLetter = [" + " ".join(g(c) + ".red" for c in LETTERS) + "];\n"
+    fea += "@letter = [" + " ".join(g(c) for c in LETTERS if g(c)) + "];\n"
+    fea += "@pending = [" + " ".join(g(c) + ".pend" for c in LETTERS if g(c)) + "];\n"
+    fea += "@redLetter = [" + " ".join(g(c) + ".red" for c in LETTERS if g(c)) + "];\n"
     fea += ("@redOrBoundary = [" + " ".join(
-        boundary + [g(c) + ".red" for c in LETTERS]) + "];\n")
+        boundary + [g(c) + ".red" for c in LETTERS if g(c)]) + "];\n")
     # word-initial letter classes: either case, plain or pending
     for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
         fea += f"@cap{ch} = [{g(ch)} {g(ch.lower())}];\n"
         fea += (f"@pend{ch} = [{g(ch)}.pend {g(ch.lower())}.pend];\n")
 
-    def seq(name, kind, mark=None):
+    def seq(name, kind, mark=None, mark_first=False):
         """fea sequence for a country/capital name.
 
         kind "plain": plain glyphs (word initials either case).
@@ -197,16 +207,20 @@ def build_capital_quiz(base_path, out_path, family):
                     tok = g(ch)
                 if mark:
                     tok += f"' lookup {mark}"
+                elif mark_first and wi == 0 and li == 0:
+                    tok += "'"
                 toks.append(tok)
         return " ".join(toks)
 
     # simple substitution lookups used as nested lookups
     fea += "lookup toPending {\n" + "".join(
-        f"  sub {g(c)} by {g(c)}.pend;\n" for c in LETTERS
+        f"  sub {g(c)} by {g(c)}.pend;\n" for c in LETTERS if g(c)
     ) + "} toPending;\n"
     for lookup, suffix in (("toGreen", "green"), ("toRed", "red")):
         fea += f"lookup {lookup} {{\n"
         for c in LETTERS:
+            if not g(c):
+                continue
             fea += f"  sub {g(c)} by {g(c)}.{suffix};\n"
             fea += f"  sub {g(c)}.pend by {g(c)}.{suffix};\n"
         fea += f"  sub {equal}.quiz by {equal}.{suffix};\n"
@@ -227,7 +241,7 @@ def build_capital_quiz(base_path, out_path, family):
             f"  sub {equal}.quiz {space} @letter' lookup toPending;\n"
             "  sub @pending @letter' lookup toPending;\n"
             "} propagate;\n")
-    # (3) correct pairs turn green
+    # (3) correct pairs turn green, at a boundary or end of text
     fea += "lookup green {\n"
     for country, capital in PAIRS:
         fea += (f"  sub {seq(country, 'plain', 'toGreen')} "
@@ -235,6 +249,15 @@ def build_capital_quiz(base_path, out_path, family):
                 f"{equal}.quiz' lookup toGreen "
                 f"{space}' lookup toGreen "
                 f"{seq(capital, 'answer', 'toGreen')} @boundary;\n")
+    for country, capital in PAIRS:
+        fea += (f"  ignore sub {seq(country, 'plain', mark_first=True)} "
+                f"{space} {equal}.quiz {space} "
+                f"{seq(capital, 'answer')} [@guard @pending];\n")
+        fea += (f"  sub {seq(country, 'plain', 'toGreen')} "
+                f"{space}' lookup toGreen "
+                f"{equal}.quiz' lookup toGreen "
+                f"{space}' lookup toGreen "
+                f"{seq(capital, 'answer', 'toGreen')};\n")
     fea += "} green;\n"
     # (4) red conversion, one letter per pass from the word's end
     for i in range(RED_PASSES):

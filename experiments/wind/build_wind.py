@@ -20,8 +20,9 @@ plain glyph is level 0, at the start of a run or after an
 unsupported glyph; .w0 makes calm explicit after a full stop.
 
 Honest limits: only the 102 listed characters lean, so any other
-glyph (ä, ß, emoji, closing quotes and brackets) resets the wind to
-calm, as does a line break in most layout engines; the lean caps at
+glyph (ä, ß, emoji, opening/closing double quotes and brackets)
+resets the wind to calm (the ’ apostrophe leans), as does a line
+break in most layout engines; the lean caps at
 level 7, so a long sentence stays fully bent instead of toppling;
 the first word of a run is always upright; a decimal point calms
 the wind and a decimal comma gusts it, because the font cannot tell

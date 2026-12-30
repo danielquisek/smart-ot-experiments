@@ -4,10 +4,10 @@
   "name": "Phonics",
   "group": "Early readers & writers",
   "tech": "Colour",
-  "desc": "Grapheme teams (sh, ch, ee, oa, dž, ou) coloured as units; silent e pale.",
-  "how": "Type a word like sheep or shop and the letter teams sh, ee and ch light up as single units, while a silent final e fades. The font holds a short list of eighteen spelling teams; its contextual rules spot those exact letter pairs and swap in coloured twin shapes for them. It matches spelling, not sound, so mishap lights up too.",
-  "limits": "Only 18 spelling teams colour, matched by letters not sound, so mishap and chaos fire too.",
-  "sample": "Sheep in the shop, cheese on toast. ",
+  "desc": "Grapheme teams (sh, ch, ee, oa, dž, ou, ei, äu, ll, rr) coloured as units; silent e pale.",
+  "how": "Type a word like sheep, mein or llave and the letter teams sh, ee, ei and ll light up as single units, while a silent final e fades. The font holds a short list of 23 spelling teams — English, Czech, German (ei, ie, äu) and Spanish (ll, rr); its contextual rules spot those exact letter pairs and swap in coloured twin shapes for them. It matches spelling, not sound, so mishap and hello light up too.",
+  "limits": "Only 23 spelling teams colour, matched by letters not sound, so mishap, chaos and hello fire too.",
+  "sample": "mein Freund, la llave, el perro.",
   "keywords": "reading sounds digraph children"
  },
  {
@@ -15,10 +15,10 @@
   "name": "Vowels",
   "group": "Early readers & writers",
   "tech": "Colour",
-  "desc": "Montessori colouring: vowels blue, consonants ink.",
+  "desc": "Montessori colouring, pan-Latin: vowels blue, consonants ink.",
   "how": "Type any word and its vowels turn blue while consonants stay in ink, Montessori-style. Each vowel letter simply has a blue twin shape in the font, and a rule swaps it in wherever that letter appears. Czech diacritic vowels are included, but y counts as a consonant and stays dark.",
-  "limits": "Only aeiou plus 8 Czech diacritic vowels turn blue; ä, ö, ü, à, æ and œ stay ink and plain y counts as a consonant.",
-  "sample": "Máma má mísu a táta pije čaj.",
+  "limits": "Only the 80 listed vowels (aeiou, Czech and pan-Latin diacritics) turn blue; macron/breve forms stay ink and plain y counts as a consonant.",
+  "sample": "Schön, niña, façade, Łódź",
   "keywords": "montessori children czech"
  },
  {
@@ -26,10 +26,10 @@
   "name": "Capitals",
   "group": "Early readers & writers",
   "tech": "Colour",
-  "desc": "Lowercase sentence start flagged, sentence-end punctuation green, stray capitals pale.",
-  "how": "Type a sentence and the font checks the capitals: a lowercase letter after a full stop flags red, the full stop itself turns green, and a stray capital mid-sentence goes pale. The rules only look at neighbouring characters, so they cannot know that a capital belongs to a name. Proper nouns and abbreviations therefore flag as if they were mistakes.",
-  "limits": "Proper nouns, “I” and abbreviations flag as errors, and the first letter of a text run is never checked.",
-  "sample": "Šel domů. pak spal! Šel do Prahy.",
+  "desc": "Lowercase sentence start flagged (incl. after Spanish ¡ ¿), sentence-end punctuation green, stray capitals pale.",
+  "how": "Type a sentence and the font checks the capitals: a lowercase letter after a full stop — or after a Spanish opening ¡ or ¿ — flags orange with a crown dot, the punctuation itself turns green, and a stray capital mid-sentence goes pale. The rules only look at neighbouring characters, so they cannot know that a capital belongs to a name. Proper nouns and abbreviations therefore flag as if they were mistakes.",
+  "limits": "Proper nouns, “I” and abbreviations flag as errors, the first letter of a text run is never checked, and ¡/¿ always demand a capital next.",
+  "sample": "Šel domů. pak spal! Šel do Prahy. ¡hola! ¿qué tal?",
   "keywords": "capitalisation punctuation children writing"
  },
  {
@@ -81,11 +81,11 @@
   "name": "Syllable",
   "group": "Early readers & writers",
   "tech": "Colour",
-  "desc": "Czech syllables alternate ink/blue, incl. diphthongs and syllabic r/l.",
-  "how": "Type a Czech word and its syllables alternate between ink and blue, so Babička reads as three visible chunks. The font cannot hear the word; it follows spelling rules about vowels, diphthongs like ou, and syllable-forming r and l, with a list of common letter pairs to decide where chunks split. Colouring restarts at every word.",
-  "limits": "Czech-only heuristic with 30 onset pairs; jablko splits jab-lko, and colour resets every word.",
-  "sample": "Babička peče buchty, Petr běží do parku.",
-  "keywords": "czech syllables reading"
+  "desc": "English, Spanish and Czech syllables alternate ink/blue, incl. diphthongs and syllabic r/l.",
+  "how": "Type English, Spanish or Czech and each word’s syllables alternate between ink and blue, so banana, gracias and Babička each read as visible chunks, restarting at every word. Spanish and Czech follow spelling rules the font can check as it goes — diphthongs like ia and ou, hiatus like po-e-ta and rí-o, digraphs ll/ch/rr that never split, syllable-forming r and l in Petr and Brno. English spelling hides its boundaries (silent e, ea/oa/ee/oo, cam-el but ca-ble), so the font carries a dictionary of 1,923 common English words with syllables marked by hand, plus 221 Czech exceptions where ia/ie/io stay separate (Ma-ri-e, his-to-ri-e); English words not in the dictionary fall back to the same rules, which get many right and approximate the rest.",
+  "limits": "English is a 1,923-word dictionary (British spellings) plus approximate rules for the rest — unknown ea/oa/ee/oo and silent-e words may split wrongly, dictionary words need a following space or punctuation to match, and lowercase at the very start of a text or ALL-CAPS uses the rules. Homographs follow English (radio = ra-di-o, not Spanish ra-dio; piano = pi-a-no, not pia-no). Czech ia/ie/io words not in the exception list colour Spanish-style; colour resets every word.",
+  "sample": "Banana, syllable,\nBeautiful day.\nMañana, gracias,\nfamilia feliz.\nBabička, Petr\nběží do parku.",
+  "keywords": "english spanish czech syllables reading"
  },
  {
   "slug": "falsefriends",
@@ -103,10 +103,10 @@
   "name": "Gender",
   "group": "Language learners",
   "tech": "Colour",
-  "desc": "German articles coloured by gender: der blue, die red, das green (fixed per form).",
-  "how": "Type a German article and it colours by gender: der blue, die red, das green. The font has a short list of twelve article forms, each with one fixed colour baked in. German reuses some forms for other genders and cases, and the font cannot tell those apart, so the colour is a memory aid, not a grammar check.",
-  "limits": "Only 12 article forms, each with one fixed colour even where German reuses it for another gender or case.",
-  "sample": "Der Mann und die Frau sehen das Kind.",
+  "desc": "Articles coloured by gender (masc blue, fem red, neut green): German, Spanish, French, Italian, Czech and Dutch forms, fixed per form.",
+  "how": "Type an article and it colours by gender: masculine blue, feminine red, neuter green. The font has a short list of 28 forms — German der/die/das and friends, Spanish el/la/los/las/un/una, French le/la/les/un/une, Italian il/lo/gli/la/un/una, Czech ten/ta/to and Dutch het. It cannot tell which language or noun you mean, and some forms serve other genders or cases, so the colour is a memory aid, not a grammar check. Dutch de is deliberately excluded: it is also the Spanish/French/Italian preposition.",
+  "limits": "Only 28 article forms, each with one fixed colour even where a form serves another gender, case or language (les, le, to); Dutch de is left out.",
+  "sample": "El hombre y la mujer, le chat et la maison, ten pes a ta kočka.",
   "keywords": "german articles der die das"
  },
  {
@@ -137,7 +137,7 @@
   "group": "Language learners",
   "tech": "Annotation",
   "desc": "Czech-style respelling above tricky English words.",
-  "how": "Type a tricky English word like though, through or island and a rough Czech-style respelling appears in small type above it. Each of the eighty listed words has its respelling drawn into a twin shape of its first letter, so the note floats over the word without changing the text underneath. It is a pronunciation hint, not a dictionary transcription.",
+  "how": "1. Type a tricky English word, like though, through or island.\n2. A rough Czech-style respelling appears in small type above it.\n3. Each of the 80 listed words has its respelling drawn into a twin of its first letter.\n4. Unlisted words and inflections show nothing, and a lowercase word at the start of the text does not match.",
   "limits": "Only 80 words with one rough Czech respelling each, no inflections, and a lowercase word at text start does not match.",
   "sample": "Though, through, enough,\n island.",
   "keywords": "english pronunciation respelling"
@@ -169,10 +169,10 @@
   "name": "Minimal",
   "group": "Language learners",
   "tech": "Colour",
-  "desc": "Minimal pairs: short i orange, long ee/ea blue (ship/sheep).",
-  "how": "Type ship next to sheep and the short i turns orange while the long ee turns blue, making the sound difference visible. Only ten word pairs are listed, each with its pronunciation fixed in advance. That means words like read and live, which can be said two ways, always show the one listed reading.",
-  "limits": "Only 10 word pairs, always with the listed pronunciation, so read and live are fixed one way.",
-  "sample": "ship / sheep    sit / seat",
+  "desc": "Minimal pairs: short vowel orange, long vowel blue (ship/sheep, byt/být).",
+  "how": "Type ship next to sheep and the short i turns orange while the long ee turns blue, making the sound difference visible; Czech byt/být, dal/dál and pas/pás colour the short vowel orange and the long vowel blue the same way. Only thirteen word pairs are listed (ten English, three Czech), each with its pronunciation fixed in advance. That means words like read and live, which can be said two ways, always show the one listed reading.",
+  "limits": "Only 13 word pairs (10 English, 3 Czech), always with the listed pronunciation, so read and live are fixed one way.",
+  "sample": "byt / být    dal / dál\npas / pás    ship / sheep",
   "keywords": "pronunciation pairs listening"
  },
  {
@@ -181,7 +181,7 @@
   "group": "Language learners",
   "tech": "Annotation",
   "desc": "Czech translation appears above the English word.",
-  "how": "Type a simple English word, then a space, and its Czech translation appears in small type above it. The font is a four-hundred-word dictionary: each listed word has a twin first letter carrying its translation, and the note shows once a following space or punctuation confirms the word has ended. Inflected forms and phrases are not in the dictionary.",
+  "how": "1. Type a simple English word, then a space or punctuation.\n2. Its Czech translation appears in small type above it.\n3. The font is a 400-word dictionary, with each translation carried by a twin of the first letter.\n4. Inflected forms and phrases are not in the dictionary and show nothing.",
   "limits": "Only a 400-word dictionary, lowercase or Capitalised, no inflections or phrases, shown once a trailing boundary is typed.",
   "sample": "hello world cat dog house ",
   "keywords": "english czech dictionary"
@@ -192,7 +192,7 @@
   "group": "Numbers & maths",
   "tech": "Colour",
   "desc": "Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column.",
-  "how": "Type a sum with a guessed answer, like 7 + 5 = 12, and the answer is red while it is wrong and green when it is right. The font itself checks the arithmetic: every fact is precomputed into its rules, including multiplying a long number by a single digit, which it verifies column by column using invisible state carried from digit to digit. Change any digit and the verdict updates as you type.",
+  "how": "1. Type a sum with a guessed answer, like 7 + 5 = 12.\n2. The answer is red while it is wrong and green when it is right.\n3. The font checks the arithmetic itself, including a long number multiplied by a single digit, verified column by column.\n4. Change any digit and the verdict updates as you type.\n5. Larger sums need full spaces and the letter x for multiplication, or the answer stays red.",
   "limits": "Facts cover + and − with operands 0–20, × 0–12 and exact ÷, spaced or unspaced; larger +/− need full spaces, a single-digit operand against up to 5 digits and an answer the same length as the large operand, one digit longer (+) or one digit shorter (−); larger × needs full spaces, the letter x, a single-digit multiplier against 2–5 digits (either side) and an answer the same length as the large operand or one digit longer (or a single 0). Glued 259+7=266 and 1508x9=13572, and * and × at that size, stay red.",
   "sample": "7 + 5 = 12\n1508 x 9 = 13572\n9 x 8 = 71",
   "keywords": "arithmetic sums correct"
@@ -247,9 +247,9 @@
   "group": "Numbers & maths",
   "tech": "Annotation",
   "desc": "Scientific notation appears above small decimals and long round numbers, negatives included.",
-  "how": "Type a small decimal like 0.00042 or a long round number like 4200000, then a space, and its scientific notation appears above it. Every supported shape is precomputed and stored in the font, seven hundred and fifty-seven of them, and the note rides on a twin of the first character. Shapes outside that table simply show nothing.",
+  "how": "1. Type a small decimal like 0.00042 or a long round number like 4200000, then a space.\n2. Its scientific notation appears above it.\n3. All 757 supported shapes, with 1–2 significant digits, are precomputed in the font.\n4. A leading minus is included, but shapes outside the table show nothing.",
   "limits": "Only 757 enumerated shapes with 1–2 significant digits; 4200000.5 still annotates. A leading minus at a boundary is included, but 3-4200000 reads as a range.",
-  "sample": "0.00042  -4200000 ",
+  "sample": "0.00042  -420000.",
   "keywords": "exponent notation"
  },
  {
@@ -258,9 +258,9 @@
   "group": "Numbers & maths",
   "tech": "Annotation",
   "desc": "SI-scaled value above: 1500 m shows 1.5 km, -1500 m shows -1.5 km.",
-  "how": "Type a quantity like 1500 m, then a space, and the scaled value 1.5 km appears above it. The conversions are precomputed for round numbers in six units, plus bare k, M and G forms, and each answer is drawn into a twin shape that floats over the typed text. A leading minus is included when it starts the quantity.",
+  "how": "1. Type a quantity like 1500 m, then a space.\n2. The scaled value, 1.5 km, appears above it.\n3. Conversions for round numbers in six units, plus bare k, M and G forms, are precomputed.\n4. A leading minus is included when it starts the quantity.",
   "limits": "Only round shapes for 6 unit conversions (m, g, ml, mm, W, cm, space required) plus bare k, M and G forms; a leading minus at a boundary is included.",
-  "sample": "-1500 m  500 ml  12000 ",
+  "sample": "-1500 m  500 ml  12000.",
   "keywords": "si units kilo mega"
  },
  {
@@ -269,9 +269,9 @@
   "group": "Numbers & maths",
   "tech": "Annotation",
   "desc": "Fraction and decimal shown above each other, both ways, negatives included.",
-  "how": "Type a fraction like 1/2 and its decimal 0.5 appears above it; type the decimal and the fraction appears instead. Only a small table is built in: proper fractions with denominators 2, 3, 4, 5, 8 and 10, and fifteen exact decimals going the other way. Each answer is pre-drawn over a twin of the first character, negatives included.",
+  "how": "1. Type a fraction like 1/2, and its decimal 0.5 appears above it.\n2. Type the decimal instead, and the fraction appears above it.\n3. Only proper fractions with denominators 2, 3, 4, 5, 8 and 10, and 15 exact decimals the other way, are built in.\n4. A leading minus is included in the answer.",
   "limits": "Only proper fractions with denominators 2, 3, 4, 5, 8 and 10 and 15 exact reverse decimals; a leading minus at a boundary is included.",
-  "sample": "1/2  -1/3  0.5  -0.125 ",
+  "sample": "1/2  -1/3  0.5  -0.125.",
   "keywords": "fraction decimal convert"
  },
  {
@@ -280,9 +280,9 @@
   "group": "Numbers & maths",
   "tech": "Annotation",
   "desc": "Simplifiable ratios orange with simplified form above; simplest green. A leading minus is kept: -6:9 shows -2:3.",
-  "how": "Type a ratio like 10:15 and it turns orange with its simplified form 2:3 above; a ratio already in simplest form turns green. Every pair of parts from 1 to 20 is precomputed in the font, so the simplification is a lookup, not a calculation. Clock times like 9:12 match the same shape and flag as ratios too.",
+  "how": "1. Type a ratio like 10:15, with no spaces around the colon.\n2. It turns orange, with its simplified form 2:3 above it.\n3. A ratio already in simplest form turns green instead.\n4. Every pair of parts from 1 to 20 is precomputed, so clock times like 9:12 flag as ratios too.",
   "limits": "Only parts 1–20 with no spaces around the colon, so clock times like 9:12 flag as ratios too. Minus only before the first part.",
-  "sample": "-6:9 and 10:15 and -2:3 ",
+  "sample": "-6:9 and 10:15 and -2:3.",
   "keywords": "simplify proportion"
  },
  {
@@ -291,7 +291,7 @@
   "group": "Numbers & maths",
   "tech": "Annotation",
   "desc": "Progress bar under integer percents; overflow past 100% taller and red.",
-  "how": "Type an integer percent like 87% and a progress bar grows underneath it, filling as the number rises. Each value has its bar pre-drawn into a twin shape, and past one hundred percent the bar turns taller and red to show the overflow. Decimal percents and negative percents get no bar.",
+  "how": "1. Type an integer percent like 87%.\n2. A progress bar grows underneath it, filling as the number rises.\n3. Each value has its bar pre-drawn into a twin shape.\n4. Past 100% the bar turns taller and red; decimal and negative percents get no bar.",
   "limits": "Integer percents only; a negative percent gets no bar.",
   "sample": "5% 25% 50% 87% 100% 150%",
   "keywords": "percent progress bar"
@@ -302,9 +302,9 @@
   "group": "Numbers & maths",
   "tech": "Annotation",
   "desc": "Hex and binary literals show their decimal value above, negatives included: -0xFF shows =-255.",
-  "how": "Type a hex or binary literal like 0xFF or 0b1010, then a space, and its decimal value appears above it. Every value in range is precomputed: hex up to 0xFF and binary up to eight bits, with a leading minus honoured. The answer floats over a twin of the first character, and the typed text never changes.",
+  "how": "1. Type a hex or binary literal like 0xFF or 0b1010, then a space.\n2. Its decimal value appears above it.\n3. Hex up to 0xFF and binary up to eight bits are precomputed, with a leading minus honoured.\n4. The typed text never changes, and octal or suffixed forms show nothing.",
   "limits": "Hex only up to 0xFF and binary up to 8 bits, needing a trailing boundary; no octal or suffix. A leading minus at a boundary is included (-0x0 still shows =0).",
-  "sample": "-0xFF 0x10 -0b1010 0b1111 ",
+  "sample": "-0xFF 0x10 -0b1010 0b1111.",
   "keywords": "hex binary developer"
  },
  {
@@ -313,7 +313,7 @@
   "group": "Numbers & maths",
   "tech": "Colour",
   "desc": "Real Luhn check for any 13–19 digit card number: final digit green if the checksum passes, red if it fails.",
-  "how": "Type a card number and the final digit turns green if the number passes the Luhn checksum, red if it fails. This is a real check, not a lookup: invisible state twins carry the running checksum from digit to digit, doubling alternate digits as the Luhn rule requires, and the last digit shows the verdict. Green only means the digits are consistent, not that the card exists.",
+  "how": "1. Type a 13–19 digit card number standing on its own, plain or in a usual grouped layout.\n2. The final digit turns green if the number passes the Luhn checksum, red if it fails.\n3. Invisible state carries the running checksum from digit to digit, doubling alternate digits as Luhn requires.\n4. Green only means the digits are consistent, not that the card exists.",
   "limits": "The number must stand alone — not glued to letters or digits, and not next to a digit plus a space, so separate numbers with a newline or punctuation. Grouped forms only in the usual layouts (4-4-4-4, Amex 4-6-5, Diners 4-6-4, 4-4-4-1, 4-4-4-4-1/2/3); no hyphens. Luhn only: no IBAN mod-97 check, and green does not mean the card exists.",
   "sample": "4242 4242 4242 4242\n4242 4242 4242 4241\n378282246310005",
   "keywords": "luhn card iban validation"
@@ -346,7 +346,7 @@
   "group": "Numbers & maths",
   "tech": "Annotation",
   "desc": "Digits render as a linear bar chart.",
-  "how": "Type a string of digits and each digit becomes a bar above itself, so 11235813 draws a little bar chart of the sequence. Every digit has a twin shape carrying a bar of its height, swapped in automatically. Each digit is its own bar, so 100 is three bars, not a value of one hundred, and there is no axis or scale.",
+  "how": "1. Type a string of digits, like 11235813.\n2. Each digit becomes a bar above itself, drawing a little bar chart of the sequence.\n3. Every digit has a twin shape carrying a bar of its height.\n4. Each digit is its own bar, so 100 is three bars, not a value of 100, and there is no axis or scale.",
   "limits": "Each single digit 0–9 is its own bar, so 100 is three bars, not a value of 100; no axis or scale.",
   "sample": "0123456789 11235813",
   "keywords": "bar chart data"
@@ -357,7 +357,7 @@
   "group": "Numbers & maths",
   "tech": "Annotation",
   "desc": "Digit sequences render as a sparkline.",
-  "how": "Type a string of digits and a sparkline threads above them, rising and falling with each digit. Each digit's twin shape carries one segment of the line at its height, and neighbouring segments join up. Values are not scaled to fit, and a decimal point or minus breaks the line.",
+  "how": "1. Type a string of digits, like 1357924680.\n2. A sparkline threads above them, rising and falling with each digit.\n3. Each digit carries one segment of the line at its height, and neighbouring segments join up.\n4. Values are not scaled to fit, and a decimal point or minus breaks the line.",
   "limits": "Each digit 0–9 is one point with no normalisation; a decimal point or minus breaks the line.",
   "sample": "1357924680 1123581321",
   "keywords": "sparkline data"
@@ -368,7 +368,7 @@
   "group": "Numbers & maths",
   "tech": "Annotation",
   "desc": "Digit sequences render as a filled area chart.",
-  "how": "Type a string of digits and a filled area chart grows above them, its top edge following each digit's height. Every digit has a twin shape carrying its slice of the filled area, and the slices sit side by side to form the chart. A decimal point or minus breaks the fill, and heights are never rescaled.",
+  "how": "1. Type a string of digits, like 1357924680.\n2. A filled area chart grows above them, its top edge following each digit's height.\n3. Every digit carries its slice of the filled area, and the slices sit side by side.\n4. Heights are never rescaled, and a decimal point or minus breaks the fill.",
   "limits": "Each digit 0–9 is one point with no normalisation; a decimal point or minus breaks the fill.",
   "sample": "1357924680 1123581321",
   "keywords": "area chart data"
@@ -400,10 +400,10 @@
   "name": "Proof",
   "group": "Writing & proofing",
   "tech": "Colour",
-  "desc": "Doubled words, mixed decimal separators and spacing slips flag red.",
-  "how": "Type text with a doubled word, mixed decimal separators like 1.234,56, or spacing slips, and the problem spots flag red. The doubled-word check covers twelve common words, matched as whole words by the font's rules, and the separator check recognises that one number shape. Anything outside those patterns passes silently, so it is a nudge, not a proofreader.",
-  "limits": "The doubled-word check covers only 12 words, and mixed separators only in 1.234,56-style shapes.",
-  "sample": "Se se to to stalo. Cena 1.234,56 Kč.",
+  "desc": "Doubled words (CZ/EN/DE/ES/FR), mixed decimal separators and spacing slips flag red.",
+  "how": "Type text with a doubled word, mixed decimal separators like 1.234,56, or spacing slips, and the problem spots flag red. The doubled-word check covers 23 common words in Czech, English, German, Spanish and French (der/die/das/und/ist, el/la/de/en, le/la/de/et and the original twelve), matched as whole words by the font’s rules, and the separator check recognises that one number shape. Anything outside those patterns passes silently, so it is a nudge, not a proofreader.",
+  "limits": "The doubled-word check covers only 23 words, and a few doubles can be grammatical (German die die, French en en, sung la la); mixed separators only in 1.234,56-style shapes.",
+  "sample": "the the cat, der der Hund",
   "keywords": "proofreading doubled words"
  },
  {
@@ -435,7 +435,7 @@
   "tech": "Glyphs",
   "desc": "Emails, phones, long digit runs and titled names render as black bars. Visual only.",
   "how": "Type an email address, a phone number, a long digit run or a titled name and it renders as a black bar. The rules recognise those shapes from their characters alone and swap every character for a bar twin of matching width. It is visual only: the real text is still there underneath, and shapes like spaced eight-digit numbers slip through.",
-  "limits": "Emails need a dot and TLD, names need a title, and spaced 8-digit numbers are missed while 400 000 000 Kč is barred as phone-like.",
+  "limits": "Emails need a dot and TLD, names need a title (Mr/Mrs/Ms, Pan/Paní, Herr/Frau, Sr./Sra., M./Mme), and spaced 8-digit numbers are missed while 400 000 000 Kč is barred as phone-like.",
   "sample": "Kontakt: jan.novak@example.cz, tel +420 777 123 456",
   "keywords": "privacy black bars email phone"
  },
@@ -444,10 +444,10 @@
   "name": "Legal",
   "group": "Writing & proofing",
   "tech": "Colour",
-  "desc": "Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten).",
-  "how": "Type a contract clause and defined terms turn blue, shall and will are told apart by colour, clause numbers are marked, and a word-versus-digit mismatch like five (6) flags. The checks are pattern lists in the font: number words one to ten in English plus eleven Czech forms, compared against the digit in brackets. Only shall and will get the modal-verb treatment.",
-  "limits": "The word/digit check covers only one–ten in English and 11 Czech forms, and only shall and will are distinguished.",
-  "sample": "1.1 „Supplier“ shall\ndeliver five (6) copies.",
+  "desc": "Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten in EN/CZ/DE/ES/FR).",
+  "how": "Type a contract clause and defined terms turn blue, shall and will are told apart by colour, clause numbers are marked, and a word-versus-digit mismatch like five (6) flags. The checks are pattern lists in the font: number words one to ten in English, Czech, German, Spanish and French, compared against the digit in brackets. Only shall and will get the modal-verb treatment.",
+  "limits": "The word/digit check covers only one–ten in English, Czech, German, Spanish and French, and only shall and will are distinguished.",
+  "sample": "1.1 „Supplier“ shall deliver\nfünf (6), cinco (5), quatre (4).",
   "keywords": "contract clauses shall"
  },
  {
@@ -478,9 +478,9 @@
   "group": "Writing & proofing",
   "tech": "Colour",
   "desc": "Lab values green in range, red out of range (fixed demo ranges).",
-  "how": "Type a lab value like glucose 4,8 mmol/l or CRP 48 mg/l and it colours green when inside the demo range, red when outside. Four substances have fixed ranges baked into the font, and the unit decides which range applies. Any value in g/l or mg/l is judged as haemoglobin or CRP, so this is a demonstration, never a medical tool.",
-  "limits": "Only 4 analytes with fixed demo ranges; any g/l or mg/l value is judged as haemoglobin or CRP.",
-  "sample": "Glukóza 4,8 mmol/l\nglukóza 7,2 mmol/l\nCRP 48 mg/l",
+  "how": "Type a lab value like glucose 4,8 mmol/l or CRP 48 mg/l and it colours green when inside the demo range, red when outside. Four substances have fixed ranges baked into the font, and the unit decides which range applies. Glucose and cholesterol labels are recognised in Czech, English, German, Spanish and French (Glukose, glucosa, Cholesterin, colesterol, cholestérol); Hämoglobin colours from its g/l unit like haemoglobin. Any value in g/l or mg/l is judged as haemoglobin or CRP, so this is a demonstration, never a medical tool.",
+  "limits": "Only 4 analytes with fixed demo ranges; glucose/cholesterol need a listed label (CZ/EN/DE/ES/FR spellings), and any g/l or mg/l value is judged as haemoglobin or CRP.",
+  "sample": "Glukose 4,8 mmol/l\ncholestérol 6,1 mmol/l\nHämoglobin 145 g/l",
   "keywords": "lab glucose crp health"
  },
  {
@@ -489,7 +489,7 @@
   "group": "Writing & proofing",
   "tech": "Glyphs",
   "desc": "Algebraic notation renders as drawn figurines; castling, captures and checks marked.",
-  "how": "Type chess notation like Nf3, d5 or O-O and the piece letters become drawn figurines, with captures, checks and castling marked. English and Czech piece letters before a square are recognised and swapped for picture twins. Pawn moves get no figurine, and whether a move is legal is never checked.",
+  "how": "1. Type chess notation like Nf3, d5 or O-O.\n2. The piece letters become drawn figurines, with captures, checks and castling marked.\n3. English and Czech piece letters before a square are recognised and swapped for picture twins.\n4. Pawn moves get no figurine, and whether a move is legal is never checked.",
   "limits": "Only English and Czech piece letters before a square; pawn moves get no figurine and move legality is never checked.",
   "sample": "Nf3 d5 2. c4 e6 3. Nc3 Nf6 O-O",
   "keywords": "chess notation figurines"
@@ -511,7 +511,7 @@
   "group": "Writing & proofing",
   "tech": "Annotation",
   "desc": "Imperial values show a raised metric equivalent.",
-  "how": "Type an imperial value like 6 ft, 12 in or 72°F, then a space, and its metric equivalent appears raised above it. Only twenty-eight value-and-unit pairs are built in, each conversion precomputed and drawn over a twin of the first character. Values outside that small table show nothing.",
+  "how": "1. Type an imperial value like 6 ft, 12 in or 72°F, then a space.\n2. Its metric equivalent appears raised above it.\n3. Only 28 value-and-unit pairs are built in, each conversion precomputed.\n4. Values outside that small table show nothing.",
   "limits": "Only 28 value-and-unit entries: 1–12 ft, a few in, mi and lb values, and 32, 68, 72 and 100 °F.",
   "sample": "6 ft, 12 in, 5 mi,\n10 lb, 72°F ",
   "keywords": "imperial metric convert"
@@ -543,10 +543,10 @@
   "name": "Colour",
   "group": "Colour",
   "tech": "Annotation",
-  "desc": "Web-safe rgb/#hex/cmyk or a lowercase colour name recolours itself, conversions above.",
-  "how": "Type a colour value like #336699, rgb(255,0,153) or the name orange, then a space, and the text recolours itself in that colour with the other formats listed above. Only the two hundred and sixteen web-safe colours are built in, each one precomputed with its conversions, plus twenty-eight lowercase colour names. The exact spelling matters, so near-misses stay plain.",
-  "limits": "Only the 216 web-safe colours (channel steps of 51) in exact rgb(), cmyk() or #hex spelling, plus 28 lowercase named colours.",
-  "sample": "#336699 \nrgb(255,0,153) \norange ",
+  "desc": "Web-safe rgb/#hex/cmyk or a lowercase colour name — English or Czech — recolours itself, conversions above.",
+  "how": "1. Type a colour value like #336699 or rgb(255,0,153), or a lowercase name like orange, then a space.\n2. The text recolours itself in that colour, with the other formats listed above.\n3. Only the 216 web-safe colours, in exact spelling, plus 42 lowercase colour names (28 English, 14 Czech like červená and modrá) are built in.\n4. Near-misses in spelling stay plain.",
+  "limits": "Only the 216 web-safe colours (channel steps of 51) in exact rgb(), cmyk() or #hex spelling, plus 42 lowercase named colours (28 English, 14 Czech).",
+  "sample": "#336699 \nrgb(255,0,153) \nčervená ",
   "keywords": "rgb hex cmyk convert swatch"
  },
  {
@@ -621,7 +621,7 @@
   "group": "Science",
   "tech": "Annotation",
   "desc": "Element symbols coloured by group with atomic number above; formulas chain.",
-  "how": "Type a chemical formula like H2O, NaCl or C6H12O6 and each element symbol colours by its group, with its atomic number small above it. Thirty-nine symbols are listed and matched case-sensitively, so the chain of symbols in a formula colours one after another. Ordinary words that happen to spell a symbol, like He or Be, colour too.",
+  "how": "1. Type a chemical formula like H2O, NaCl or C6H12O6.\n2. Each element symbol colours by its group, with its atomic number small above it.\n3. The 39 listed symbols are matched case-sensitively and chain through a formula one after another.\n4. Ordinary words that spell a symbol, like He or Be, colour too.",
   "limits": "Only 39 listed symbols, case-sensitive; symbol-words like He and Be colour, and NASA colours its N.",
   "sample": "H2O NaCl C6H12O6 Fe Au",
   "keywords": "chemistry periodic table elements formula"
@@ -642,10 +642,10 @@
   "name": "Morse",
   "group": "Science",
   "tech": "Glyphs",
-  "desc": "Morse dot/dash pattern in blue above every letter, always on.",
-  "how": "Type letters and the Morse dot-dash pattern for each one appears in blue above it, always on. Every letter a to z has a twin shape carrying its pattern, swapped in automatically as you type. Digits, punctuation and accented letters have no pattern and stay plain.",
-  "limits": "Letters a–z only; no digits, punctuation or accented letters.",
-  "sample": "sos help radio",
+  "desc": "Morse dot/dash pattern in blue above every letter, digit, . , ? and ä ö ü ß ñ, always on.",
+  "how": "1. Type letters and digits, like sos 123 radio.\n2. The Morse dot-dash pattern for each character appears in blue above it, always on.\n3. Letters a to z, digits 0 to 9, . , ? and ä ö ü ß ñ (with capitals) each have a twin shape carrying the ITU pattern.\n4. Other punctuation and accented letters have no pattern and stay plain.",
+  "limits": "Only a–z, 0–9, . , ? and ä ö ü ß ñ; five- and six-symbol codes are squeezed to the glyph width, so the pattern over . and , is small.",
+  "sample": "sos 123 help radio",
   "keywords": "morse code dots dashes radio alphabet"
  },
  {
@@ -654,7 +654,7 @@
   "group": "Science",
   "tech": "Glyphs",
   "desc": "Braille 2x3 cell above every letter: raised dots ink, empty pale.",
-  "how": "Type letters and a Braille cell appears above each one, raised dots in ink and empty positions pale. Each letter a to z has a twin shape carrying its two-by-three cell from the English Braille alphabet. Digits, contractions, accented letters and the capital sign are not included.",
+  "how": "1. Type letters, like braille reads.\n2. A Braille cell appears above each one, raised dots in ink and empty positions pale.\n3. Each letter a to z carries its two-by-three cell from the English Braille alphabet.\n4. Digits, contractions, accented letters and the capital sign are not included.",
   "limits": "English a–z cells only; no digits, contractions, accented letters or capital sign.",
   "sample": "braille reads",
   "keywords": "braille dots tactile alphabet blind"
@@ -665,7 +665,7 @@
   "group": "Science",
   "tech": "Annotation",
   "desc": "2026-2027 full/new/quarter moon dates show a phase disc above the date (approx dates).",
-  "how": "Type a date in 2026 or 2027 when the moon is full, new or at a quarter, then a space, and a small phase disc appears above the date. Ninety-nine exact phase dates are built into the font as a table, each with its disc pre-drawn. Neighbouring days show nothing, and the dates are approximate.",
+  "how": "1. Type a 2026 or 2027 date when the moon is full, new or at a quarter, then a space.\n2. A small phase disc appears above the date.\n3. The 99 exact phase dates are built into the font as a table, each disc pre-drawn.\n4. Neighbouring days show nothing, and the dates are approximate.",
   "limits": "Only 99 exact phase dates in 2026–2027, phase day only; neighbouring days show nothing.",
   "sample": "2026-01-03, 2026-01-18,\n2026-01-25 ",
   "keywords": "moon phase full new quarter calendar date"
@@ -676,7 +676,7 @@
   "group": "Everyday converters",
   "tech": "Annotation",
   "desc": "EU shoe size (36-48, halves too) shows men's US/UK equivalents above.",
-  "how": "Type an EU shoe size like EU 42 or EU42.5, then a space, and the men's US and UK equivalents appear above it. Sizes from 36 to 48, halves included, are precomputed from a generic men's formula and drawn over a twin of the first character. Real brands vary, so the answer can be half a size off.",
+  "how": "1. Type an EU shoe size like EU 42 or EU42.5, then a space.\n2. The men's US and UK equivalents appear above it.\n3. Sizes 36 to 48, halves included, are precomputed from a generic men's formula.\n4. Real brands vary, so the answer can be half a size off.",
   "limits": "Only the EU42 or EU 42 form, with a generic men’s formula that can be half a size off by brand.",
   "sample": "EU 42, EU42.5, EU 45 ",
   "keywords": "shoe size eu us uk convert trainers"
@@ -687,7 +687,7 @@
   "group": "Everyday converters",
   "tech": "Annotation",
   "desc": "Resolution shows its aspect ratio above: 1920x1080 -> 16:9.",
-  "how": "Type a resolution like 1920x1080, then a space, and its aspect ratio 16:9 appears above it. Thirty-seven named resolutions plus exact multiples of thirteen ratios are precomputed in the font. Other sizes, spaces around the x, or a capital X show nothing.",
+  "how": "1. Type a resolution like 1920x1080, then a space.\n2. Its aspect ratio, 16:9, appears above it.\n3. Thirty-seven named resolutions plus exact multiples of 13 ratios are precomputed.\n4. Other sizes, spaces around the x, or a capital X show nothing.",
   "limits": "Only 37 named resolutions plus exact multiples of 13 ratios; other sizes, spaces around x and capital X show nothing.",
   "sample": "1920x1080 1024x768 ",
   "keywords": "resolution screen ratio 16:9 video image"
@@ -698,7 +698,7 @@
   "group": "Everyday converters",
   "tech": "Annotation",
   "desc": "Paper size shows millimetres above: A4 -> 210x297 mm.",
-  "how": "Type a paper size like A4, A3, Letter or Legal, then a space, and its size in millimetres appears above it. Fourteen sizes are built in as a table, each answer pre-drawn over a twin of the first character. Lowercase letter and legal, and sizes like A7 or DL, do not trigger.",
+  "how": "1. Type a paper size like A4, A3, Letter or Legal, then a space.\n2. Its size in millimetres appears above it.\n3. Fourteen sizes are built in as a table, each answer pre-drawn.\n4. Lowercase letter and legal, and sizes like A7 or DL, do not trigger.",
   "limits": "Only 14 sizes; lowercase letter and legal and sizes like A7, B6, DL and C5 do not trigger.",
   "sample": "A4    Letter \nA3    Legal ",
   "keywords": "paper size a4 letter print dimensions mm"
@@ -709,7 +709,7 @@
   "group": "Everyday converters",
   "tech": "Annotation",
   "desc": "Pace shows km/h above; heart rate coloured by zone.",
-  "how": "Type a running pace like 5:30/km and your speed in km/h appears above it; type a heart rate like 150 bpm and it colours by training zone. Paces from 3:30 to 7:00 per kilometre in thirty-second steps are precomputed, and heart rates from 80 to 200 use fixed zones. Anything outside those ranges stays plain.",
+  "how": "1. Type a running pace like 5:30/km, and your speed in km/h appears above it.\n2. Type a heart rate like 150 bpm, and it colours by training zone.\n3. Paces from 3:30 to 7:00 per kilometre in 30-second steps are precomputed.\n4. Heart rates from 80 to 200 use fixed zones, and anything outside those ranges stays plain.",
   "limits": "Only paces 3:30–7:00 per km in 30-second steps and heart rates 80–200 bpm in fixed zones.",
   "sample": "5:30/km 150 bpm 185 bpm ",
   "keywords": "running pace speed heart rate bpm zones training"
@@ -720,7 +720,7 @@
   "group": "Everyday converters",
   "tech": "Annotation",
   "desc": "Tempo shows milliseconds per beat and per eighth note above: 120 BPM shows 500 ms · 250.",
-  "how": "Type a tempo like 120 BPM, then a space or punctuation, and the milliseconds per beat and per eighth note appear above it, 500 ms and 250 for 120. Every integer tempo from 40 to 208 is precomputed in the font, and the answer floats over a twin of the first digit. Lowercase bpm works too.",
+  "how": "1. Type a tempo like 120 BPM, then a space or punctuation.\n2. The milliseconds per beat and per eighth note appear above it: 500 ms and 250 for 120.\n3. Every integer tempo from 40 to 208 is precomputed, rounded to the nearest millisecond.\n4. Lowercase bpm works too, and 120bpm without a space also triggers.",
   "limits": "Only 40–208 BPM, every integer, as “120 BPM” or “120bpm” (lowercase bpm too), once a following space or punctuation is typed; milliseconds are rounded to the nearest whole ms.",
   "sample": "72 BPM 120 BPM 174 BPM ",
   "keywords": "music tempo bpm milliseconds delay metronome beat eighth"
@@ -731,7 +731,7 @@
   "group": "Everyday converters",
   "tech": "Annotation",
   "desc": "US recipe quantities show metric above; bare fractions doubled.",
-  "how": "Type a US recipe quantity like 1 cup, 2 tbsp or 350°F, then a space, and the metric equivalent appears above it; a bare fraction like 3/4 shows doubled, for scaling a recipe. Only listed quantities are built in, each conversion precomputed. Decimals, spelled-out units, fluid ounces and gas marks show nothing.",
+  "how": "1. Type a US recipe quantity like 1 cup, 2 tbsp or 350°F, then a space.\n2. The metric equivalent appears above it.\n3. Type a bare fraction like 3/4 instead, and it shows doubled, for scaling a recipe.\n4. Only listed quantities are built in; decimals, spelled-out units, fluid ounces and gas marks show nothing.",
   "limits": "Only enumerated quantities; decimals, spelled-out units, fluid ounces and gas marks show nothing, and any bare fraction doubles.",
   "sample": "1 cup 2 tbsp 350°F 3/4 ",
   "keywords": "cooking cups tablespoons ounces oven fahrenheit conversion"
@@ -742,7 +742,7 @@
   "group": "Everyday converters",
   "tech": "Annotation",
   "desc": "Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored.",
-  "how": "Type a whole-hour time with its zone, like 14:00 CET, and the same moment in EST, PST and JST appears above it. The conversions are precomputed for CET, UTC and GMT source times, using standard time only. Daylight saving is ignored, and crossings into another day get no date marker.",
+  "how": "1. Type a whole-hour time with its zone, like 14:00 CET.\n2. The same moment in EST, PST and JST appears above it.\n3. Conversions for CET, UTC and GMT source times are precomputed, using standard time only.\n4. Daylight saving is ignored, and crossings into another day get no date marker.",
   "limits": "The source zone can only be CET, UTC or GMT, and day-boundary crossings get no date-shift marker.",
   "sample": "Call at 14:00 CET sharp.",
   "keywords": "time zones cet utc est pst jst convert"
@@ -775,7 +775,7 @@
   "group": "Language learners",
   "tech": "Annotation",
   "desc": "Confusable words coloured by set with a meaning hint above: their/there/they're, its/it's, to/too/two.",
-  "how": "Type confusable words like their, there and they're and each colours by its set, with a small meaning hint above it. Eight sets covering eighteen words are listed, and each word's first letter has a twin carrying its hint. The font labels what you typed; it never checks whether you picked the right word.",
+  "how": "1. Type confusable words like their, there and they're.\n2. Each colours by its set, with a small meaning hint above it.\n3. Eight sets covering 18 words are listed, each hint carried by a twin of the first letter.\n4. The font labels what you typed; it never checks whether you picked the right word.",
   "limits": "Only 8 sets, 18 words, no all-caps forms, and it labels what was typed without checking it is the right word.",
   "sample": "Their house is over there; they're home.",
   "keywords": "english spelling grammar confused words"
@@ -841,7 +841,7 @@
   "group": "Typography",
   "tech": "Annotation",
   "desc": "Hex colour pairs show their WCAG contrast verdict and ratio above.",
-  "how": "Type two hex colours like #777777 on #FFFFFF, then a space, and their contrast verdict and ratio appear above. Only thirty-two foreground colours against black or white are built in, sixty-four pairs, each verdict precomputed and drawn over a twin of the first character. Other pairings show nothing.",
+  "how": "1. Type two hex colours like #777777 on #FFFFFF, then a space.\n2. Their contrast verdict and ratio appear above.\n3. Only 32 foreground colours against black or white, 64 pairs, are built in and precomputed.\n4. Other pairings show nothing.",
   "limits": "Only 32 foregrounds against black or white, 64 pairs, with “ on ” or “/” and a trailing boundary.",
   "sample": "#777777 on #FFFFFF \n#555/#FFF ",
   "keywords": "wcag contrast accessibility colour ratio"
@@ -885,8 +885,8 @@
   "group": "Variable axes",
   "tech": "Axis",
   "desc": "Quoted text slants like italic (shear twins); quote marks dim.",
-  "how": "Put text in quotes and the quoted words slant like italic while the quote marks dim. Slanted twin shapes carry the effect across the span, and straight quotes plus Czech and English curly pairs are recognised. Spans cap at thirty-two characters, and single quotes never trigger it.",
-  "limits": "Only straight quotes and Czech or English curly pairs, spans 1–32 chars; single quotes never trigger.",
+  "how": "Put text in quotes and the quoted words slant like italic while the quote marks dim. Slanted twin shapes carry the effect across the span, and straight quotes plus Czech, English, French « » (optional space inside the guillemets) and German ‚ ‘ pairs are recognised. Spans cap at thirty-two characters, and straight single quotes never trigger it.",
+  "limits": "Straight quotes and Czech, English, French « » or German ‚ ‘ curly pairs, spans 1–32 chars; straight single quotes and English ‘ ’ never trigger, and only a plain space counts inside « ».",
   "sample": "Řekl „ahoj světe“ nahlas.",
   "keywords": "quotes italic oblique slant speech variable"
  },
@@ -1006,7 +1006,7 @@
   "group": "Data & tables",
   "tech": "Annotation",
   "desc": "Two-cell spreadsheet: A1=5 B1=3 SUM(A1:B1) evaluates in a pill above.",
-  "how": "Type a tiny spreadsheet, A1=5 B1=3 SUM(A1:B1), then a space, and the result evaluates in a pill above the formula. Only cells A1 and B1 with single-digit values, and SUM or PRODUCT over that range, are built in; every combination is precomputed in the font. Exact capitals and spacing are required, so it is a party trick, not a spreadsheet.",
+  "how": "1. Type a tiny spreadsheet exactly as A1=5 B1=3 SUM(A1:B1), then a space.\n2. The result evaluates in a pill above the formula.\n3. Only cells A1 and B1 with single-digit values, and SUM or PRODUCT over that range, are built in.\n4. Exact capitals and spacing are required, so it is a party trick, not a spreadsheet.",
   "limits": "Only cells A1 and B1 with single-digit values and SUM or PRODUCT over A1:B1, exact caps and spacing.",
   "sample": "A1=5 B1=3 SUM(A1:B1) ",
   "keywords": "spreadsheet cells sum product formula excel"
@@ -1017,7 +1017,7 @@
   "group": "Codes & scanning",
   "tech": "Annotation",
   "desc": "Real scannable QR codes above twelve typed payload words (qr:displaay, qr:wifi...).",
-  "how": "Type one of twelve payload words like qr:displaay, then a space, and a real scannable QR code appears above it. Each code is drawn into the font in advance and rides on a twin of the first character, so the text underneath stays a short word. The text needs to be roughly 72 point or larger for a phone to scan the code.",
+  "how": "1. Type one of the 12 payload words, like qr:displaay, then a space.\n2. A real scannable QR code appears above it.\n3. Each code is drawn into the font in advance, so the text underneath stays a short word.\n4. The text needs to be roughly 72 point or larger for a phone to scan the code.",
   "limits": "Only the 12 exact lowercase payloads with a trailing boundary, and the code needs roughly 72 pt or larger text to scan.",
   "sample": "qr:displaay ",
   "keywords": "qr code scan payload wifi url"
@@ -1028,7 +1028,7 @@
   "group": "Codes & scanning",
   "tech": "Annotation",
   "desc": "Any EAN-13 renders its real barcode above; check digit green when valid, red when not.",
-  "how": "Type any thirteen-digit EAN-13 number with a boundary before and after, and its real barcode renders above it, the check digit green when valid and red when not. The bars are drawn from the digits by the font's rules, each digit carrying its slice of the pattern, and invisible state carries the checksum along. Hyphens and internal spaces are not accepted.",
+  "how": "1. Type any 13-digit EAN-13 number, with a boundary before and after it.\n2. Its real barcode renders above it.\n3. The check digit turns green when valid and red when not, with invisible state carrying the checksum along.\n4. Hyphens and internal spaces are not accepted.",
   "limits": "Any EAN-13 works but needs a boundary character before and after the 13 digits; no UPC, EAN-8, hyphens or internal spaces.",
   "sample": "EAN 5901234123457 ",
   "keywords": "ean barcode check digit scan isbn"
@@ -1039,7 +1039,7 @@
   "group": "Time & place",
   "tech": "Annotation",
   "desc": "Mini month grid above a typed year-month, 2026-01 to 2027-12, weekends tinted.",
-  "how": "Type a year and month like 2026-01, then a space, and a mini month grid appears above it with weekends tinted. The twenty-four months from January 2026 to December 2027 are pre-drawn in the font, each grid riding on a twin of the first digit. There is no today highlight, holidays or week numbers.",
+  "how": "1. Type a year and month like 2026-01, then a space.\n2. A mini month grid appears above it, with weekends tinted.\n3. The 24 months from January 2026 to December 2027 are pre-drawn in the font.\n4. There is no today highlight, holidays or week numbers.",
   "limits": "Only exact YYYY-MM for the 24 months, after a trailing boundary; no today highlight, holidays or week numbers.",
   "sample": "2026-01 ",
   "keywords": "calendar month grid weekends dates"
@@ -1050,7 +1050,7 @@
   "group": "Games & play",
   "tech": "Annotation",
   "desc": "Chess board drawn above a FEN string or fen: code (8 table positions).",
-  "how": "Type fen:start, then a space, and a chess board with the pieces in place is drawn above the text. Eight table positions plus the full start position written out are built in, each board pre-drawn over a twin of the first character. Side to move, castling rights and move counters are not shown.",
+  "how": "1. Type fen:start, then a space.\n2. A chess board with the pieces in place is drawn above the text.\n3. The table positions, plus the full start position written out, are built in and pre-drawn.\n4. Side to move, castling rights and move counters are not shown.",
   "limits": "Only the 8 table positions or the full start FEN verbatim; side to move, castling and counters are not shown.",
   "sample": "fen:start ",
   "keywords": "chess fen board position"
@@ -1061,7 +1061,7 @@
   "group": "Games & play",
   "tech": "Annotation",
   "desc": "Typed notes render on a treble staff above the text; rhythm ignored.",
-  "how": "Type note names separated by spaces, like C D E F G A B c, then a space, and the notes appear on a treble staff above the text. Each note has a twin carrying its notehead at the right height on the staff. Only natural notes in two octaves work, and rhythm, accidentals, rests and chords are ignored.",
+  "how": "1. Type at least two note names separated by spaces, like C D E F G A B c, then a space.\n2. The notes appear on a treble staff above the text.\n3. Each note carries its notehead at the right height on the staff.\n4. Only natural notes in two octaves work; rhythm, accidentals, rests and chords are ignored.",
   "limits": "Only natural notes in octaves 4–5, at least two space-separated; no accidentals, rests, chords or bar lines.",
   "sample": "C D E F G A B c ",
   "keywords": "abc music notation staff notes melody"
@@ -1072,7 +1072,7 @@
   "group": "Games & play",
   "tech": "Glyphs",
   "desc": "9-digit rows in grid cells; duplicate digits in the row flag red.",
-  "how": "Type a nine-digit Sudoku row with a space before and after, and the digits sit in grid cells, duplicates in the row flagging red. The rules compare each digit against the others in its row and swap repeats to red twins. Columns and boxes are never checked, so a clean row can still break the puzzle.",
+  "how": "1. Type a nine-digit Sudoku row with a space before and after it; a row at the start of the text needs a leading space.\n2. The digits sit in grid cells.\n3. Duplicate digits in the row flag red, compared against the others in that row.\n4. Columns and boxes are never checked, so a clean row can still break the puzzle.",
   "limits": "Rows only, columns and boxes unchecked: exactly 9 digits with a boundary before and after, so a row at text start needs a leading space.",
   "sample": " 530070000 \n 112233445 ",
   "keywords": "sudoku grid duplicate row puzzle"
@@ -1083,7 +1083,7 @@
   "group": "Games & play",
   "tech": "Colour",
   "desc": "GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs).",
-  "how": "Type a guess and answer pair like CRANE/SLATE, then a space, and the guess colours green, yellow and grey exactly as in the game. Only twenty table pairs are built in, each colouring precomputed, because the font cannot compare arbitrary words letter by letter. Guess first, answer second, trailing boundary required.",
+  "how": "1. Type a guess and answer pair like CRANE/SLATE, then a space.\n2. The guess colours green, yellow and grey exactly as in the game.\n3. Guess first, answer second: only 20 table pairs are built in, each colouring precomputed.\n4. Any other pair shows nothing, because the font cannot compare arbitrary words letter by letter.",
   "limits": "Only the 20 table pairs, guess first, with a trailing boundary.",
   "sample": " CRANE/SLATE \n SPEED/ERASE ",
   "keywords": "wordle guess answer tiles game"
@@ -1094,7 +1094,7 @@
   "group": "Data & tables",
   "tech": "Annotation",
   "desc": "label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens.",
-  "how": "Type label,number pairs like Jan,10 Feb,40 Mar,70 and columns grow above the numbers on a fixed nought-to-hundred scale. Heights are bucketed by tens and pre-drawn into twin shapes above each number. Integers only, no space after the comma, and any prose word followed by a comma and number will chart too.",
+  "how": "1. Type label,number pairs like Jan,10 Feb,40 Mar,70, with no space after the comma.\n2. Columns grow above the numbers on a fixed 0–100 scale.\n3. Heights are bucketed by tens and pre-drawn above each number.\n4. Integers only, and any prose word followed by a comma and number will chart too.",
   "limits": "Integers only with no space after the comma and letter-only labels; any prose word,number triggers.",
   "sample": "Jan,10 Feb,40 \nMar,70 May,100 ",
   "keywords": "csv bar chart data columns table"
@@ -1105,7 +1105,7 @@
   "group": "Time & place",
   "tech": "Annotation",
   "desc": "Type a city and a dotted world map appears above it, red dot where the city is.",
-  "how": "Type a city name like London, New York or Tokyo, then a space, and a dotted world map appears above it with a red dot where the city is. Twenty-three exact capitalised name forms for twenty-one cities are built in, each map pre-drawn over a twin of the first letter. Unlisted cities show nothing.",
+  "how": "1. Type a city name like London, New York or Tokyo, then a space.\n2. A dotted world map appears above it, with a red dot where the city is.\n3. Twenty-three exact capitalised name forms for 21 cities are built in, each map pre-drawn.\n4. Unlisted cities show nothing.",
   "limits": "Only 23 exact capitalised name forms for 21 cities, after a trailing boundary.",
   "sample": "Praha, London, New York, Tokyo ",
   "keywords": "map city geography world travel"
@@ -1116,7 +1116,7 @@
   "group": "Time & place",
   "tech": "Annotation",
   "desc": "Years plot on a shared 1900-2030 axis above the text, marker snapped to five years.",
-  "how": "Type years like 1969, 1989 and 2026 and each plots a marker on a shared 1900 to 2030 axis above the text, so the gaps between events become visible. Any standalone number in that range reads as a year, and markers snap to the nearest five years. That snap can put a marker up to two years from its true spot.",
+  "how": "1. Type years like 1969, 1989 and 2026.\n2. Each plots a marker on a shared 1900–2030 axis above the text, so the gaps between events show.\n3. Any standalone number in that range reads as a year.\n4. Markers snap to the nearest five years, so one can sit up to two years from its true spot.",
   "limits": "Any standalone number in 1900–2030 plots as a year, snapped to 5 years so up to 2 years off.",
   "sample": "1969 1989 2004 2026 ",
   "keywords": "timeline year history axis dates"
@@ -1127,7 +1127,7 @@
   "group": "Science",
   "tech": "Annotation",
   "desc": "Element symbol summons a mini periodic table above it, its cell highlighted.",
-  "how": "Type an element symbol like H, He, Fe or Au, then a space, and a mini periodic table appears above it with that element's cell highlighted. Thirty-two symbols in exact case are built in, each table pre-drawn over a twin of the first letter. Formulae like Fe2O3 do not trigger it, and there is no f-block row.",
+  "how": "1. Type an element symbol like H, He, Fe or Au, then a space.\n2. A mini periodic table appears above it, with that element's cell highlighted.\n3. Thirty-two symbols in exact case are built in, each table pre-drawn.\n4. Formulae like Fe2O3 do not trigger it, and there is no f-block row.",
   "limits": "Only 32 symbols in exact case with a trailing boundary, so formulae like Fe2O3 do not trigger, and there is no f-block row.",
   "sample": "H He Fe Cu Au ",
   "keywords": "chemistry elements periodic table science"
@@ -1138,8 +1138,8 @@
   "group": "Language learners",
   "tech": "Annotation",
   "desc": "119 known English travel phrases get a Czech gloss above every word, interlinear-style.",
-  "how": "Type one of 119 known English phrases — greetings, directions, food, hotel, emergencies, shopping and transport, like where is the station. — and a Czech gloss appears above every word, interlinear-style. Each phrase is stored whole in the font, with every word's first letter carrying its gloss, shown once a trailing boundary confirms the phrase. Any other wording glosses nothing.",
-  "limits": "Only 119 exact phrases with single spaces, after a trailing boundary; other words never gloss, and a few glosses use the masculine form.",
+  "how": "1. Type one of the 119 known English travel phrases, like where is the station., ending with a boundary.\n2. A Czech gloss appears above every word, interlinear-style.\n3. Each phrase is stored whole in the font, with every word's first letter carrying its gloss.\n4. Any other wording glosses nothing.",
+  "limits": "Only 119 exact phrases with single spaces, first word capitalised or not; other words never gloss, and a few glosses use the masculine form.",
   "sample": "where is the station.\nthe bill please.\nhelp me please.",
   "keywords": "czech english translation gloss phrases travel language"
  },
@@ -1149,7 +1149,7 @@
   "group": "Typography",
   "tech": "Annotation",
   "desc": "A feature list that demonstrates itself: ligature, kerning, tabular, fractions, smallcaps, colour, smart.",
-  "how": "Type feature words like ligature, kerning, tabular, fractions, smallcaps, colour or smart, then a space, and each word demonstrates itself above the text. Eight keyword forms are built in, each demonstration pre-drawn over a twin of the first letter. The fi and AV shown are artwork, not live ligature or kerning.",
+  "how": "1. Type a feature word like ligature, kerning, tabular, fractions, smallcaps, colour or smart, then a space.\n2. The word demonstrates itself above the text.\n3. Eight keyword forms are built in, each demonstration pre-drawn.\n4. The fi and AV shown are artwork, not live ligature or kerning.",
   "limits": "Only 8 keyword forms, and the fi and AV shown are artwork, not live ligature or kerning.",
   "sample": "ligature kerning tabular fractions smallcaps colour smart ",
   "keywords": "specimen features ligature kerning colour meta"
@@ -1160,7 +1160,7 @@
   "group": "Everyday converters",
   "tech": "Annotation",
   "desc": "Pack quantity and price show the unit price above: 500 g 89 Kč -> 178 Kč/kg, 750 ml 59 Kč -> 78,7 Kč/l.",
-  "how": "Type a pack quantity and price like 500 g 89 Kč or 750 ml 59 Kč, then a space, and the unit price appears above: 178 Kč per kilo, 78,7 Kč per litre. Seventeen quantities with listed koruna prices, or whole-euro prices, are precomputed in the font and rounded to a tenth. The exact spaced form is required.",
+  "how": "1. Type a pack quantity and price like 500 g 89 Kč or 750 ml 59 Kč, then a space.\n2. The unit price appears above: 178 Kč per kilo, 78,7 Kč per litre.\n3. Seventeen quantities with listed koruna prices, or whole-euro prices, are precomputed and rounded to a tenth.\n4. The exact spaced form is required.",
   "limits": "Only 17 quantities (100-750 g, 1-2 kg, 250-750 ml, 1-2 l) with 38 listed Kč prices (9-499) or whole-euro prices (1-20, 25, 30 €), exact spaced form with decimal comma, after a trailing boundary; unit price rounded to 0,1.",
   "sample": "500 g 89 Kč  250 g 45 Kč \n750 ml 59 Kč ",
   "keywords": "price per kilo unit price grocery shopping koruna euro kg litre cena srovnání"
@@ -1171,7 +1171,7 @@
   "group": "Everyday converters",
   "tech": "Annotation",
   "desc": "Architectural scale plus a measurement on the drawing shows the real length above: 1:50 4 cm -> 2 m.",
-  "how": "Type an architectural scale and a measurement on the drawing, like 1:50 4 cm, then a space, and the real length, 2 m, appears above. Six scales with whole or half centimetres, or millimetres in five-millimetre steps, are precomputed, scale first. Metres are rounded to the centimetre.",
+  "how": "1. Type an architectural scale and a measurement on the drawing, like 1:50 4 cm, then a space.\n2. The real length, 2 m, appears above.\n3. Six scales with whole or half centimetres, or millimetres in 5 mm steps, are precomputed, scale first.\n4. Metres are rounded to the centimetre.",
   "limits": "Only scales 1:20, 1:25, 1:50, 1:75, 1:100 and 1:200 with whole/half cm (0,5-20) or mm in 5 mm steps to 100, scale first, after a trailing boundary; metres rounded to the centimetre.",
   "sample": "1:50 4 cm  1:20 40 mm \n1:100 7,5 cm ",
   "keywords": "architecture scale plan drawing building metres blueprint měřítko půdorys"
@@ -1182,7 +1182,7 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "A row of 10 Life cells evolves above itself: three generations stacked, green blocks for live cells and faint frames for dead ones, over the typed # and . row.",
-  "how": "Type a row of exactly ten cells, hash for alive and dot for dead, then a space or punctuation, and the row evolves above itself: three generations stacked, green blocks for live cells and faint frames for dead ones. The font itself runs Conway's Game of Life. Invisible state twins remember each cell and its neighbours, and rules applied column by column work out who is born, survives or dies under the real two-dimensional rules, then the next generation, then the next. Only the centre row of each generation is drawn, so cells born above or below the typed row stay hidden even though they affect what happens next.",
+  "how": "1. Type a row of exactly ten cells, # for alive and . for dead, then a space or punctuation.\n2. The row evolves above itself: three generations stacked, green blocks for live cells and faint frames for dead ones.\n3. The font runs Conway's Game of Life itself, with invisible state remembering each cell and its neighbours.\n4. Only the centre row of each generation is drawn, so cells born above or below stay hidden even though they affect what happens next.",
   "limits": "Exactly 10 cells followed by a space or punctuation, and the stack shows only the centre row of each generation, so cells born above or below the typed row are hidden (they still affect later generations). A letter or digit glued to the left blocks it.",
   "sample": "...###.... \n\n ..#####... ",
   "keywords": "game of life conway cells generations blinker automaton simulation"
@@ -1193,7 +1193,7 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "A tiny Brainfuck interpreter in the font: + - > < . on a 2-cell tape, output digits appearing above each dot.",
-  "how": "Type a Brainfuck program using + - > < and dot, then a space or punctuation, and the font itself runs the program: output digits appear in purple above each dot, so ++++ . > ++ . prints 42. There is no app and no script; the interpreter is the font. Invisible state twins carry the whole machine, which of the two tape cells the pointer is on, both cell values and whether anything has run yet, and each command character hands that state to the next command, which swaps to the twin for its new state. Values wrap from 9 to 0, the pointer clamps at the ends of the two-cell tape, programs cap at thirty-two commands, and a leading dot prints nothing.",
+  "how": "1. Type a Brainfuck program using + - > < and . with no spaces, like ++++.>++., then a space or punctuation.\n2. The font runs the program, and output digits appear in purple above each dot, so that example prints 42.\n3. Invisible state carries the whole machine: which of the two tape cells the pointer is on, and both cell values.\n4. Values wrap from 9 to 0, the pointer clamps at the ends, programs cap at 32 commands, and a leading dot prints nothing.",
   "limits": "Only 2 cells holding wrapping digits 0–9, the pointer clamps at both ends of the tape, no loops or input, programs cap at 32 commands and need a following space or punctuation to run; a leading dot, before any other command, prints nothing.",
   "sample": "++++.>++. ++>+++.<. ",
   "keywords": "brainfuck interpreter esolang tape program code turing"
@@ -1204,9 +1204,9 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "English haiku lines count themselves: syllable count above each word, green 5✓/7✓ verdicts, red cross when a line misses.",
-  "how": "Type an English haiku line from common words, ending with punctuation, and each word shows its syllable count above it while the line total is judged: green 5 or 7 with a tick, red cross with the total when it misses. The font cannot count syllables by rule, so it carries a dictionary of about two hundred common words with counts marked by hand. Invisible state twins carry the running total from space to space, adding each word's count as it goes, and totals cap at 8 with a cross. An unknown word breaks its line, which is also how you spot the culprit, and a trailing space only shows a verdict at 5, 7 or 8, so end lines with punctuation.",
-  "limits": "Only ~204 dictionary words count, lowercase or Capitalised and separated by single spaces — an unknown word breaks its line (no counts or verdict after it). Totals cap at 8✗; a trailing space shows a verdict only at 5, 7 or 8, so end a line with punctuation for its verdict (mid-line punctuation is judged as a line end).",
-  "sample": "mist on the river,\nsunlight wakes the sleeping fields,\nsmall birds sing at dawn.\nwind blows too hard.",
+  "how": "1. Type an English haiku line from common words, ending with punctuation.\n2. Each word shows its syllable count above it.\n3. The line total is judged: green 5 or 7 with a tick, or a red cross with the total when it misses.\n4. Only about 204 dictionary words count, and an unknown word breaks its line, which is how you spot the culprit.",
+  "limits": "Only 204 dictionary words count, lowercase or Capitalised, separated by single spaces — an unknown word breaks its line (no counts or verdict after it). A complete word at end of text shows its count but no verdict; totals cap at 8✗, and a trailing space shows a verdict only at 5, 7 or 8, so end a line with punctuation (mid-line punctuation is judged as a line end).",
+  "sample": "mist on the river,\ncaterpillar waterfall,\nbeautiful moonlight.",
   "keywords": "haiku poetry syllables english counting verse"
  },
  {
@@ -1215,8 +1215,8 @@
   "group": "Wild",
   "tech": "Glyphs",
   "desc": "Lowercase text secretly carries the word HELLO in near-identical letter variants; add a question mark and the font confesses its bits.",
-  "how": "Type ordinary lowercase text and it secretly carries the word HELLO: each letter is swapped for a near-identical twin, plain for a 0 bit, a touch heavier and raised for a 1 bit, cycling through HELLO written in five-bit code. Spaces and punctuation advance the pattern but show no bit. Add a question mark and the font confesses: the bit above each letter appears in blue and HELLO floats above the question mark, reaching exactly twenty-four characters back. The hidden word is fixed in the font; only the carrier text is yours, and copying the sentence gives plain text with no payload.",
-  "limits": "Only scoped lowercase letters (a–z plus Czech diacritics) carry and reveal bits — spaces and punctuation advance the pattern but show no bit, and capitals, digits and other unscoped characters restart it. The reveal reaches exactly 24 glyphs back from the question mark, and the hidden word is fixed in the font.",
+  "how": "1. Type ordinary lowercase text, and it secretly carries the word HELLO.\n2. Each letter is swapped for a near-identical twin, plain for a 0 bit and a touch heavier and raised for a 1 bit.\n3. Add a question mark, and the font confesses: the bit above each letter appears in blue and HELLO floats above the question mark.\n4. The reveal reaches exactly 24 characters back, and copying the sentence gives plain text with no payload.",
+  "limits": "Only scoped lowercase letters (a–z plus Czech diacritics) carry and reveal bits — spaces and punctuation advance the pattern but show no bit, and capitals, digits and other unscoped characters restart it. The reveal reaches exactly 24 glyphs back from the question mark, and the hidden word is fixed in the font. Any question mark confesses, even a lone one, and HELLO floats above it however short the carrier text was.",
   "sample": "the forest sleeps?",
   "keywords": "steganography hidden message secret bits encoding"
  },
@@ -1247,10 +1247,10 @@
   "name": "Erosion",
   "group": "Wild",
   "tech": "Axis",
-  "desc": "The word time wears away each time it returns — lighter, paler, jittering apart — until the fifth is barely there.",
+  "desc": "The word time (or Czech čas) wears away each time it returns — lighter, paler, jittering apart — until the fifth is barely there; both share one count.",
   "how": "Type the word time again and again in one line and it wears away each time it returns: lighter, paler, letters jittering apart, until the fifth is barely there. The count caps at five, so a sixth looks like the fifth. Invisible state twins carry the count through the text from word to word, and each occurrence swaps to the next pre-drawn erosion stage. Only the exact forms time and Time count, bounded by space or punctuation on both sides, and a line break, wrapped or forced, resets the count.",
-  "limits": "Only the exact forms time/Time are tracked (times, timed, TIME never count), bounded by space or punctuation on both sides (start of text counts), the count caps at five, and unscoped characters or a line break — wrapped or forced — reset it.",
-  "sample": "Time, time, time, time, time.",
+  "limits": "Only the exact forms time/Time and čas/Čas are tracked (times, timed, TIME, časy, ČAS never count and never reset the count), bounded by space or punctuation on both sides (start and end of text count), the count is shared between the two languages and caps at five, and unscoped characters or a line break — wrapped or forced — reset it.",
+  "sample": "time time time time",
   "keywords": "repetition decay time english weight fading"
  },
  {
@@ -1259,9 +1259,9 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "Type a seed (1–20, maze, labyrinth) and a solvable 9×9 maze appears above it, green entry, red exit.",
-  "how": "Type a seed, a number from 1 to 20 or the word maze or labyrinth, with a boundary before it and a space or punctuation after, and a solvable nine-by-nine maze appears above it, green entry at the top, red exit at the bottom. The twenty-two mazes were generated and checked solvable when the font was built, each seed always drawing the same maze, pre-drawn over a twin of the seed's first character. Seeds typed close together overlap, because a maze is wider than a digit.",
-  "limits": "Only the 22 listed seeds draw (21, 007, Maze, mazes stay plain): a seed needs a following space or punctuation and a boundary on its left too (start of text, a space, or punctuation other than . , / : — glued to a letter or digit it stays plain), and the maze is wider than a digit seed, so seeds typed close together overlap.",
-  "sample": " 7  13  maze ",
+  "how": "1. Type a seed, a number from 1 to 20 or the word maze or labyrinth, with a boundary before it and a space or punctuation after.\n2. A solvable 9×9 maze appears above it, green entry at the top and red exit at the bottom.\n3. The 22 mazes were generated and checked solvable when the font was built, and each seed always draws the same maze.\n4. Seeds typed close together overlap, because a maze is wider than a digit.",
+  "limits": "Only the 22 listed seeds draw (21, 007, Maze, mazes stay plain): a seed glued to a letter or digit stays plain, and 7:30, 7.30 and 1,000 draw nothing, and the maze is wider than a digit seed, so seeds typed close together overlap.",
+  "sample": "7 13 maze ",
   "keywords": "maze labyrinth puzzle seed game"
  },
  {
@@ -1270,7 +1270,7 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "Digits 1–4 bubble-sort themselves above the numbers: one bar row per swap, the swapped pair highlighted orange, and already-sorted 1234 shows a single green row.",
-  "how": "Type the digits 1, 2, 3 and 4 in any order, then a space or punctuation, and they bubble-sort themselves above the numbers: one bar row per swap, the swapped pair highlighted orange, the sorted row on top. Already-sorted 1234 shows a single green row. All twenty-four orders were sorted in advance when the font was built, and the whole stack of rows is pre-drawn over a twin of the first digit. Reverse order 4321 needs six swaps, so its stack grows tall.",
+  "how": "1. Type the digits 1, 2, 3 and 4 in any order, each exactly once, then a space or punctuation.\n2. They bubble-sort themselves above the numbers, one bar row per swap.\n3. The swapped pair is highlighted orange, with the sorted row on top.\n4. Already-sorted 1234 shows a single green row, and reverse order 4321 needs six swaps, so its stack grows tall.",
   "limits": "Only the digits 1, 2, 3, 4 each exactly once, followed by a space or punctuation; a digit or letter glued to the left blocks it, and reverse order 4321 grows a tall 6-row stack that protrudes above the line.",
   "sample": "3142 2413 ",
   "keywords": "bubble sort algorithm bars swaps sorting visualisation numbers"
@@ -1304,7 +1304,7 @@
   "tech": "Colour",
   "desc": "Words char from the edges in — ember first and last letters, near-black centres — and the fire dies word by word into ash grey.",
   "how": "Type a sentence and each word burns in from both ends: the first and last letters glow ember orange with a few sparks, while the centre letters are charred near-black. Word by word the fire dies, the embers dulling through rust to grey, until the sixth word on is uniform ash. A full stop, question or exclamation mark relights the next sentence; it is position, not meaning, so any sentence burns.",
-  "limits": "Only ASCII + Czech letters burn, and a digit or unsupported letter (ä, ß) resets the sentence count; the last word needs trailing punctuation for its final letter to glow; apostrophes and hyphens split a word into two burning pieces; one- and two-letter words are all ember; long sentences stay ash from the sixth word until the next full stop.",
+  "limits": "Only ASCII + Czech letters burn, and a digit or unsupported letter (ä, ß) resets the sentence count; the last word needs a trailing space, punctuation or digit for its final letter to glow (a bare final letter at end of text stays charred); a wrapped or forced line break relights the fire in most engines, so on a narrow screen the ash may never arrive; apostrophes and hyphens split a word into two burning pieces; one- and two-letter words are all ember; long sentences stay ash from the sixth word until the next full stop.",
   "sample": "Fire catches dry timber, flames climb higher, then only grey ash remains.",
   "keywords": "burn fire ember char ash sparks sentence playful"
  },
@@ -1313,10 +1313,10 @@
   "name": "Sprout",
   "group": "Wild",
   "tech": "Glyphs",
-  "desc": "Forty-four English spring and nature words turn green and grow shoots and roots; every other word stays plain.",
-  "how": "Type an ordinary sentence and only the spring words sprout: listed words like spring, rain, seed, tulip and bee turn green, grow a shoot with two leaves from the top of every letter, taller towards the end of the word, and branch brown roots below the baseline. The font carries a fixed list of forty-four words in lowercase, Capitalised and UPPER forms, matched as whole words. Everything unlisted stays plain ink.",
-  "limits": "The list is the whole intelligence: unlisted nature (oak, pond, April) stays plain, listed words sprout in any context (spring the coil included), and mixed case like SpRiNg does not match; a hyphen counts as a boundary but a glued digit blocks it (spring2); roots hang below the baseline, so tight line spacing can clip them.",
-  "sample": "Spring rain, warm sunshine, seeds sprout, tulips bloom.",
+  "desc": "Seventy-four English and Czech spring and nature words turn green and grow shoots and roots; every other word stays plain.",
+  "how": "Type an ordinary sentence and only the spring words sprout: listed words like spring, rain, seed, tulip, bee, jaro, semínko, květ and včela turn green, grow a shoot with two leaves from the top of every letter, taller towards the end of the word, and branch brown roots below the baseline. The font carries a fixed list of seventy-four words — forty-four English, thirty Czech — in lowercase, Capitalised and UPPER forms, matched as whole words. Everything unlisted stays plain ink.",
+  "limits": "The list is the whole intelligence: unlisted nature (oak, pond, April, dub, rybník) stays plain, listed words sprout in any context (spring the coil, list the paper sheet included), and mixed case like SpRiNg or JaRo does not match; a hyphen counts as a boundary but a glued digit blocks it (spring2, les2); roots hang below the baseline, so tight line spacing can clip them.",
+  "sample": "Spring rain, seeds sprout; jaro, semínko, květ, včela.",
   "keywords": "spring sprout nature green leaves roots garden"
  },
  {
@@ -1326,7 +1326,7 @@
   "tech": "Glyphs",
   "desc": "A sentence leans further right with every word as the wind picks up, commas gust, and a full stop calms it back upright.",
   "how": "Type a sentence and it starts upright, then each following word leans a step further right, up to about twelve degrees. A comma gusts, so the word after it jumps two steps instead of one, and a full stop, question or exclamation mark calms everything back to upright. The lean level is passed from character to character through the sentence, so the whole line bends like trees in rising wind.",
-  "limits": "Only the 102 listed characters lean (ASCII + Czech letters, digits, space and basic punctuation); anything else — ä, ß, emoji, closing quotes — resets the wind to calm, as does a line break in most engines; the lean caps at level 7; a decimal point calms the wind and a decimal comma gusts it.",
+  "limits": "Only the 102 listed characters lean (ASCII + Czech letters, digits, space and basic punctuation); anything else — ä, ß, emoji, double quotes, brackets — resets the wind to calm (the ’ apostrophe leans), as does a line break in most engines; the lean caps at level 7; a decimal point calms the wind and a decimal comma gusts it.",
   "sample": "A breeze, then gusts bend the trees. Calm again, briefly.",
   "keywords": "wind lean slant gust breeze weather playful"
  },
@@ -1336,8 +1336,8 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "Every letter carries two smaller, fainter copies of itself stacked above, so each word echoes twice above itself.",
-  "how": "Type any word and it echoes above itself, then echoes again fainter: each letter carries two smaller copies of itself stacked above it, the first blue-grey, the second paler and drifting slightly right. Because every letter echoes itself, any word of any length works, in ASCII or Czech, with no dictionary. Digits, punctuation and spaces stay single.",
-  "limits": "Only ASCII + Czech letters echo (ä, ß stay single, and 2026! does not repeat); the echo is stretched to the word's full width, so it reads letterspaced rather than like naturally set small text; the second echo reaches about 1.2 em above the baseline, so tight line-height will clip it — give it headroom.",
+  "how": "1. Type any word, in ASCII or Czech letters.\n2. It echoes above itself, then echoes again fainter, the second copy paler and drifting slightly right.\n3. Each letter carries two smaller copies of itself stacked above it, so any word of any length works with no dictionary.\n4. Digits, punctuation and spaces stay single, and tight line-height will clip the second echo.",
+  "limits": "Only ASCII + Czech letters echo (ä, ß stay single, and 2026! does not repeat); the echo is stretched to the word's full width, so it reads letterspaced rather than like naturally set small text; the second echo reaches about 1.25 em above the baseline (1.35 em over Czech capitals like Ů), so tight line-height will clip it — give it headroom.",
   "sample": "Hello, hello. The canyon answers softly.",
   "keywords": "echo repeat canyon fading annotation playful"
  },
@@ -1348,7 +1348,7 @@
   "tech": "Glyphs",
   "desc": "Narrow letters float up, wide letters sink below the baseline — height by letter width, digits included.",
   "how": "Type a sentence and every letter sits at the height its width earns it: narrow letters like i, j and l float up, mid-width letters ride the baseline, and wide letters like w and m sink below it. The offset is a graded function of each glyph's own advance width, so Czech diacritics inherit their base letter's buoyancy and digits join in too. Capitals are wider, so they mostly sink, except I, which floats.",
-  "limits": "Width is only a proxy for weight, so a wide-but-airy letter sinks and a narrow-but-inky one floats; punctuation and spaces stay on the baseline, so a full stop after a sunken word sits higher than the word; descenders sink further still and floating i/j dots ride very high; ä, ß and other unlisted glyphs stay level.",
+  "limits": "Width is only a proxy for weight, so a wide-but-airy letter sinks and a narrow-but-inky one floats; punctuation and spaces stay on the baseline, so a full stop after a sunken word sits higher than the word; descenders sink further still and floating i/j dots ride very high; ä, ß and other unlisted glyphs stay level. Most Czech diacritics share their base letter’s width and buoyancy (ď and ť differ); capitals mostly sink, except I and Í, which float, and L, which sits level; digits join in too (1 floats, 7 sits level, the rest sink slightly).",
   "sample": "Little fish float, warm mammals sink below.",
   "keywords": "buoyancy float sink width baseline playful"
  },
@@ -1370,8 +1370,8 @@
   "tech": "Colour",
   "desc": "==marked text== gets a translucent, hand-drawn marker band behind it; ==p: ==g: ==b: pick pink, green or blue.",
   "how": "Wrap text in double equals, Obsidian-style, and a translucent marker band appears behind it, wobbly and streaky like a real highlighter stroke, with the == markers left visible but dimmed. Add a colour code for pink, green or blue: ==p:check the date==. The opener must not follow a word character and must be followed by a non-space, so 2 == 2 and a==b stay plain.",
-  "limits": "Spans cap at 32 glyphs — past the cap the text and closing == stay plain, and an unclosed == highlights 32 glyphs and stops; inner glyphs are printable ASCII plus Czech diacritics, an = inside ends the span, and any other glyph breaks it; no nesting; the colour code needs text right after the colon.",
-  "sample": "Read the ==important part== first, ==p:check the date==, ==g:tick it off==.",
+  "limits": "Spans cap at 32 glyphs — past the cap the text and closing == stay plain, and an unclosed == highlights 32 glyphs and stops; inner glyphs are printable ASCII plus Czech diacritics, an = inside ends the span, and any other glyph breaks it; glued spans (==a====b==) both highlight, ===x=== stays plain, and an opener inside a span starts a new span there, leaving the outer remainder plain; the colour code needs text right after the colon.",
+  "sample": "Read ==this== first,\n==p:check date==,\n==g:tick it off==.",
   "keywords": "highlight marker marked span obsidian colour"
  },
  {
@@ -1381,8 +1381,8 @@
   "tech": "Colour",
   "desc": "Dates, times, money, e-mails, URLs, phone numbers, percentages and capitalised names each get their own highlight band.",
   "how": "Type ordinary text and the recognisable shapes light up behind the words: dates, times, money, e-mails, URLs, phone numbers, percentages and capitalised name sequences, each in its own translucent colour. It is pattern matching, not understanding — the font matches shapes like 9:30, €1,250 and anna.novak@example.com, and everything else stays plain. Invalid shapes stay plain too, so 25:70 and notes.txt do not fire.",
-  "limits": "Shapes, not meaning: sentence-start single capitals are not names, all-caps acronyms stay plain, and May/April always read as months; a 3-3-3 spaced amount (125 000 000 Kč) reads as a phone number, and a year directly before a 3-digit amount is swallowed into it; bare numbers, fractions and ratios stay plain.",
-  "sample": "On Tuesday 15 January 2027 at 9:30, Anna Novak emailed anna.novak@example.com about the €1,250 invoice, a 12.5% rise.",
+  "limits": "Shapes, not meaning: sentence-start single capitals are not names, all-caps acronyms stay plain, and May/April always read as months; a 3-3-3 spaced amount (125 000 000 Kč) reads as a phone number, and a year directly before a 3-digit amount is swallowed into it; bare numbers, fractions and ratios stay plain. 31 February bands (shape only), Jan alone is a name not a month, Quick Brown and Hello World band as names, and a non-ASCII domain (anna@exämple.com) bands only its ASCII tail as a URL.",
+  "sample": "On Tuesday 15 January 2027 at 9:30, Anna Novak emailed anna@mail.com about the €1,250 invoice, a 12.5% rise.",
   "keywords": "entities ner dates money email url phone names highlight"
  },
  {
@@ -1391,9 +1391,9 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "A small drawn icon appears before recognised entities: envelope for e-mail, handset for phone, pin for an address, person for a name.",
-  "how": "Type a contact card and the font annotates it: an envelope before an e-mail address, a handset before a phone number, a link before a URL, a calendar before a date or time, a banknote before money, a percent badge, a person before a capitalised name pair and a map pin before a street address. The icons are extra glyphs inserted by the font, so copy and paste keeps the original text and turning calt off removes them. Detection is by shape only, in a fixed precedence order so no entity earns two icons.",
-  "limits": "Shapes, not meaning: any two capitalised words earn a person (Quick Brown too), while single capitalised words, plain numbers and bare domains (example.com) earn nothing; contiguous phone numbers and dates without a year are missed; Latin letters only and all-caps names do not match.",
-  "sample": "Jane Smith\njane.smith@example.com\n+420 777 123 456\nwww.example.com/jane\n12 Main Street",
+  "how": "1. Type a contact card: a name, e-mail, phone number, URL, date, money or street address.\n2. A small drawn icon appears before each recognised entity, like an envelope for e-mail or a pin for an address.\n3. The icons are extra glyphs inserted by the font, so copy and paste keeps the original text.\n4. Detection is by shape only, so any two capitalised words earn a person icon.",
+  "limits": "Shapes, not meaning: any two capitalised words earn a person (Quick Brown too), while single capitalised words, plain numbers and bare domains (example.com) earn nothing; contiguous phone numbers without a leading + and dates without a year are missed, invalid dates/times (99/99/9999, 25:70) still earn a calendar, The/Hello/weekday-led pairs earn no person, a first name over 12 letters is missed, e-mail local parts are ASCII only (anna.novák@… earns nothing) while names and addresses accept Latin Extended-A, money includes Kč/CZK, and all-caps names do not match.",
+  "sample": "Jane Smith\njane@mail.com\n+420 777 123 456\nwww.jane.com\n12 Main Street",
   "keywords": "icons contact email phone url address calendar annotation"
  },
  {
@@ -1403,7 +1403,7 @@
   "tech": "Colour",
   "desc": "Real COLR v1 linear-gradient fills: the words chrome, sunset and glass wear their gradients, ==spans== too (==c: ==s: ==g:).",
   "how": "Type chrome, sunset or glass and the word wears its own smooth vertical gradient — metallic chrome with a hard horizon, violet-to-gold sunset, translucent cyan glass — computed by the renderer from a genuine COLR version 1 paint graph, not stacked flat bands. Wrap any text in double equals to gradient it too, with ==c:, ==s: or ==g: choosing the style. The gradient is anchored in glyph space, so the bands line up across a word.",
-  "limits": "Needs a renderer with COLR v1 support; elsewhere the text falls back to plain monochrome outlines. Spans cap at 20 glyphs and the == markers stay visible dimmed; trigger words need a following space or punctuation, so one at the very end of a text run stays plain; inner glyphs are printable ASCII plus Czech diacritics.",
+  "limits": "Chrome 98+ and Firefox 107+ render the true gradient; Safari/iOS (all versions) renders flat COLRv0 fallback colours, no gradient. Spans cap at 20 glyphs and the == markers stay visible dimmed; trigger words need a following space or punctuation, so one at the very end of a text run stays plain; inner glyphs are printable ASCII plus Czech diacritics; trigger words also match Capitalised, and a nested ==a ==b== restarts the span.",
   "sample": "chrome sunset glass ==c:METAL== ==sunset sky== ==g:ice cold==",
   "keywords": "gradient colr v1 chrome sunset glass colour fill"
  },
@@ -1413,7 +1413,7 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "A lone a, e, g, R, Q or k grows a labelled anatomy diagram above itself: terminal, counter, stem, bowl, leg…",
-  "how": "Type one of the six letters on its own, with space or punctuation either side, and it grows a labelled diagram: a larger copy of the letter above and to the right, with dashed ascender, x-height and baseline guides, dots on the named parts, leader lines and small labels. The annotation points are hand-placed for this base font's outlines, so the labels describe these letters, not every font's. Inside a word, or for any other lone letter, nothing happens.",
+  "how": "1. Type one of the six letters a, e, g, R, Q or k on its own, with space or punctuation either side.\n2. It grows a labelled anatomy diagram above itself.\n3. A larger copy of the letter sits above and to the right, with dashed guides, dots on the named parts, leader lines and small labels.\n4. Inside a word, or for any other lone letter, nothing happens.",
   "limits": "Only the six letters a e g R Q k, only standing alone — age and Rack stay plain, and a letter at the very end of a text run needs a trailing space or punctuation; the diagram is wide and tall, so it needs generous leading and will overlap the line above in tight text.",
   "sample": "a e g R Q k ",
   "keywords": "anatomy letter parts terminal counter stem bowl typography"
@@ -1424,8 +1424,8 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "Type an OpenType feature tag, then a sample, and the sample demonstrates it: liga, frac, smcp, onum, tnum, ss01.",
-  "how": "Type a feature tag, a space, then a sample, and the tag turns blue while the sample is underlined green and swapped for glyphs showing what the feature would do — ligatures merge, fractions rise and sink, lowercase becomes small caps, digits turn old-style or tabular. A vertical bar, or the sixteen-glyph cap, ends the sample, so several demos can share a line. The real features are not switched on; the font is pretending to be a feature tester, with calt rules doing the pretending.",
-  "limits": "Only the six tags liga, frac, smcp, onum, tnum and ss01, lowercase only, standing as a whole word with exactly one space before a non-space sample; samples cap at 16 glyphs (printable ASCII plus Czech letters) and a tag inside another sample is just text; onum is simulated by scaling the lining figures, so the shapes are not true old-style designs.",
+  "how": "1. Type a feature tag, a space, then a sample, like liga office waffle.\n2. The tag turns blue while the sample is underlined green and swapped for glyphs showing what the feature would do.\n3. Only the six tags liga, frac, smcp, onum, tnum and ss01 work, lowercase only.\n4. A vertical bar, or the 16-glyph cap, ends the sample, so several demos can share a line.",
+  "limits": "Only the six tags liga, frac, smcp, onum, tnum and ss01, lowercase only, standing as a whole word with exactly one space before a non-space sample; samples cap at 16 glyphs (letters, digits, Czech and .,:/'()- plus space; ! ? ; = end the sample) and a tag inside another sample is just text; frac numerators cap at 3 digits, tnum punctuation is narrower than its digits, and the scope underline crosses descenders; onum is simulated by scaling the lining figures, so the shapes are not true old-style designs.",
   "sample": "liga office waffle | frac 12/34\nsmcp Hello World | onum 1234567890\ntnum 111 888 | ss01 1496",
   "keywords": "opentype feature liga frac smcp onum tnum ss01 tester"
  },
@@ -1436,8 +1436,8 @@
   "tech": "Axis",
   "desc": "Type an axis setting like wght=700 or opsz=32 and the next word wears it, the spec itself turning blue.",
   "how": "Type wght=700 Heavy or opsz=32 Display and the following word renders at that variable-font setting while the spec turns blue, like syntax highlighting. Weight steps run 100 to 900 by hundreds and optical-size steps are 14, 18, 22, 26 and 32; each setting is a pre-instanced twin glyph set, because calt cannot move variation coordinates. Delete the spec and the word is plain again.",
-  "limits": "Only the enumerated steps exist — wght=750 or opsz=20 does nothing — and there is no combined wght+opsz for one word (the last spec before the word wins); exactly one space after the value, lowercase axis names only, and only the one following word is styled; optical size at a fixed point size is genuinely subtle — the word does not grow.",
-  "sample": "wght=100 Thin wght=300 Light wght=600 Semibold wght=900 Black opsz=32 Optical",
+  "limits": "Only the enumerated steps exist — wght=750 or opsz=20 does nothing — and there is no combined wght+opsz for one word (the last spec before the word wins); exactly one space after the value, lowercase axis names only, and only the one following word is styled; optical size at a fixed point size is genuinely subtle — the word does not grow; a double space after the spec turns the spec blue but leaves the word plain, and a spec and its word split across a wrapped line may not connect in some engines.",
+  "sample": "wght=100 Thin\nwght=600 Semibold\nwght=900 Black\nopsz=32 Optical",
   "keywords": "variable axis wght opsz weight optical size demo"
  },
  {
@@ -1446,8 +1446,8 @@
   "group": "Wild",
   "tech": "Glyphs",
   "desc": "Emoji components joined by a zero-width joiner compose single glyphs: mechanic, artist, rainbow flag, family, badge letters.",
-  "how": "Type a person, a zero-width joiner (U+200D, invisible) and a tool, and the three codepoints shape as one mechanic glyph — the emoji sequence trick, rebuilt as a scoped pattern table with hand-drawn flat artwork. The set covers seven professions, the rainbow and pirate flags, a family, and letter-plus-star or heart badges; without the joiner the same components stay separate glyphs side by side. The text layer keeps the full sequence, so copy and paste carries the joiner with it.",
-  "limits": "Only the listed sequences compose — other professions, skin-tone modifiers, other families and regional-indicator flags stay as separate components or .notdef; one skin tone, and tools are badges rather than held props; the joiner is invisible while typing, so a sequence can look broken until the final component lands; some platforms may route emoji codepoints to a colour emoji font before this font sees them.",
+  "how": "1. Type a component, a zero-width joiner (U+200D, invisible) and another component, like a person, joiner and tool.\n2. The three codepoints shape as one glyph, such as a mechanic, rebuilding the emoji sequence trick in the font.\n3. The set covers seven professions, the rainbow and pirate flags, a family, and letter-plus-star or heart badges.\n4. Without the joiner the same components stay separate, and copy and paste carries the full sequence.",
+  "limits": "Only the listed sequences compose — other professions (six are built in), skin-tone modifiers, other families and regional-indicator flags stay as separate components or .notdef; one skin tone, and tools are badges rather than held props; the joiner is invisible while typing, so a sequence can look broken until the final component lands; some platforms may route emoji codepoints to a colour emoji font before this font sees them.",
   "sample": "👨‍🔧 👩‍💻 🧑‍🎨 🧑‍🚀\n👨‍🍳 👩‍🎓 🏳️‍🌈 🏴‍☠️ 👨‍👩‍👧\na‍★ e‍♥ Z‍★ vs a★ e♥",
   "keywords": "zwj emoji joiner sequence profession flag family unicode"
  },
@@ -1467,9 +1467,9 @@
   "name": "VariableCOLR",
   "group": "Wild",
   "tech": "Axis",
-  "desc": "A true variable font whose blue-violet-red gradient moves with the weight: light reads blue, heavy reads red.",
+  "desc": "A true variable font whose blue-violet-red gradient moves with the weight: the colour band shifts as weight changes.",
   "how": "This one is a real variable font — Inter's weight and optical-size axes, outlines and all — whose letters and digits are painted with a vertical blue-violet-red gradient that is itself variable. At weight 100 the violet midpoint sits high and letters read mostly blue; at 900 it drops and heavy letters read mostly red, so dragging the weight slider changes colour and weight together. Set it with CSS font-variation-settings or font-weight; there is no calt trickery and no twin glyphs.",
-  "limits": "Chrome 98+ and Firefox 107+ render the variable gradient, Safari 18+ renders COLR v1; older Safari and most print/PDF pipelines fall back to plain monochrome outlines. The gradient is anchored to the baseline and a fixed height, not each glyph's bounding box, so descenders sit below the blue end and accents reach into the red; punctuation stays ink, and only the stop offset and gradient height vary — the three colours are fixed.",
+  "limits": "Chrome 98+ and Firefox 107+ render the variable gradient. Safari/iOS does not render COLR v1: there the letters are flat violet (COLRv0 fallback), weight still varies, colour does not. Print/PDF mostly monochrome. The gradient is anchored to the baseline and a fixed height, not each glyph’s bounding box, so descenders sit below the blue end and accents reach into the red; punctuation stays ink, only the stop offset and gradient height vary, the three colours are fixed, and the calt toggle has no effect on this experiment.",
   "sample": "Gradient",
   "keywords": "variable colr gradient weight axis colour font-variation-settings"
  },
@@ -1479,8 +1479,8 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "Type a username and its deterministic 5×5 mirrored identicon appears above it, GitHub-avatar style.",
-  "how": "Type a lowercase username-like token and a 5×5 mirrored identicon grid in a colour of its own appears above the end of the word. It is deterministic: daniel always draws the same grid, while daniek, one letter different, draws a different one, because the font runs an 8-bit FNV-1a hash as a state machine in calt, character by character. Each token in a line gets its own grid; a space or punctuation ends a token.",
-  "limits": "The hash is only 8 bits, so there are exactly 256 possible identicons and collisions are common — a shared grid proves nothing. Tokens are lowercase letters, digits and . _ - only; uppercase and Czech diacritics break them (Daniel identicons only aniel); the grid extends left over the word, so short tokens overhang the text before them, and monochrome renderers see just the plain word.",
+  "how": "1. Type a lowercase username-like token, like daniel.\n2. A 5×5 mirrored identicon grid in a colour of its own appears above the end of the word.\n3. It is deterministic: daniel always draws the same grid, while daniek draws a different one, because the font runs an 8-bit FNV-1a hash character by character.\n4. There are only 256 possible identicons, so collisions are common and a shared grid proves nothing.",
+  "limits": "The hash is only 8 bits, so there are exactly 256 pattern-and-colour combinations (252 cell patterns) and collisions are common — a shared grid proves nothing. Tokens are lowercase letters, digits and . _ - including a trailing dot, underscore or hyphen (hello. identicons the dot; - and 123 get grids too); uppercase and Czech diacritics break them (Daniel identicons only aniel); the grid extends left over the word, so short tokens overhang the text before them, and monochrome renderers see just the plain word.",
   "sample": "daniel daniek alice bob",
   "keywords": "hash identicon avatar username fnv deterministic"
  },
@@ -1490,9 +1490,9 @@
   "group": "Games & play",
   "tech": "Annotation",
   "desc": "Play tic-tac-toe against the font: type your moves as digits 1–9 and it replies as O with perfect play — it never loses.",
-  "how": "Type your moves as digits 1 to 9, cells numbered left to right, top to bottom, with a space before and after the run: 529 plays centre, corner, corner. You are X; after every move the font replies as O with perfect minimax play, and the board appears above your last move with a verdict — YOUR MOVE, O WINS, DRAW or ILLEGAL. A repeated cell, a 0, or a move after the game has ended is flagged red and changes nothing.",
-  "limits": "You always play X and move first, and the font always replies optimally, so the best result available is a draw. The run needs a boundary on both sides and caps at 9 digits; longer runs, runs glued to a letter and runs at the very start of a text stay plain; any short digit run between spaces plays a game, so a lone 5 in prose draws a board, and games typed close together overlap.",
-  "sample": " 529 \n 12769 \n 55 ",
+  "how": "1. Type your moves as digits 1–9, cells numbered left to right and top to bottom, with a space before and after the run, like 529.\n2. You are X, and after every move the font replies as O with perfect play.\n3. The board appears above your last move with a verdict: YOUR MOVE, O WINS, DRAW or ILLEGAL.\n4. A repeated cell, a 0, or a move after the game has ended is flagged red and changes nothing, and the best result available is a draw.",
+  "limits": "You always play X and move first, and the font always replies optimally, so the best result available is a draw. The run caps at 9 digits; longer runs and runs glued to a letter stay plain, but a run at the start or end of a text, or in brackets, plays; decimals, times and sums (3.14, 12:30, 1,000) stay plain. Any short digit run plays a game, so a lone 5 in prose draws a board, and games on consecutive lines overlap the line above at ordinary line spacing.",
+  "sample": "529 ",
   "keywords": "tic tac toe noughts crosses game minimax board"
  },
  {
@@ -1500,11 +1500,66 @@
   "name": "Snake",
   "group": "Games & play",
   "tech": "Annotation",
-  "desc": "A playable Snake game in the font: steer with w a s d on an 8×8 board above your letters, eat apples, do not crash.",
-  "how": "Type directions with w, a, s and d — at least six, at most sixteen, with a space before and after the run — and the snake steers on an 8×8 board drawn above your last letter, green body, darker head, red apple, score above the board. The first apple sits two steps ahead, so dd eats it and the snake grows; later apples appear at fixed spots, the same for every player. Hitting a wall or your own body ends the game: the crashing letter turns red and further letters trail off pale.",
-  "limits": "8×8 board, 6–16 moves per game, lowercase wasd only, and a boundary is needed on both sides; longer runs, runs glued to a letter and runs at the very start of a text stay plain. Apples are fixed spots, not random, and one can spawn underneath the snake's body; the board is wider than a letter, so games typed close together overlap.",
-  "sample": " ddwwaass \n ddddddd ",
+  "desc": "A playable Snake game in the font: steer with w a s d, every letter carries the 8×8 board after that move, eat apples, do not crash.",
+  "how": "1. Type w, a, s or d anywhere to steer; the game starts on the first letter.\n2. Every letter carries the board frame showing the position after that move.\n3. Typing dd eats the first apple.\n4. Crash and the crashing letter turns red with OVER, and later letters trail pale.\n5. Press space to restart, or backspace to undo a move.",
+  "limits": "8×8 board, lowercase wasd only, and every wasd letter anywhere starts or continues a game, so ordinary words containing those letters play too. The state table covers every snake reachable within 18 moves; longer games may continue while the body is known, then letters trail pale. Apples are fixed spots, not random, and one can spawn underneath the snake’s body. Each board frame is wider than a letter, so long games wrap on a phone.",
+  "sample": "ddwwaass",
   "keywords": "snake game wasd apple board arcade"
+ },
+ {
+  "slug": "mastermind",
+  "name": "Mastermind",
+  "group": "Games & play",
+  "tech": "Annotation",
+  "desc": "Crack the font’s secret four-colour code: seed digit 1–6, guess with colour letters R G B Y O P, pegs score every guess.",
+  "how": "1. Type a seed digit from 1 to 6, and an empty code row appears.\n2. Type four colour letters back to back, from R, G, B, Y, O and P, and the row fills above each letter.\n3. On the fourth letter, black pegs show right colour in the right place and white pegs right colour in the wrong place.\n4. Keep guessing until you crack the code and WIN appears; letters after that trail pale.\n5. Type a new seed digit to restart.",
+  "limits": "Six secret codes, four pegs, six colours, repeats allowed. Guesses must be typed back to back without spaces; colour letters typed without a seed digit stay plain and render lowercase. Each letter carries a wide frame, so long games wrap on a phone.",
+  "sample": "3RGBY\n3RRGB",
+  "keywords": "mastermind code pegs colours guess game"
+ },
+ {
+  "slug": "minesweeper",
+  "name": "Minesweeper",
+  "group": "Games & play",
+  "tech": "Annotation",
+  "desc": "Seed digit 1–6 lays five mines on a 5×5 board above it; type coordinates like c3 to dig, numbers count neighbouring mines.",
+  "how": "1. Type a seed digit from 1 to 6, and a 5×5 board appears, columns a–e and rows 1–5.\n2. Type coordinates like c3 to dig that square.\n3. Numbers show how many mines touch the square, and empty areas flood open; the centre is always safe.\n4. Dig a mine and it is BOOM.\n5. Reveal every safe square to win.",
+  "limits": "5×5 board, five mines, six fixed layouts, centre always safe. Only coordinates and spaces count between digs, and roughly the first fifteen digs are tracked; later coordinates stay plain. Digging after BOOM keeps revealing cells, but the game is already lost.",
+  "sample": "3c3a1e5 1a1",
+  "keywords": "minesweeper mines dig board coordinates game"
+ },
+ {
+  "slug": "connect-four",
+  "name": "ConnectFour",
+  "group": "Games & play",
+  "tech": "Annotation",
+  "desc": "Type column digits 1–7 and red discs drop; the font replies in yellow after every move, board above every digit.",
+  "how": "1. Type a column digit from 1 to 7, and a red disc drops into that column.\n2. The font replies with a yellow disc.\n3. Connect four of your discs to win, and the winning discs are ringed.\n4. You get at most seven moves; after that, digits trail pale.\n5. Press space to restart.",
+  "limits": "The state table covers every board reachable within seven of your moves; longer games may continue while the board is known, then digits trail pale, as they do after a win, until a space starts a fresh game. The font plays decently, not perfectly. Each board frame is wide, so games wrap on a phone.",
+  "sample": "444\n4235",
+  "keywords": "connect four discs columns game board"
+ },
+ {
+  "slug": "battleship",
+  "name": "Battleship",
+  "group": "Games & play",
+  "tech": "Annotation",
+  "desc": "Seed digit 1–6 hides two ships on a 5×5 sea above it; type coordinates to fire, red hits, pale misses, sink both to win.",
+  "how": "1. Type a seed digit from 1 to 6, and a 5×5 sea appears.\n2. Type coordinates to fire at a square.\n3. A miss shows a pale splash and a hit shows red.\n4. There are two ships, of three and two squares, and SUNK! appears as each one goes down.\n5. Sink both ships to win.",
+  "limits": "5×5 sea, ships of length 3 and 2, six fixed layouts. Only coordinates and spaces count between shots, and roughly the first fifteen shots are tracked; later coordinates stay plain. Firing after the win keeps marking the sea.",
+  "sample": "3b5c5d5d4e4",
+  "keywords": "battleship ships sea hit miss coordinates game"
+ },
+ {
+  "slug": "lights-out",
+  "name": "LightsOut",
+  "group": "Games & play",
+  "tech": "Annotation",
+  "desc": "Seed digit 1–6 lights a 5×5 grid above it; press cells by coordinate to toggle them and their neighbours, all off wins.",
+  "how": "1. Type a seed digit from 1 to 6, and a 5×5 grid of lights appears.\n2. Type coordinates to press a light.\n3. Pressing toggles that light and its neighbours.\n4. Turn every light off and YOU WIN! appears.\n5. Keep pressing after that and the game continues.",
+  "limits": "5×5 grid, six solvable starting patterns. Only coordinates and spaces count between presses, and roughly the first fifteen presses are tracked; later coordinates stay plain. Pressing after the win keeps toggling.",
+  "sample": "3c3a1e5",
+  "keywords": "lights out toggle grid puzzle coordinates game"
  },
  {
   "slug": "quine",
@@ -1512,8 +1567,8 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "Type quine and a panel appears above it showing an excerpt of the font's own builder, plus a mini specimen.",
-  "how": "Type the word quine, followed by a space or punctuation, and the word turns teal while a small panel appears above it showing an excerpt of this very builder — the trigger definition and the bake call — plus a mini glyph specimen drawn by the font itself. The font that describes itself, or nearly: copy, paste and search still see the plain word quine.",
-  "limits": "Not a true quine: a font cannot read its own builder, so the panel is an excerpt baked in at build time and only stays truthful if the font is rebuilt after edits. Only quine/Quine trigger it (not QUINE), a boundary must follow, and the panel reaches about 1.95 em above the baseline and 5.4 em wide, so it needs generous line spacing.",
+  "how": "1. Type the word quine, followed by a space or punctuation.\n2. The word turns teal and a small panel appears above it.\n3. The panel shows an excerpt of the font's own builder, plus a mini glyph specimen drawn by the font itself.\n4. It is not a true quine: the panel is baked in at build time, and copy, paste and search still see the plain word.",
+  "limits": "Not a true quine: a font cannot read its own builder, so the panel is an excerpt baked in at build time and only stays truthful if the font is rebuilt after edits. Only quine/Quine trigger it (not QUINE), a boundary must follow, and the panel reaches about 2.03 em above the baseline and 4.84 em wide, so it needs generous line spacing.",
   "sample": "quine ",
   "keywords": "quine self describing builder panel meta"
  },
@@ -1534,8 +1589,8 @@
   "group": "Wild",
   "tech": "Annotation",
   "desc": "Which language is this sentence? A flag chip — EN, CZ, DE, FR or ES — appears above the first characteristic word.",
-  "how": "Type a sentence in English, Czech, German, French or Spanish and, once a characteristic word has been typed and finished, a little flag chip with the language code appears above that word and the word itself is coloured. One label per sentence: the first characteristic word wins, the rest of the sentence is marked done, and a full stop, question or exclamation mark resets the font so the next sentence is judged afresh. About thirty-five telltale words per language do the judging, with cross-language homographs deliberately left out.",
-  "limits": "A sentence with no listed word gets no label, however long it is, and the first evidence word decides even if the rest disagrees, so a foreign name or quotation early in the sentence can mislabel it; only the five languages and their listed forms are recognised, ALL-CAPS words do not trigger, and the chip needs clear space above the trigger word; the EN chip flies the cross of St George, not the Union Jack.",
+  "how": "1. Type a sentence in English, Czech, German, French or Spanish.\n2. Once a characteristic word has been typed and finished, a flag chip with the language code appears above that word and the word itself is coloured.\n3. About 35 telltale words per language do the judging, and the first characteristic word wins.\n4. A full stop, question or exclamation mark resets the font, so the next sentence is judged afresh.",
+  "limits": "A sentence with no listed word gets no label, however long it is, and the first evidence word decides even if the rest disagrees, so a foreign name or quotation early in the sentence can mislabel it; only the five languages and their 40–45 listed words each are recognised, ALL-CAPS words do not trigger, a characteristic word at the very end of a text gets no label until a boundary follows, and the chip reaches about 1.51 em above the trigger word; the EN chip flies the cross of St George, not the Union Jack.",
   "sample": "The people have a house and the morning is very good.\nDěkuji, dnes jsem velmi rád a zítra půjdeme do školy.\nIch bin heute sehr glücklich und morgen gehen wir.\nBonjour, merci beaucoup, nous allons à la maison demain.\nHola, muchas gracias, hoy es un día muy bueno.",
   "keywords": "language identification flag english czech german french spanish"
  },
@@ -1545,8 +1600,8 @@
   "group": "Games & play",
   "tech": "Colour",
   "desc": "Type France = Paris and the whole line turns green if the capital is right, red if it is any other word (96 country/capital pairs).",
-  "how": "Type a quiz line like France = Paris, then a space, and the whole line turns green if the capital is right and red if the answer is any other word, so Spain = Lisbon and France = Banana both fail. The font marks the equals sign after a listed country, lets a pending state chain through the answer, recolours the 96 correct pairs green, and then converts any finished answer that is still pending to red from its last letter backwards. First letters may be lower- or uppercase, but the spacing must be exactly Country = Capital and a trailing space or punctuation is what triggers the verdict.",
-  "limits": "Only the 96 table pairs in plain-ASCII English spelling (Reykjavik, Kyiv), exact 'Country = Capital' spacing, no ALL-CAPS, and no verdict until a trailing boundary; a wrong multiword answer reddens only its first word, and Bern and Amsterdam are the conventional answers for Switzerland and the Netherlands.",
+  "how": "1. Type a quiz line exactly as Country = Capital, like France = Paris, then a space.\n2. The line turns green if the capital is right and red if the answer is any other word.\n3. Only the 96 table pairs in plain-ASCII English spelling are built in, with exact spacing and no verdict until a trailing boundary.\n4. A wrong multiword answer reddens only its first word.",
+  "limits": "Only the 96 table pairs in plain-ASCII English spelling (Reykjavik, Kyiv), exact ‘Country = Capital’ spacing; an ALL-CAPS country stays plain but an ALL-CAPS answer reddens; a wrong multiword answer reddens only its first word, and Bern and Amsterdam are the conventional answers for Switzerland and the Netherlands.",
   "sample": "France = Paris \nSpain = Lisbon ",
   "keywords": "capital city quiz geography country guess"
  },
@@ -1556,8 +1611,8 @@
   "group": "Games & play",
   "tech": "Annotation",
   "desc": "Type a country name or code (France, france, FR) and its simplified flag flies above the word (41 flags).",
-  "how": "Type France, france or FR, then a space, and a simplified French flag is drawn in colour above the word, centred over it. Each of the 41 listed countries has a first-letter twin carrying its flag as pre-baked coloured shapes — stripes, crosses, discs, triangles and stars — swapped in once a trailing space or punctuation confirms the word has ended. Britain, America, USA and Czech Republic work as aliases.",
-  "limits": "Only 41 flags, honestly simplified: coats of arms are omitted or reduced to a disc, Canada's leaf is stylised, the Union Jack's red diagonals are centred, US stars are dots and India's chakra is a ring; codes must be uppercase, ALL-CAPS names do not trigger, and the flag needs about 1.6 em of clear space above the word.",
+  "how": "1. Type a country name or code, like France, france or FR, then a space.\n2. A simplified flag is drawn in colour above the word, centred over it.\n3. Each of the 41 listed countries has its flag pre-baked as coloured shapes.\n4. Codes must be uppercase and all-caps names do not trigger, and the flags are honestly simplified.",
+  "limits": "Only 41 flags, honestly simplified: coats of arms are omitted or reduced to a disc, Canada's leaf is stylised, the Union Jack's red diagonals are centred, US stars are dots and India's chakra is a ring; codes must be uppercase, ALL-CAPS names do not trigger, a name glued to a letter or digit stays plain, end of text flags too, and the flag needs about 1.6 em of clear space above the word.",
   "sample": "France Germany Japan ",
   "keywords": "flag country geography quiz code"
  },
@@ -1566,9 +1621,9 @@
   "name": "AirportCodes",
   "group": "Time & place",
   "tech": "Annotation",
-  "desc": "Type an IATA code and its city and country appear above it.",
-  "how": "Type an uppercase airport code like PRG, LHR or JFK, then a space, and the city and country it serves appear in small type above it, city over country. Sixty major codes are built in, each first letter carrying its annotation as a twin glyph, and a hyphen counts as a boundary so PRG-LHR annotates both ends. Lowercase and unknown codes stay plain.",
-  "limits": "Only 60 listed codes, uppercase exact, after a trailing boundary; long city names crowd neighbouring codes.",
+  "desc": "Type an IATA code and its city and country appear above it (60 codes).",
+  "how": "1. Type an uppercase airport code like PRG, LHR or JFK, then a space.\n2. The city and country it serves appear in small type above it, city over country.\n3. Sixty major codes are built in, and a hyphen counts as a boundary, so PRG-LHR annotates both ends.\n4. Lowercase and unknown codes stay plain.",
+  "limits": "Only 60 listed codes, uppercase exact; end of text annotates too, and a hyphen counts as a boundary so PRG-LHR annotates both ends; long city names crowd neighbouring codes.",
   "sample": "PRG LHR JFK ",
   "keywords": "airport iata code city country travel flight"
  },
@@ -1577,9 +1632,9 @@
   "name": "Distance",
   "group": "Time & place",
   "tech": "Annotation",
-  "desc": "Type Prague-Berlin and the distance and bearing appear above it.",
-  "how": "Type two European cities joined by a hyphen, like Prague-Berlin, then a space, and a red bearing arrow with the great-circle distance and compass point appears above the pair. All 380 ordered pairs of the twenty built-in cities are precomputed in the builder from real coordinates, distances rounded to the nearest 10 km. En-dash and all-lowercase forms work too.",
-  "limits": "Only 20 listed cities, both capitalised or both lowercase, after a trailing boundary; straight-line distance rounded to 10 km, bearing to compass octants.",
+  "desc": "Type Prague-Berlin and the distance and bearing appear above it (20 European cities, all pairs).",
+  "how": "1. Type two European cities joined by a hyphen, like Prague-Berlin, then a space.\n2. A red bearing arrow with the great-circle distance and compass point appears above the pair.\n3. All 380 ordered pairs of the 20 built-in cities are precomputed from real coordinates, rounded to the nearest 10 km.\n4. En-dash and all-lowercase forms work too.",
+  "limits": "Only 20 listed cities, both capitalised or both lowercase; end of text annotates too; in a chain like Prague-Berlin-Prague only the last leg annotates; straight-line distance rounded to 10 km, bearing to compass octants.",
   "sample": "Prague-Berlin \nParis-London ",
   "keywords": "distance bearing compass cities kilometres geography travel"
  },
@@ -1589,8 +1644,8 @@
   "group": "Time & place",
   "tech": "Annotation",
   "desc": "Type a bearing or a wind and a compass rose appears above it, needle pointing that way.",
-  "how": "Type a bearing like 45° or a wind like SW, then a space, and a compass rose appears above it with the red needle pointing along that bearing and a red triangle marking north. Every multiple of 15 degrees and all sixteen winds are built in, each needle pre-drawn as rotated artwork over a twin of the first character. Other angles show nothing.",
-  "limits": "Only 15-degree bearings with a degree sign and the 16 capitalised winds, after a trailing boundary; a lone S or E also gets a rose.",
+  "how": "1. Type a bearing like 45° or a wind like SW, then a space.\n2. A compass rose appears above it, the red needle pointing along that bearing and a red triangle marking north.\n3. Every multiple of 15 degrees and all 16 winds are built in, each needle pre-drawn.\n4. Other angles show nothing.",
+  "limits": "Only 15-degree bearings with a degree sign (under 100 also zero-padded: 045°) and the 16 capitalised winds; end of text works, decimals like 45.0° stay plain, and a lone N, E, S or W also gets a rose.",
   "sample": "45° SW 135° NE ",
   "keywords": "compass bearing direction north needle rose wind navigation"
  },
@@ -1600,9 +1655,9 @@
   "group": "Games & play",
   "tech": "Annotation",
   "desc": "A playable Hangman game: seed digit picks a secret word, guess letters, gallows draws above.",
-  "how": "Type a space, a seed digit from 1 to 9, your guessed letters and a space, like \" 9etaoin \", and the font draws the gallows and the word above your guesses, revealing letters you got right and adding a part of the figure for each wrong guess. Six wrong guesses lose and reveal the word in red; complete it first and it turns green. The whole game state rides on an invisible marker glyph that each guess rewrites.",
-  "limits": "Nine built-in secret words, six wrong guesses lose, boundaries needed on both sides; repeated guesses don't count twice.",
-  "sample": " 9etaoin ",
+  "how": "1. Type a space, a seed digit from 1 to 9, your guessed letters and a space, like 9etaoin between spaces.\n2. The gallows and the secret word draw above your guesses, revealing letters you got right.\n3. Each wrong guess adds a part of the figure, and repeated guesses do not count twice.\n4. Six wrong guesses lose and reveal the word in red; complete it first and it turns green.",
+  "limits": "Nine built-in secret words, six wrong guesses lose, guesses are a-z only, and a game glued to a letter or digit stays plain; start/end of text is fine and repeated guesses don’t count twice.",
+  "sample": "9etaoin",
   "keywords": "hangman game guess word gallows puzzle"
  }
 ]

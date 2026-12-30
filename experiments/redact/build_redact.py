@@ -6,8 +6,10 @@ calt-only detection (no text change; copy/paste keeps the original):
                                    domain barred forwards; a TLD is required)
   * phone-like    777 123 456, +420 777 123 456, +420777123456, ...
   * long digits   any run of 8+ digits (7 or fewer stays visible)
-  * names         capitalised name after Mr./Mrs./Ms./Pan/Pani/Paní
-                  (a second capitalised word is barred too: Pan Jan Novák)
+  * names         capitalised name after a title -- Mr./Mrs./Ms. (also
+                  bare Mr/Mrs/Ms), Pan/Pani/Paní, Herr/Frau, Sr./Sra.,
+                  M./Mme (a second capitalised word is barred too:
+                  Pan Jan Novák)
 
 Each mechanism has its own bar glyphs (barE/barP/barD/barN per advance
 width, like Mask's dots), so the state machines cannot cross-contaminate.
@@ -176,7 +178,11 @@ def build_redact(base_path, out_path, family):
 
     # --- names after titles ---------------------------------------------------
     titles = ["Mr.", "Mrs.", "Ms.", "Mr", "Mrs", "Ms",
-              "Pan", "Paní", "Pani"]
+              "Pan", "Paní", "Pani",
+              "Herr", "Frau",          # German
+              "Sr.", "Sra.", "Sr", "Sra",   # Spanish, dot or bare
+              "M.", "Mme", "Mme."]     # French (Mme. is nonstandard
+                                       # but common; bare M never)
     name_rules = []
     for title in titles:
         seq = " ".join(glyph_for(f, c) for c in title)

@@ -129,6 +129,8 @@ def build_entities(base_path, out_path, family):
     fea += cls("guardWord", digits + letters)
     fea += cls("letterOrEntMail",
                letters + [f"{g}.entMail" for g in charset])
+    fea += cls("letterOrEntName",
+               letters + [f"{g}.entName" for g in charset])
 
     # nested substitution lookups, one per type
     for typ in TYPES:
@@ -181,7 +183,7 @@ def build_entities(base_path, out_path, family):
 
     # --- e-mail (Redact mechanism, banded instead of barred) ----------------
     email_rules = []
-    for dlen in range(1, 16):
+    for dlen in range(1, 33):
         email_rules.append(
             "  sub @local " + f"{at}' lookup toMail "
             + " ".join(["@domain"] * dlen) + f" {period} @letters @letters;\n")
@@ -189,7 +191,7 @@ def build_entities(base_path, out_path, family):
     lookups.append(("emailFwd",
                     "  sub @entMail @domain' lookup toMail;\n"
                     f"  sub @entMail {period}' lookup toMail @letterOrEntMail;\n", 4))
-    lookups.append(("emailBack", "  sub @local' lookup toMail @entMail;\n", 28))
+    lookups.append(("emailBack", "  sub @local' lookup toMail @entMail;\n", 70))
 
     # --- URL ------------------------------------------------------------------
     url_rules = []
@@ -215,7 +217,7 @@ def build_entities(base_path, out_path, family):
     lookups.append(("urlFwd", url_fwd, 6))
     url_back = ("  sub @domain' lookup toUrl @entUrl;\n"
                 f"  sub @domain {period}' lookup toUrl @entUrl;\n")
-    lookups.append(("urlBack", url_back, 24))
+    lookups.append(("urlBack", url_back, 70))
 
     # --- dates ------------------------------------------------------------------
     day1 = [["[" + " ".join(d[1:]) + "]"]]
@@ -316,12 +318,11 @@ def build_entities(base_path, out_path, family):
                                   before="@guardTime",
                                   after="@letters"))
     for toks in seqs(hour, [colon], minute):
+        # after=@guardTime (digit or colon): 12:30:99 stays plain
+        # rather than banding the valid-looking 12:30 prefix
         time_rules.append(guarded(toks, "Time",
                                   before="@guardTime",
-                                  after="@digits"))
-        time_rules.append(guarded(toks + [colon, "@digits"], "Time",
-                                  before="@guardTime",
-                                  mark=range(len(toks))))
+                                  after="@guardTime"))
     hour12 = [[f"[{' '.join(d[1:])}]"], [d[1], f"[{' '.join(d[:3])}]"]]
     for toks in seqs(hour12, ["@sp"], ampm):
         time_rules.append(guarded(toks, "Time", before="@digits",
@@ -395,7 +396,9 @@ def build_entities(base_path, out_path, family):
         "  sub @entMoney @sp' lookup toMoney @digits @digits @digits "
         "@sp @lower;\n"
         "  sub @entMoney @sp' lookup toMoney @digits @digits @digits "
-        f"[ {period} {comma} {G(';')} {colon} ] @sp;\n")
+        f"[ {period} {comma} {G(';')} {colon} ] @sp;\n"
+        # bare final group: €1 250 at end of text or before a stop
+        "  sub @entMoney @sp' lookup toMoney @digits @digits @digits;\n")
     lookups.append(("moneyFwd", money_fwd, 6))
     # backward: the rest of the amount left of a banded digit/unit
     money_back = (
@@ -423,7 +426,7 @@ def build_entities(base_path, out_path, family):
         f"  sub {hyphen}' lookup toPct @entPctDigit;\n"
         "  sub @digits' lookup toPct @entPct;\n"
         f"  sub [ {comma} {period} ]' lookup toPct @entPctDigit;\n")
-    lookups.append(("pctBack", pct_back, 12))
+    lookups.append(("pctBack", pct_back, 24))
 
     # --- names ---------------------------------------------------------------------------
     title_rules = []
@@ -457,10 +460,20 @@ def build_entities(base_path, out_path, family):
     for k in range(1, 12):
         toks = ["@upper"] + ["@lower"] * k + ["@sp", "@upper", "@lower"]
         two_rules.append(marked(toks, "Name", mark=[0]))
+        # hyphenated first name: Mary-Jane Watson bands as one name
+        toks = ["@upper"] + ["@lower"] * k + [hyphen, "@upper", "@lower"]
+        two_rules.append(marked(toks, "Name", mark=[0]))
+        toks = (["@upper"] + ["@lower"] * k
+                + [G("'"), "@upper", "@lower"])
+        two_rules.append(marked(toks, "Name", mark=[0]))
+    # O'Brien Smith: no lowercase before the apostrophe
+    two_rules.append(marked(["@upper", G("'"), "@upper", "@lower"],
+                            "Name", mark=[0]))
     lookups.append(("nameTwo", "".join(two_rules), 1))
     name_fwd = (
         "  sub @entName @letters' lookup toName;\n"
-        f"  sub @entName [ {G(chr(39))} {hyphen} ]' lookup toName @letters;\n"
+        f"  sub @entName [ {G(chr(39))} {hyphen} ]' lookup toName "
+        "@letterOrEntName;\n"
         "  sub @entName @sp' lookup toName @upperOrEntName @lowerOrEntName;\n"
         f"  sub @entName @sp' lookup toName @upper {G(chr(39))} @upper @lower;\n"
         "  sub @entName @upper' lookup toName @lower;\n")

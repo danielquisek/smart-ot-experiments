@@ -2,10 +2,10 @@
 """SmartOT Hangman: a playable Hangman game inside the font
 (calt + COLR). Text untouched.
 
-Type a space, a seed digit 1-9 (it picks one of nine built-in
-secret words, 5-7 letters), your guessed letters, then a space:
+Type a seed digit 1-9 (it picks one of nine built-in secret
+words, 5-7 letters), then your guessed letters:
 
-  " 9etaoin "
+  "9etaoin"
 
 and above the run the font draws the gallows and the word: blanks
 for letters not yet found, revealed letters where you have guessed
@@ -14,8 +14,9 @@ for each wrong guess. Six wrong guesses lose: the figure is
 complete, the word is revealed in red with LOSE above it. Reveal
 the whole word first and it turns green with WIN. Guesses may be
 lowercase or uppercase, and guessing the same letter twice does
-not count twice. The board appears once the trailing space (or
-punctuation) is typed, and updates as you edit the guesses.
+not count twice. The board appears as soon as the seed is typed
+and updates as you edit the guesses; guesses are a-z only, so an
+accented letter glued to the run hides the board.
 
 Mechanism (a genuine finite-state game engine, Snake-style): the
 seed digit grows a zero-width marker glyph carrying the game state
@@ -27,8 +28,9 @@ whatever the shaper's within-lookup chaining. A repeat-detection
 stage first marks any letter that already occurred earlier in the
 run (context rules looking back up to 11 guesses); repeats pass
 the state through unchanged. Win and lose states absorb further
-guesses. A final pass turns the last marker, when a boundary
-follows it, into the board artwork for that state: gallows,
+guesses. A final pass turns the last marker, at end of text or
+when a boundary follows it, into the board artwork for that
+state: gallows,
 figure parts, blanks and revealed letters as shared placed glyphs
 with COLR colours. 825 reachable states, each with its own
 transition lookup -- that table is the price of remembering the
@@ -36,10 +38,9 @@ game.
 
 Limits: nine built-in words only (the seed chooses; the list is in
 this builder, so no peeking if you want a fair game), six wrong
-guesses lose, and a boundary (space or punctuation) is needed on
-both sides -- a game at the very start of a text or glued to a
-letter stays plain. Twelve guesses are guaranteed by the pass
-count, which is more than a game can use (at most five distinct
+guesses lose, and a game glued to a letter or digit stays plain
+(a boundary or the start/end of the text is fine). Twelve
+guesses are guaranteed by the pass count, which is more than a game can use (at most five distinct
 right letters plus five wrong before the verdict); in shapers
 that chain within a lookup, browsers included, longer runs keep
 playing, but a letter repeated after more than 11 other guesses
@@ -289,7 +290,7 @@ def build_hangman(base_path, out_path, family):
             vx = x0 + WORD_X + (wl * SLOT - total) / 2
             for c, w in zip(text, widths):
                 comps.append((placed(verdict_letters[c][0], round(vx),
-                                     BOARD_Y + 1064),
+                                     BOARD_Y + 1010),
                               3 if st == "win" else 1))
                 vx += w + 34
         name = f"hmB{code}"
@@ -312,6 +313,12 @@ def build_hangman(base_path, out_path, family):
     plain = [glyph_for(f, c) for c in guess_chars]
     rep = [g + ".hmRep" for g in plain]
     fea = "@hmBnd = [" + " ".join(boundary) + "];\n"
+    alnum = [glyph_for(f, c) for c in
+             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+             "0123456789áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽäöüßàâçèêëîïôùûÿñøåæœãÄÖÜÀÂÇÈÊËÎÏÔÙÛŸÑØÅÆŒÃ"]
+    fea += "@hmAlnum = [" + " ".join(alnum) + "];\n"
+    fea += "@hmMarkers = [" + " ".join(marker[st] for st in states) + "];\n"
+    fea += "@hmDone = [" + " ".join(g + ".hmDone" for g in plain) + "];\n"
     fea += "@hmGuessAny = [" + " ".join(plain + rep) + "];\n"
     fea += "@hmSeed = [" + " ".join(glyph_for(f, str(s))
                                     for s in sorted(WORDS)) + "];\n"
@@ -348,8 +355,22 @@ def build_hangman(base_path, out_path, family):
             ctx = f"@hmIs{c} {between} " if between else f"@hmIs{c} "
             fea += f"    sub {ctx}@hmCase{c}' lookup ToRep{c};\n"
         fea += f"  }} Rep{d};\n"
+    digits = [glyph_for(f, str(d)) for d in range(10)]
+    fea += "@hmDigit = [" + " ".join(digits) + "];\n"
+    dec = [glyph_for(f, c) for c in ".,"]
+    fea += "@hmDec = [" + " ".join(dec) + "];\n"
     fea += ("  lookup Seed {\n"
+            # 3.9etaoin is a number, not two games
+            "    ignore sub @hmSeed' @hmDec [@hmDigit @hmGuessAny];\n"
+            "    ignore sub @hmDigit @hmDec @hmSeed' @hmAfter;\n"
+            "    ignore sub @hmDigit @hmDec @hmSeed';\n"
             "    sub @hmBnd @hmSeed' lookup SeedSub @hmAfter;\n"
+            # start of text, and seed alone at end of text
+            "    ignore sub @hmAlnum @hmSeed' @hmAfter;\n"
+            "    sub @hmSeed' lookup SeedSub @hmAfter;\n"
+            "    ignore sub @hmAlnum @hmSeed';\n"
+            "    ignore sub @hmSeed' @hmAlnum;\n"
+            "    sub @hmSeed' lookup SeedSub;\n"
             "  } Seed;\n")
     # execution passes, chunked: one lookup with every state
     # overflows GSUB
@@ -364,6 +385,12 @@ def build_hangman(base_path, out_path, family):
         fea += f"  lookup Finalize{c // 400} {{\n"
         for state in states[c:c + 400]:
             fea += f"    sub {marker[state]}' @hmBnd by {board[state]};\n"
+        # board also at end of text: marker not followed by a guess,
+        # a boundary (handled above) or a glued letter/digit
+        fea += ("    ignore sub @hmMarkers' "
+                "[@hmGuessAny @hmDone @hmBnd @hmAlnum];\n")
+        for state in states[c:c + 400]:
+            fea += f"    sub {marker[state]}' by {board[state]};\n"
         fea += f"  }} Finalize{c // 400};\n"
     fea += "} calt;\n"
 

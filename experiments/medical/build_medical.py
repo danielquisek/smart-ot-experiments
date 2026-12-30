@@ -10,10 +10,13 @@ lookahead over the rest of the number and the unit; the verdict then
 propagates through the remaining digits, separator, space and unit via
 glyph variants (.in/.out, .ins/.outs, .inu/.outu). Glucose and
 cholesterol share the unit mmol/l, so those two need their label in
-front of the value (Glukóza/glukóza/Glucose, Cholesterol/cholesterol,
-optionally with a colon) to tell them apart; g/l and mg/l are
-unambiguous in this panel, so haemoglobin and CRP colour from the unit
-alone. An unlabelled mmol/l value stays ink rather than guessing.
+front of the value (glucose: Glukóza/glukóza, Glucose/glucose,
+Glukose/glukose, Glucosa/glucosa; cholesterol: Cholesterol/
+cholesterol, Cholesterin/cholesterin, Colesterol/colesterol,
+Cholestérol/cholestérol; optionally with a colon) to tell them apart;
+g/l and mg/l are unambiguous in this panel, so haemoglobin (including
+Hämoglobin) and CRP colour from the unit alone, whatever the label.
+An unlabelled mmol/l value stays ink rather than guessing.
 
 Limits: classification reads at most two decimal places (5,51 mmol/l
 glucose colours out); ranges are fixed, no
@@ -126,7 +129,8 @@ def build_medical(base_path, out_path, family):
 
     # glucose 3.9-5.5 mmol/l (label required, unit shared)
     rules += classify(
-        ["Glukóza", "glukóza", "Glucose", "glucose"], "mmol/l",
+        ["Glukóza", "glukóza", "Glucose", "glucose",
+         "Glukose", "glukose", "Glucosa", "glucosa"], "mmol/l",
         in_patterns=[["4"], ["5"], ["3", SEP, "9"], ["4", SEP, D],
                      ["5", SEP, "012345"], ["3", SEP, "9", D],
                      ["4", SEP, D, D], ["5", SEP, "01234", D],
@@ -138,11 +142,14 @@ def build_medical(base_path, out_path, family):
                       ["123456789", D, SEP, D], ["123456789", D, D]])
     # cholesterol <5.0 mmol/l (label required, unit shared)
     rules += classify(
-        ["Cholesterol", "cholesterol"], "mmol/l",
+        ["Cholesterol", "cholesterol", "Cholesterin", "cholesterin",
+         "Colesterol", "colesterol", "Cholestérol", "cholestérol"],
+        "mmol/l",
         in_patterns=[["01234"], ["01234", SEP, D], ["01234", SEP, D, D]],
         out_patterns=[["56789"], ["56789", SEP, D], ["123456789", D],
                       ["123456789", D, SEP, D], ["123456789", D, D]])
-    # haemoglobin 120-160 g/l (unit-triggered)
+    # haemoglobin 120-160 g/l (unit-triggered, so Hämoglobin /
+    # Hemoglobin / any label colours the same; no label list needed)
     rules += classify(
         [None], "g/l",
         in_patterns=[["1", "2345", D], ["1", "6", "0"],
@@ -169,8 +176,11 @@ def build_medical(base_path, out_path, family):
 
 LINES = [
     "Glukóza 4,8 mmol/l, glukóza 7,2 mmol/l",
+    "Glukose 4,8 mmol/l, glucosa 7,2 mmol/l",
     "Cholesterol 4,6 mmol/l, cholesterol 6,1 mmol/l",
-    "Hemoglobin 145 g/l, hemoglobin 98 g/l",
+    "Cholesterin 4,6 mmol/l, colesterol 6,1 mmol/l",
+    "Cholestérol 4,6 mmol/l, cholestérol 6,1 mmol/l",
+    "Hämoglobin 145 g/l, Hämoglobin 98 g/l",
     "CRP 6 mg/l, CRP 48 mg/l",
     "Bez popisku: 145 g/l, 4,8 mmol/l",
 ]

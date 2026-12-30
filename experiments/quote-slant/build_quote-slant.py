@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """SmartOT QuoteSlant: quoted text slants like italic.
 
-"...", „...“ / „...” and “...” spans (1-32 chars, non-space at both
-edges) render with shear-transformed twins; the quote marks dim
-pale. Text layer untouched: calt substitutions only.
+"...", „...“ / „...”, “...”, French «...» (an optional space just
+inside each guillemet is allowed, as French typesetting sets
+« bonjour ») and German single ‚...‘ spans (1-32 chars, non-space
+at both edges) render with shear-transformed twins; the quote
+marks dim pale. Text layer untouched: calt substitutions only.
 
 Technique (variable axes): calt cannot change variation coordinates
 per glyph -- and this Inter variable font has no ital axis anyway
@@ -20,10 +22,13 @@ Honest limits: shear is not a true italic (letterforms do not
 change, just lean); advances are unchanged, so slanted glyphs lean
 into the following glyph's space; straight quotes pair with the
 nearest following straight quote, so inch marks (5" x 3") can pair
-up and slant the middle; single quotes / apostrophes do not
-trigger; characters outside the twin set (Latin letters incl.
-Czech diacritics, digits, basic punctuation) break a span.
-Size cost: 258 KB TTF / 87 KB WOFF2, +182 twin glyphs (net smaller than base: feature tables are rebuilt) (base 336 KB).
+up and slant the middle; straight single quotes / apostrophes do
+not trigger (only the German ‚...‘ pair does, and English ‘...’
+does not); a narrow no-break space inside « » does not count as
+the optional inner space, only a plain space does; characters
+outside the twin set (Latin letters incl. Czech diacritics,
+digits, basic punctuation) break a span.
+Size cost: 271 KB TTF / 87 KB WOFF2 (net smaller than base: feature tables are rebuilt) (base 336 KB).
 """
 
 import os as _os, sys as _sys
@@ -40,7 +45,7 @@ LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýžàâäèêëì�
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ'
 LETTERS = LOWER + UPPER
 DIGITS = "0123456789"
-PUNCT = '.,;:!?()[]{}-–—/&%@#*+=<>|~^_$€£\'’‘“”„«»`"'
+PUNCT = '.,;:!?()[]{}-–—/&%@#*+=<>|~^_$€£\'’‘‚“”„«»`"'
 CHARSET = LETTERS + DIGITS + PUNCT + " "
 
 
@@ -143,7 +148,9 @@ def span_content(n, twin_lookup):
 
 
 CAP = 32
-PAIRS = [('"', '"'), ("„", "“"), ("„", "”"), ("“", "”")]
+PAIRS = [('"', '"'), ("„", "“"), ("„", "”"), ("“", "”"),
+         ("«", "»"),    # French guillemets
+         ("‚", "‘")]    # German single quotes
 
 
 def build_quote_slant(base_path, out_path, family):
@@ -153,7 +160,7 @@ def build_quote_slant(base_path, out_path, family):
     quote_chars = list(dict.fromkeys("".join("".join(p) for p in PAIRS)))
     for ch in quote_chars:
         dim_twin(f, ch, layers)
-    edge = plain(f, "".join(c for c in CHARSET if c not in ' "„“”'))
+    edge = plain(f, "".join(c for c in CHARSET if c not in ' "„“”«»‚‘'))
     content = edge + plain(f, " ")
     fea = cls("edge", edge) + cls("content", content)
     fea += simple_lookup("toSlant", [(glyph_for(f, c), twins[c])
@@ -164,11 +171,20 @@ def build_quote_slant(base_path, out_path, family):
     fea += "feature calt {\n"
     # chunked by span length, longest first (cap 32), all quote pairs
     fea += "  lookup QuoteSpan {\n"
+    space = f"{glyph_for(f, ' ')}' lookup toSlant"
     for n in range(CAP, 0, -1):
         for open_ch, close_ch in PAIRS:
-            fea += (f"    sub {glyph_for(f, open_ch)}' lookup toDim "
-                    + " ".join(span_content(n, "toSlant"))
-                    + f" {glyph_for(f, close_ch)}' lookup toDim;\n")
+            content = span_content(n, "toSlant")
+            variants = [content]
+            if open_ch == "«":
+                # French style sets a space inside the guillemets:
+                # « bonjour », «bonjour » and « bonjour» all slant
+                variants += [[space] + content, content + [space],
+                             [space] + content + [space]]
+            for variant in variants:
+                fea += (f"    sub {glyph_for(f, open_ch)}' lookup toDim "
+                        + " ".join(variant)
+                        + f" {glyph_for(f, close_ch)}' lookup toDim;\n")
     fea += "  } QuoteSpan;\n"
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)

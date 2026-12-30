@@ -2,7 +2,7 @@
 """SmartOT Maze: type a seed, get a solvable maze above it.
 
 Typing a seed -- a number from 1 to 20, or the word maze or
-labyrinth -- followed by a space or punctuation draws a 9x9 maze
+labyrinth -- draws a 9x9 maze
 above the seed, centred over it. Enter at the green dot (gap in the
 top wall), leave at the red dot (gap in the bottom wall). Every
 seed always draws the same maze: the 22 mazes are generated at
@@ -23,15 +23,17 @@ above the baseline); COLR paints the entry dot green and the exit
 dot red, the plain composite is the mono fallback.
 
 Honest limits: only the 22 listed seeds draw a maze -- 21, 0, 007,
-Maze and mazes stay plain; the maze appears only once a following
-space or punctuation is typed, and a boundary is needed on the
-left too (start of text, a space, or punctuation other than
-. , / : -- a seed glued to a letter or digit stays plain); the
+Maze and mazes stay plain; the maze appears as soon as the seed is
+complete, including at end of text, and a boundary is needed on
+the left too (start of text, a space, or punctuation other than
+. , / : -- a seed glued to a letter or digit stays plain, and a
+colon after the seed, as in 7:30, draws nothing, and neither
+does a decimal or thousands separator, as in 7.30 or 1,000); the
 maze is wider than a
 one- or two-digit seed, so seeds typed close together overlap
 their mazes; at small text sizes the walls get thin (about 0.9 px
-at 32 px text), so the maze wants display sizes. Size cost: 239 KB TTF / 82 KB WOFF2, +22 maze artworks
-(net smaller than the 336 KB base: feature tables are rebuilt).
+at 32 px text), so the maze wants display sizes, and about 1.9
+line-heights of clear space above the seed.
 """
 
 import os as _os, sys as _sys
@@ -56,7 +58,7 @@ WALL = 28         # wall thickness
 FLOOR_Y = 760     # maze bottom edge above the baseline
 DOT_R = 36        # entry/exit dot radius
 MIN_SOLUTION = 20  # BFS steps, entry cell to exit cell
-BOUNDARY = " .,!?;:)]}%\u201d\u2019-"
+BOUNDARY = " .,!?;)]}%\u201d\u2019-"
 PALETTE = [GREEN, RED]  # 0 = entry dot, 1 = exit dot
 
 
@@ -261,14 +263,39 @@ def build_maze(base_path, out_path, family):
     by_len = {}
     for src in items:
         by_len.setdefault(len(src), []).append(src)
+    # guard for end-of-text seeds: glued letter/digit (plain or
+    # protected) or a colon (7:30) blocks the maze
+    guard = glue + [glyph_for(f, ":")]
+    gclass = "[" + " ".join(g for g in guard if g) + "]"
+    dec = [glyph_for(f, c) for c in ".,"]
+    dclass = "[" + " ".join(x for x in dec if x) + "]"
+    digit_class = "[" + " ".join(digits + [glyph_for(f, c) + ".prot"
+                                           for c in "0123456789"]) + "]"
     for length in sorted(by_len, reverse=True):
         fea += f"  lookup Annotate{length} {{\n"
+        # 7.30 / 1,000 are numbers, not seeds
+        for src in by_len[length]:
+            name, seq = variants[src]
+            rest = " ".join(seq[1:])
+            fea += (f"    ignore sub {seq[0]}' {rest} "
+                    f"{dclass} {digit_class};\n") if rest else \
+                (f"    ignore sub {seq[0]}' {dclass} "
+                 f"{digit_class};\n")
         for src in by_len[length]:
             name, seq = variants[src]
             rest = " ".join(seq[1:])
             fea += f"    sub {seq[0]}' {rest} {bclass} by {name};\n" \
                 if rest else \
                 f"    sub {seq[0]}' {bclass} by {name};\n"
+        for src in by_len[length]:
+            name, seq = variants[src]
+            rest = " ".join(seq[1:])
+            fea += f"    ignore sub {seq[0]}' {rest} {gclass};\n" \
+                if rest else \
+                f"    ignore sub {seq[0]}' {gclass};\n"
+            fea += f"    sub {seq[0]}' {rest} by {name};\n" \
+                if rest else \
+                f"    sub {seq[0]}' by {name};\n"
         fea += f"  }} Annotate{length};\n"
         fea += f"  lookup Claim{length} {{\n"
         for src in by_len[length]:
