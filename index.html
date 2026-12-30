@@ -2022,10 +2022,6 @@ function renderHome(){
           lp.textContent = text; lp.hidden = !show; };
         return btn;
       };
-      const openBtn = document.createElement("button"); openBtn.type = "button"; openBtn.className = "home-limits-btn";
-      openBtn.innerHTML = 'Open <i data-lucide="arrow-up-right"></i>';
-      openBtn.onclick = ev => { ev.stopPropagation(); select(e); window.scrollTo({top:0}); };
-      row.appendChild(openBtn);
       if (e.limits) row.appendChild(mkBtn('<i data-lucide="alert-triangle"></i> Limitations', e.limits));
       if (e.how) row.appendChild(mkBtn('How it works', e.how));
       b.append(row, lp);
