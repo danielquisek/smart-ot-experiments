@@ -1113,6 +1113,12 @@ function renderHome(){
   home.querySelectorAll(".home-sample").forEach(el => io.observe(el));
 }
 $("brandBtn").onclick = showHome;
+function growEditor(){
+  const ed = $("editor");
+  ed.style.height = "auto";
+  ed.style.height = ed.scrollHeight + "px";
+}
+$("editor").addEventListener("input", growEditor);
 function select(e){
   document.body.classList.add("detail");
   current = e; paletteState = null;
@@ -1125,7 +1131,7 @@ function select(e){
   $("codePath").textContent = `experiments/${e.slug}/build_${e.slug}.py`;
   $("code").textContent = "Open to load…";
   if ($("codeBox").classList.contains("open")) loadCode();
-  renderList(); applyFont(); loadPalette();
+  renderList(); applyFont(); loadPalette(); growEditor();
   history.replaceState(null, "", "#" + e.slug);
 }
 async function loadCode(){
