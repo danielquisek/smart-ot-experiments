@@ -2046,7 +2046,7 @@ function renderHome(){
   home.querySelectorAll(".home-sample").forEach(saveHomeState);
   home.innerHTML = "";
   let lastGroup = null;
-  const sorted = EXPERIMENTS.slice().sort((a,b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)).filter(e => techFilter === "All" || e.tech === techFilter);
+  const sorted = EXPERIMENTS.slice().sort((a,b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)).filter(e => (techFilter === "All" || e.tech === techFilter) && (groupFilter === "All" || e.group === groupFilter));
   for (const e of sorted){
     if (e.group !== lastGroup){
       const h = document.createElement("div"); h.className = "home-group"; h.textContent = e.group;
