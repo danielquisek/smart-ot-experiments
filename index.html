@@ -154,7 +154,8 @@ button.act,.top-links a,.switch,.sum-label{display:inline-flex;align-items:cente
 .pager button{display:grid;place-items:center}
 .menu-btn,.sheet-close,.backdrop{display:none}
 @media(max-width:860px){
-  .menu-btn{display:inline-flex;align-items:center;gap:8px;border:0;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(14px);color:var(--paper);border-radius:var(--pill);padding:18px 24px;font-size:13px;font-family:inherit;cursor:pointer;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60}
+  .menu-btn{display:inline-flex;align-items:center;gap:8px;border:0;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(14px);color:var(--paper);border-radius:var(--pill);padding:18px 24px;font-size:13px;font-family:inherit;cursor:pointer;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;transition:transform .3s ease,opacity .3s ease}
+  body.chip-hidden .menu-btn{transform:translateX(-50%) translateY(96px);opacity:0;pointer-events:none}
   body.detail .menu-btn{display:none}
   .top-links{display:none}
   nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;max-height:86dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:16px 16px 32px;transform:translateY(105%);background:var(--surface)}
@@ -2351,10 +2352,10 @@ $("pagerName").onclick = () => document.body.classList.add("menu-open");
 let lastScrollY = window.scrollY;
 window.addEventListener("scroll", () => {
   const y = window.scrollY;
-  if (window.innerWidth <= 640 && !document.body.classList.contains("menu-open")){
-    if (y > lastScrollY + 6 && y > 140) document.body.classList.add("header-hidden");
-    else if (y < lastScrollY - 4 || y <= 140) document.body.classList.remove("header-hidden");
-  } else document.body.classList.remove("header-hidden");
+  if (window.innerWidth <= 860 && !document.body.classList.contains("menu-open")){
+    if (y > lastScrollY + 6 && y > 140) document.body.classList.add("chip-hidden");
+    else if (y < lastScrollY - 4 || y <= 140) document.body.classList.remove("chip-hidden");
+  } else document.body.classList.remove("chip-hidden");
   lastScrollY = y;
 }, {passive:true});
 function closeMenu(){
