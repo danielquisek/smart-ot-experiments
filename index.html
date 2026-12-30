@@ -2143,7 +2143,7 @@ $("editor").addEventListener("input", growEditor);
 function select(e, push = true){
   document.body.classList.add("detail");
   current = e; paletteState = null;
-  $("expName").textContent = "SmartOT " + e.name;
+  $("expName").textContent = e.name;
   const pn = $("pagerName");
   const pager = pn.parentElement;
   const oldW = pager.getBoundingClientRect().width;
@@ -2370,7 +2370,7 @@ function step(d){ window.__pagerDir = d;
 }
 $("shareBtn").onclick = async () => {
   const url = location.origin + location.pathname + "#" + current.slug;
-  const data = {title: "SmartOT " + current.name, text: current.desc, url};
+  const data = {title: current.name + " — Smart Fonts", text: current.desc, url};
   if (navigator.share){ try { await navigator.share(data); } catch(e){} }
   else {
     try { await navigator.clipboard.writeText(url); } catch(e){}
