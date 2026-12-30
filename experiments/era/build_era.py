@@ -74,7 +74,7 @@ def build_era(base_path, out_path, family):
         if suffix not in twins:
             twins[suffix] = add_axis_twins(
                 f, base_path, suffix, wght=wght, opsz=opsz, scale=scale,
-                xscale=xscale, chars=DIGITS, here=HERE)
+                xscale=xscale, chars=DIGITS, styled_kerning=True, here=HERE)
     fea = cls("digit", plain(f, DIGITS))
     fea += cls("d0", plain(f, "0")) + cls("d1", plain(f, "1"))
     fea += cls("d2", plain(f, "2")) + cls("d08", plain(f, "012345678"))

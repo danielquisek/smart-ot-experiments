@@ -122,7 +122,7 @@ def build_price_weight(base_path, out_path, family):
     f = load(base_path)
     twins = {suffix: add_axis_twins(f, base_path, suffix, wght=wght,
                                     opsz=opsz, xscale=xscale,
-                                    chars=CHARSET, here=HERE)
+                                    chars=CHARSET, styled_kerning=True, here=HERE)
              for suffix, wght, opsz, xscale in TIERS}
     # Kč as one glyph (composite, same outlines/advance) so every
     # currency token is a single glyph in the amount patterns

@@ -85,10 +85,10 @@ def build_formality(base_path, out_path, family):
     f = load(base_path)
     formal = add_axis_twins(f, base_path, "formal", wght=600, opsz=32,
                             chars=word_chars(FORMAL), xscale=1.10,
-                            here=HERE)
+                            styled_kerning=True, here=HERE)
     slang = add_axis_twins(f, base_path, "slang", wght=300,
                            chars=word_chars(SLANG), xscale=0.85,
-                           here=HERE)
+                           styled_kerning=True, here=HERE)
     # boundary staging twins (regular outlines, distinct glyphs)
     boundary = plain(f, LETTERS + DIGITS)
     for g in boundary:

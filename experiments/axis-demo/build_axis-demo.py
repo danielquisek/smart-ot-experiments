@@ -68,7 +68,7 @@ def build_axis_demo(base_path, out_path, family):
     twins = {}
     for _spec, suffix, wght, opsz in SETTINGS:
         twins[suffix] = add_axis_twins(f, base_path, suffix, wght=wght,
-                                       opsz=opsz, chars=CHARSET, here=HERE)
+                                       opsz=opsz, chars=CHARSET, styled_kerning=True, here=HERE)
 
     # blue twins for the spec text itself (w g h t o p s z = digits)
     layers = {}

@@ -80,7 +80,7 @@ def build_volume(base_path, out_path, family):
     f = load(base_path)
     twins = {suffix: add_axis_twins(f, base_path, suffix, wght=wght,
                                     xscale=xscale, chars=CHARSET,
-                                    here=HERE)
+                                    styled_kerning=True, here=HERE)
              for suffix, wght, xscale in TIERS}
     bang = glyph_for(f, "!")
     fea = cls("letters", plain(f, LETTERS))

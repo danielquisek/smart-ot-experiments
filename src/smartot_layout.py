@@ -51,6 +51,21 @@ def _is_positioning_demo(name, src, components):
         return all(g.startswith((f"{src}.kernbar", f"{src}.kerntick")) for g in extra)
     if name == f"{src}.guide":
         return all(g.startswith("guide.line") for g in extra)
+    # These expressive overlays retain the original ink, origin and
+    # advance. Only their separate decorative artwork is positioned
+    # above/below it. Keep the known source's original Inter spacing;
+    # never broaden this to arbitrary composites or transformed outlines.
+    if name == f"{src}.echo":
+        return extra == [f"{src}.e1", f"{src}.e2"]
+    for stage in range(1,8):
+        if name == f"{src}.f{stage}":
+            return extra == [f"{src}.sp{stage}"]
+    for stage in range(6):
+        if name == f"{src}.b{stage}e":
+            return extra == [f"{src}.spark{stage}"]
+    for stage in range(3):
+        if name == f"{src}.spr{stage}":
+            return extra == [f"{src}.shoot{stage}", f"{src}.root{stage}"]
     if name == f"{src}.nestError":
         # The extra underline indicates a parse error; it never replaces
         # the bracket outline or changes its advance.

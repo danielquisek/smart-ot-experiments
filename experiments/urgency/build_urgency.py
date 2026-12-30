@@ -77,9 +77,9 @@ def build_urgency(base_path, out_path, family):
     urg_forms = [v for w in URGENT for v in variants(w)]
     calm_forms = [v for w in CALM for v in variants(w)]
     urg = add_axis_twins(f, base_path, "urg", wght=800, xscale=1.08,
-                         chars="".join(urg_forms), here=HERE)
+                         chars="".join(urg_forms), styled_kerning=True, here=HERE)
     calm = add_axis_twins(f, base_path, "calm", wght=300, xscale=0.92,
-                          chars="".join(calm_forms), here=HERE)
+                          chars="".join(calm_forms), styled_kerning=True, here=HERE)
     # boundary guard: a letter, digit or underscore glued to either
     # side means the listed word is part of a longer word; twins are
     # included so an already-styled neighbour still counts

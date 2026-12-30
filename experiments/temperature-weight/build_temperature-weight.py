@@ -113,10 +113,10 @@ def build_temperature_weight(base_path, out_path, family):
     for suffix, wght, xscale in BUCKETS:
         twins[suffix] = add_axis_twins(
             f, base_path, suffix, wght=wght, chars=twin_chars,
-            xscale=xscale, here=HERE)
+            xscale=xscale, styled_kerning=True, here=HERE)
         end_twins[suffix] = add_axis_twins(
             f, base_path, suffix + "End", wght=wght, chars="CF",
-            xscale=xscale, here=HERE)
+            xscale=xscale, styled_kerning=True, here=HERE)
     digits = [glyph_for(f, d) for d in DIGITS]
     letters = plain(f, LETTERS)
     for g in digits:
