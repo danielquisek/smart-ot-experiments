@@ -1029,7 +1029,7 @@ style.textContent = EXPERIMENTS.map(e =>
   `@font-face{font-family:"SmartOT-${e.name}";src:url("fonts/SmartOT-${e.name}.woff2") format("woff2");font-display:swap}`).join("\n");
 document.head.appendChild(style);
 
-const GROUP_ORDER = ["Early readers & writers","Language learners","Numbers & maths","Writing & proofing","Colour","Code & dev","Science","Everyday converters","Typography","Variable axes","Codes & scanning","Games & play","Time & place","Data & tables"];
+const GROUP_ORDER = ["Numbers & maths","Codes & scanning","Games & play","Data & tables","Time & place","Colour","Code & dev","Science","Typography","Variable axes","Everyday converters","Writing & proofing","Language learners","Early readers & writers"];
 function groups(){ return ["All", ...GROUP_ORDER.filter(g => EXPERIMENTS.some(e => e.group === g))]; }
 function renderChips(){
   $("chips").innerHTML = "";
