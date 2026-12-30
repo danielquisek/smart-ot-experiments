@@ -26,45 +26,41 @@ function makeContext(){
   return {context,nodes,calls};
 }
 
-test("technology facet intersection, toggles, selected states and All reset", () => {
+test("original single-select chips and reset remain unchanged", () => {
   const {context,nodes,calls} = makeContext();
   vm.runInContext("renderTechChips()",context);
-  const click = (id,name) => nodes[id].children.find(b=>b.dataset.technology===name).onclick();
-  const active = id => nodes[id].children.filter(b=>b.attrs["aria-pressed"]==="true").map(b=>b.dataset.technology);
+  const click = (id,name) => nodes[id].children.find(b=>b.textContent===name).onclick();
+  const active = id => nodes[id].children.filter(b=>b.attrs["aria-pressed"]==="true").map(b=>b.textContent);
   const names = () => Array.from(vm.runInContext("filteredExperiments().map(e => e.name)",context));
   const all = names();
+  assert.deepEqual(nodes.homeTechChips.children.map(b=>b.textContent), ["All","Colour","Annotation","Axis","Glyphs"]);
   assert.deepEqual(active("homeTechChips"), ["All"]);
-  click("homeTechChips","State machines");
-  const machines = names();
-  assert.ok(machines.includes("Math") && !machines.includes("Phonics"));
-  assert.deepEqual(active("homeTechChips"), ["State machines"]);
-  assert.deepEqual(active("techChips"), ["State machines"]);
-  click("techChips","Annotation");
-  assert.deepEqual(active("homeTechChips"), ["State machines","Annotation"]);
-  const intersection = names();
-  assert.ok(intersection.includes("Life") && !intersection.includes("Math"));
-  assert.ok(intersection.every(n=>machines.includes(n)));
-  click("homeTechChips","State machines");
-  assert.deepEqual(active("techChips"), ["Annotation"]);
+  click("homeTechChips","Glyphs");
+  assert.ok(names().includes("Rewrite"));
+  assert.deepEqual(active("techChips"), ["Glyphs"]);
+  click("techChips","Colour");
+  assert.deepEqual(active("homeTechChips"), ["Colour"]);
+  assert.ok(!names().includes("Rewrite"));
   click("techChips","All");
-  assert.deepEqual(active("homeTechChips"), ["All"]);
   assert.deepEqual(names(),all);
-  assert.deepEqual(calls,{home:4,list:4});
+  assert.deepEqual(calls,{home:3,list:3});
 });
-
-test("category selections remain independent; empty intersection is supported", () => {
+test("category and technology filters remain independent", () => {
   const {context,nodes} = makeContext();
   vm.runInContext("renderChips(); renderTechChips();",context);
   nodes.homeGroupChips.children.find(b=>b.textContent==="Typography & font technology").onclick();
-  const cats = () => Array.from(vm.runInContext("filteredExperiments().map(e=>e.group)",context));
+  const cats = () => Array.from(vm.runInContext("filteredExperiments().map(e => e.group)",context));
   assert.ok(cats().length>0 && cats().every(c=>c==="Typography & font technology"));
-  nodes.techChips.children.find(b=>b.dataset.technology==="Variable font").onclick();
-  assert.ok(Array.from(vm.runInContext("filteredExperiments().map(e=>e.name)",context)).includes("VariableCOLR"));
-  nodes.techChips.children.find(b=>b.dataset.technology==="SVG").onclick();
-  assert.equal(cats().length,0);
+  nodes.techChips.children.find(b=>b.textContent==="Axis").onclick();
+  assert.ok(Array.from(vm.runInContext("filteredExperiments().map(e => e.name)",context)).includes("VariableCOLR"));
   nodes.chips.children.find(b=>b.textContent==="Expressive type").onclick();
-  assert.equal(cats().length,0);
-  assert.equal(nodes.homeTechChips.children.find(b=>b.dataset.technology==="Variable font").attrs["aria-pressed"],"true");
-  nodes.homeTechChips.children.find(b=>b.dataset.technology==="All").onclick();
+  assert.ok(cats().every(c=>c==="Expressive type"));
+  assert.equal(nodes.homeTechChips.children.find(b=>b.textContent==="Axis").attrs["aria-pressed"],"true");
+  nodes.homeTechChips.children.find(b=>b.textContent==="All").onclick();
   assert.ok(cats().length>0 && cats().every(c=>c==="Expressive type"));
+});
+test("original markup retained without new filter heading or chip styling", () => {
+  assert.match(html, /<div class="chips tech-chips" id="homeGroupChips"><\/div>\s*<div class="chips tech-chips" id="homeTechChips" style="margin-top:16px"><\/div>/);
+  assert.match(html, /<div class="chips" id="chips"><\/div>\s*<div class="chips" id="techChips"><\/div>/);
+  assert.doesNotMatch(html, /filter-label|technology-chips|Match all selected/);
 });

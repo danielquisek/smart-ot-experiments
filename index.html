@@ -73,14 +73,6 @@ nav{position:sticky;top:96px;background:color-mix(in srgb,var(--surface) 82%,tra
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav .chips{margin:16px 0 0}
 nav #techChips{margin-top:8px}
-.filter-label{font-size:13px;color:var(--ink);margin:16px 0 0}
-.filter-label span{color:var(--ink-3);margin-left:8px}
-.filter-label.tech-chips{margin-top:20px;margin-bottom:0}
-#homeTechChips{margin-top:8px}
-.technology-chips .chip{min-height:36px}
-.chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media(max-width:860px){.technology-chips.chips{flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none}.chips .chip{min-height:44px}}
-@media(min-width:861px){nav{max-height:calc(100dvh - 112px);overflow:auto}nav #list{max-height:none;overflow:visible}}
 .chip{border:0;border-radius:var(--pill);padding:8px 16px;cursor:pointer;font-size:13px;font-weight:400;font-family:inherit;color:var(--ink);transition:transform .15s,box-shadow .15s}
 .chip:nth-child(7n+1){background:var(--pastel-1)} .chip:nth-child(7n+2){background:var(--pastel-2)}
 .chip:nth-child(7n+3){background:var(--pastel-3)} .chip:nth-child(7n+4){background:var(--pastel-4)}
@@ -258,18 +250,16 @@ body.detail .tech-chips{display:none}
 <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle light or dark mode"><i data-lucide="moon"></i></button><button class="show-all-btn" id="showAllBtn" type="button">Show all</button><span class="top-links"><a href="https://github.com/danielquisek/smart-ot-experiments"><i data-lucide="github"></i>GitHub</a></span>
 </div>
 <button class="menu-btn" id="menuBtn" type="button" aria-label="Open experiment menu"><i data-lucide="menu"></i>Experiments</button>
-<div class="chips tech-chips" id="homeGroupChips" role="group" aria-label="Filter by category"></div>
-<div class="filter-label tech-chips">Technologies <span>Match all selected</span></div>
-<div class="chips tech-chips technology-chips" id="homeTechChips" role="group" aria-label="Filter by technologies"></div>
+<div class="chips tech-chips" id="homeGroupChips"></div>
+<div class="chips tech-chips" id="homeTechChips" style="margin-top:16px"></div>
 <div id="home"></div>
 <div class="layout" id="detail">
 <div class="backdrop" id="backdrop"></div>
 <nav aria-label="Experiments" id="navSheet">
 <button class="sheet-close" id="sheetClose" type="button" aria-label="Close menu"><i data-lucide="x"></i></button>
 <div class="search-wrap"><i data-lucide="search"></i><input class="search" id="search" type="search" placeholder="Search experiments…" aria-label="Search experiments"></div>
-<div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
-<div class="filter-label">Technologies <span>Match all selected</span></div>
-<div class="chips technology-chips" id="techChips" role="group" aria-label="Filter by technologies"></div>
+<div class="chips" id="chips"></div>
+<div class="chips" id="techChips"></div>
 <div id="list"></div>
 </nav>
 <main>
@@ -2956,7 +2946,7 @@ const EXPERIMENTS = [
 ];
 const $ = id => document.getElementById(id);
 let current = EXPERIMENTS[0], groupFilter = "All", query = "";
-const technologyFilter = new Set();
+let techFilter = "All";
 let paletteState = null; // {bytes, original:[hex], current:[hex], records:[offsets], family}
 
 /* Keep the specimen, browser warning and palette download on the same
@@ -2998,34 +2988,15 @@ document.head.appendChild(style);
 const GROUP_ORDER = ["Expressive type", "Math & computation", "Data & graphics", "Typography & font technology", "Games & puzzles", "Numbers & conversions", "Writing & proofing", "Code & markup", "Identifiers & encodings", "Time & place", "Science & reference", "Reading & languages"];
 function groups(){ return ["All", ...GROUP_ORDER.filter(g => EXPERIMENTS.some(e => e.group === g))]; }
 const TECH_ORDER = ["Contextual (calt)", "State machines", "Annotation", "Positioning", "Custom GPOS", "Outline variants", "Variable font", "FeatureVariations", "COLR v0", "COLR v1", "COLR v0 fallback", "SVG"];
-function technologies(){ return ["All", ...TECH_ORDER.filter(t => EXPERIMENTS.some(e => e.technologies.includes(t)))]; }
-function techIsActive(t){ return t === "All" ? technologyFilter.size === 0 : technologyFilter.has(t); }
-function toggleTechnology(t){
-  if (t === "All") technologyFilter.clear();
-  else if (technologyFilter.has(t)) technologyFilter.delete(t);
-  else technologyFilter.add(t);
-}
-function matchesTechnology(e){
-  return [...technologyFilter].every(t => e.technologies.includes(t));
-}
-function syncTechChips(){
-  for (const id of ["techChips", "homeTechChips"]){
-    const box = $(id); if (!box) continue;
-    for (const b of box.children) b.setAttribute("aria-pressed", techIsActive(b.dataset.technology));
-  }
-}
+const TECHS = ["All", "Colour", "Annotation", "Axis", "Glyphs"];
 function renderTechChips(){
   for (const id of ["techChips", "homeTechChips"]){
     const box = $(id); if (!box) continue; box.innerHTML = "";
-    for (const t of technologies()){
+    for (const t of TECHS){
       const b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.textContent = t;
-      b.dataset.technology = t;
-      b.setAttribute("aria-pressed", techIsActive(t));
-      b.onclick = () => {
-        toggleTechnology(t); syncTechChips(); renderList(); renderHome();
-        if (window.lucide) lucide.createIcons();
-      };
+      b.className = "chip"; b.textContent = t;
+      b.setAttribute("aria-pressed", t === techFilter);
+      b.onclick = () => { techFilter = t; renderTechChips(); renderList(); renderHome(); if (window.lucide) lucide.createIcons(); };
       box.appendChild(b);
     }
   }
@@ -3044,12 +3015,12 @@ function renderChips(){
 }
 function filteredExperiments(){
   return EXPERIMENTS.slice().sort((a,b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)).filter(e =>
-    (groupFilter === "All" || e.group === groupFilter) && matchesTechnology(e));
+    (groupFilter === "All" || e.group === groupFilter) && (techFilter === "All" || e.tech === techFilter));
 }
 function visible(){
   const q = query.trim().toLowerCase();
   return filteredExperiments().filter(e =>
-    (!q || (e.name + " " + e.slug + " " + e.group + " " + e.desc + " " + e.keywords + " " + e.technologies.join(" ")).toLowerCase().includes(q)));
+    (!q || (e.name + " " + e.slug + " " + e.group + " " + e.desc + " " + e.keywords).toLowerCase().includes(q)));
 }
 function renderList(){
   const list = $("list"); list.innerHTML = "";
