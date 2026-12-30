@@ -165,8 +165,9 @@ button.act,.top-links a,.switch,.sum-label{display:inline-flex;align-items:cente
   .sheet-close{display:grid;place-items:center;position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);cursor:pointer}
   nav .search-wrap{margin-right:48px}
 }
-.more-row{display:flex;gap:8px;margin:32px 0 0}
-.more-btn{border:0;background:none;color:var(--ink-3);font-size:13px;font-family:inherit;cursor:pointer;padding:8px 8px;border-radius:var(--pill)}
+.more-row{display:flex;gap:8px;margin:32px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.more-row::-webkit-scrollbar{display:none}
+.more-btn{flex:0 0 auto;white-space:nowrap;border:0;background:none;color:var(--ink-3);font-size:13px;font-family:inherit;cursor:pointer;padding:8px 8px;border-radius:var(--pill)}
 .more-btn svg{width:14px;height:14px;vertical-align:-2px}
 .more-btn:hover{color:var(--ink);background:var(--surface-2)}
 .more-btn[aria-pressed="true"]{color:var(--ink);background:var(--surface-2)}
