@@ -2244,6 +2244,10 @@ $("themeBtn").onclick = () => {
   localStorage.setItem("smartfonts-theme", next);
   $("themeBtn").innerHTML = `<i data-lucide="${next === "dark" ? "sun" : "moon"}"></i>`;
   if (window.lucide) lucide.createIcons();
+  /* WebKit does not repaint COLR foreground colour on theme change: force it. */
+  document.querySelectorAll(".home-sample,#editor").forEach(el => {
+    el.style.transform = "translateZ(0)"; el.style.opacity = "0.99"; requestAnimationFrame(() => { el.style.transform = ""; el.style.opacity = ""; });
+  });
 };
 $("brandBtn").onclick = showHome;
 function growEditor(){
