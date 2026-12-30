@@ -290,7 +290,17 @@ body.detail .tech-chips{display:none}
 <button id="pagerName" type="button" aria-label="Open experiment menu"></button>
 <button id="nextExp" type="button" aria-label="Next experiment"><i data-lucide="arrow-right"></i></button>
 </div>
-<footer><span>Smart Fonts, by Daniel Quisek, is a playground of fonts that react to what you type, built on <a href="https://github.com/rsms/inter">Inter</a> (OFL) with MIT code on <a href="https://github.com/danielquisek/smart-ot-experiments">GitHub</a>.</span></footer>
+<footer><span>Smart Fonts, by Daniel Quisek, is a playground of fonts that react to what you type, built on <a href="https://github.com/rsms/inter">Inter</a> (OFL) with MIT code on <a href="https://github.com/danielquisek/smart-ot-experiments">GitHub</a>. <a href="#" id="limitsPageLink">Technology limitations</a>.</span></footer>
+<section id="limitsPage" hidden style="max-width:880px;margin:0 auto;padding:0 var(--gutter) 64px">
+<h2 style="font-size:28px;font-weight:400;margin:0 0 16px">Technology limitations</h2>
+<p>Everything here happens inside the font file — contextual alternates, colour glyphs and duplicate glyph sets. That is the fun, and also the ceiling.</p>
+<p><strong>Shaping.</strong> Contextual alternates work in browsers, InDesign, Illustrator, Figma and Word with OpenType features on. Apps that shape text in small chunks, or break runs at style changes, can stop boundary and state tricks from firing. Office apps are the flakiest.</p>
+<p><strong>Colour.</strong> COLR v0 colour works in modern browsers and Adobe apps. COLR v1 gradients and variable paint are mostly Chrome and Firefox; Safari and iOS support is partial. SVG-in-OpenType animation works in Firefox; Chrome ignores it.</p>
+<p><strong>Variable axes.</strong> A font cannot change its own axis per glyph, so axis experiments fake it with duplicate instanced glyph sets. That works, but bloats file size.</p>
+<p><strong>No computation.</strong> There is no code, memory between lines, clock or live data in a font. Everything is pattern tables baked in at build time, so ranges are scoped and dictionaries are finite.</p>
+<p><strong>Text stays plain.</strong> Copy, search and screen readers see the raw input, not the annotation above it.</p>
+<p>The web is the best-supported home for these fonts. Desktop publishing handles contextual alternates and COLR v0 well. Office apps and iOS colour are the weak spots.</p>
+</section>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
 "use strict";
@@ -2133,6 +2143,9 @@ function renderHome(){
   }, {rootMargin: "600px"});
   home.querySelectorAll(".home-sample").forEach(el => io.observe(el));
 }
+$("limitsPageLink").onclick = e => { e.preventDefault();
+  const lp = $("limitsPage"); lp.hidden = !lp.hidden;
+  if (!lp.hidden) lp.scrollIntoView({behavior:"smooth"}); };
 $("brandBtn").onclick = showHome;
 function growEditor(){
   const ed = $("editor");
