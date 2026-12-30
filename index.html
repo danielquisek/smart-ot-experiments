@@ -1965,10 +1965,10 @@ function renderHow(el, text){
     el.appendChild(ol);
   } else el.textContent = text;
 }
-function showHome(){
+function showHome(push = true){
   document.body.classList.remove("detail");
   const h = $("home"); h.classList.remove("view-in"); void h.offsetWidth; h.classList.add("view-in");
-  history.replaceState(null,"","#");
+  if (push) history.pushState(null, "", location.pathname + location.search);
   window.scrollTo({top:0});
 }
 /* Home samples: plain-text editing (Enter/paste become \n, no rich
@@ -2127,7 +2127,7 @@ function growEditor(){
   ed.style.height = ed.scrollHeight + "px";
 }
 $("editor").addEventListener("input", growEditor);
-function select(e){
+function select(e, push = true){
   document.body.classList.add("detail");
   current = e; paletteState = null;
   $("expName").textContent = "SmartOT " + e.name;
@@ -2144,7 +2144,7 @@ function select(e){
   $("code").textContent = "Open to load…";
   if ($("codeBox").classList.contains("open")) loadCode();
   renderList(); applyFont(); loadPalette(); growEditor(); document.fonts.ready.then(growEditor);
-  history.replaceState(null, "", "#" + e.slug);
+  if (push) history.pushState(null, "", "#" + e.slug);
 }
 async function loadCode(){
   try {
@@ -2360,7 +2360,12 @@ renderTechChips();
 renderHome();
 if (window.lucide) lucide.createIcons();
 const fromHash = EXPERIMENTS.find(e => e.slug === location.hash.slice(1));
-if (fromHash) select(fromHash); else { current = EXPERIMENTS[0]; renderList(); }
+if (fromHash) select(fromHash, false); else { current = EXPERIMENTS[0]; renderList(); }
+window.addEventListener("popstate", () => {
+  const e = EXPERIMENTS.find(x => x.slug === location.hash.slice(1));
+  if (e) select(e, false);
+  else { showHome(false); window.scrollTo({top:0}); }
+});
 </script>
 </body>
 </html>
