@@ -110,6 +110,10 @@ pre code{background:none;padding:0}
 .picker{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:400;color:var(--ink-3)}
 .picker input{width:56px;height:40px;border:0;border-radius:16px;background:none;cursor:pointer;padding:8px}
 img.proof{max-width:100%;border-radius:var(--radius-m);background:#fff}
+#pagerName.slide-next{animation:name-next .3s ease}
+#pagerName.slide-prev{animation:name-prev .3s ease}
+@keyframes name-next{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes name-prev{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 #pagerName{border:0;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:8px;width:auto;height:auto;border-radius:var(--pill);min-width:7ch;text-align:center}
 .pager{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;display:none;align-items:center;gap:8px;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(14px);color:var(--paper);border-radius:var(--pill);padding:8px;}
 .pager button{border:0;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:inherit;font-size:16px;cursor:pointer}
@@ -2134,7 +2138,12 @@ function select(e, push = true){
   document.body.classList.add("detail");
   current = e; paletteState = null;
   $("expName").textContent = "SmartOT " + e.name;
-  $("pagerName").textContent = e.name;
+  const pn = $("pagerName");
+  if (pn.textContent && pn.textContent !== e.name){
+    pn.classList.remove("slide-next","slide-prev"); void pn.offsetWidth;
+    pn.classList.add(window.__pagerDir < 0 ? "slide-prev" : "slide-next");
+  }
+  pn.textContent = e.name;
   $("expDesc").textContent = e.desc;
   $("limitsText").textContent = e.limits || "";
   $("limitsBtn").style.display = e.limits ? "" : "none";
@@ -2329,7 +2338,7 @@ $("downloadFont").onclick = () => {
   URL.revokeObjectURL(a.href);
 };
 
-function step(d){
+function step(d){ window.__pagerDir = d;
   const vis = visible();
   const list = vis.length && vis.includes(current) ? vis : EXPERIMENTS;
   const i = list.indexOf(current);
