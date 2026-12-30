@@ -1,4 +1,4 @@
-# Smart OT experiments
+# Smart Fonts experiments
 
 Fonts that react to what you type. No app, no parser — just OpenType
 contextual alternates (`calt`) and colour layers (COLR/CPAL) inside the font.
