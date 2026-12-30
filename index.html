@@ -163,15 +163,27 @@ button.act,.top-links a,.switch,.sum-label{display:inline-flex;align-items:cente
 details.more-panel{display:none;margin-top:12px}
 details.more-panel.open{display:block}
 details.more-panel summary{display:none}
+#home{max-width:880px;margin:auto;padding:36px 24px 72px}
+body.detail #home{display:none}
+body:not(.detail) #detail,body:not(.detail) .pager{display:none!important}
+.brand{border:0;background:none;color:var(--ink);font-family:inherit;font-size:16px;cursor:pointer;padding:0}
+.home-group{font-size:13px;color:var(--accent);margin:40px 0 4px}
+.home-item{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font-family:inherit;cursor:pointer;padding:22px 0;border-bottom:1px solid var(--line)}
+.home-item:hover .home-name{color:var(--accent)}
+.home-name{font-size:28px;line-height:1.15;display:block}
+.home-desc{color:var(--ink-2);font-size:16px;display:block;margin:6px 0 14px;max-width:42rem}
+.home-sample{display:block;font-size:32px;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface-2);border-radius:var(--radius-m);padding:14px 20px}
+@media(max-width:860px){#home{padding:24px 16px 72px}.home-sample{font-size:26px}.home-name{font-size:24px}}
 footer{max-width:1280px;margin:auto;padding:28px 24px 44px;color:var(--ink-3);font-size:13px;line-height:1.7;display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
 </style>
 </head>
 <body>
 <div class="topbar">
-<span class="brand"><span class="dot"></span>Smart OT experiments</span>
+<button class="brand" id="brandBtn" type="button"><span class="dot"></span>Smart OT experiments</button>
 <button class="menu-btn" id="menuBtn" type="button" aria-label="Open experiment menu"><i data-lucide="menu"></i>Experiments</button><span class="top-links"><a href="https://github.com/danielquisek/smart-ot-experiments"><i data-lucide="github"></i>GitHub</a></span>
 </div>
-<div class="layout">
+<div id="home"></div>
+<div class="layout" id="detail">
 <div class="backdrop" id="backdrop"></div>
 <nav aria-label="Experiments" id="navSheet">
 <button class="sheet-close" id="sheetClose" type="button" aria-label="Close menu"><i data-lucide="x"></i></button>
@@ -1053,7 +1065,41 @@ function applyFont(){
   $("editor").style.fontFamily = `"${fam}", sans-serif`;
   $("editor").style.fontFeatureSettings = $("calt").checked ? '"calt" 1' : '"calt" 0';
 }
+function showHome(){
+  document.body.classList.remove("detail");
+  history.replaceState(null,"","#");
+  window.scrollTo({top:0});
+}
+function renderHome(){
+  const home = $("home"); home.innerHTML = "";
+  let lastGroup = null;
+  const sorted = EXPERIMENTS.slice().sort((a,b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
+  for (const e of sorted){
+    if (e.group !== lastGroup){
+      const h = document.createElement("div"); h.className = "home-group"; h.textContent = e.group;
+      home.appendChild(h); lastGroup = e.group;
+    }
+    const b = document.createElement("button"); b.className = "home-item"; b.type = "button";
+    const name = document.createElement("span"); name.className = "home-name"; name.textContent = e.name;
+    const desc = document.createElement("span"); desc.className = "home-desc"; desc.textContent = e.desc;
+    const sample = document.createElement("span"); sample.className = "home-sample";
+    sample.textContent = e.sample.trim(); sample.dataset.font = "SmartOT-" + e.name;
+    b.append(name, desc, sample);
+    b.onclick = () => { select(e); window.scrollTo({top:0}); };
+    home.appendChild(b);
+  }
+  const io = new IntersectionObserver(entries => {
+    for (const en of entries) if (en.isIntersecting){
+      en.target.style.fontFamily = '"' + en.target.dataset.font + '", sans-serif';
+      en.target.style.fontFeatureSettings = '"calt" 1';
+      io.unobserve(en.target);
+    }
+  }, {rootMargin: "600px"});
+  home.querySelectorAll(".home-sample").forEach(el => io.observe(el));
+}
+$("brandBtn").onclick = showHome;
 function select(e){
+  document.body.classList.add("detail");
   current = e; paletteState = null;
   $("expName").textContent = "SmartOT " + e.name;
   $("pagerName").textContent = e.name;
@@ -1240,8 +1286,9 @@ $("backdrop").onclick = () => document.body.classList.remove("menu-open");
 $("prevExp").onclick = () => step(-1);
 $("nextExp").onclick = () => step(1);
 renderChips();
+renderHome();
 const fromHash = EXPERIMENTS.find(e => e.slug === location.hash.slice(1));
-select(fromHash || EXPERIMENTS[0]);
+if (fromHash) select(fromHash); else { current = EXPERIMENTS[0]; renderList(); }
 </script>
 </body>
 </html>
