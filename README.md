@@ -169,7 +169,7 @@ substitution still happens, colour flagging disappears.
 | **WhisperShout** | Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular. | `ticho prosím POZOR MixedCase klid` |
 | **CodeMono** | `backtick spans` render monospaced (uniform advance, wght 500); backticks dim. | `Run `npm install` then `x = 42`.` |
 
-### Bigger builds
+### Codes & scanning, Games & play, Time & place, Data & tables
 
 | Experiment | What it does | Try typing |
 |---|---|---|

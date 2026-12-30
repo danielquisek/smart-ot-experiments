@@ -892,7 +892,7 @@ const EXPERIMENTS = [
  {
   "slug": "spreadsheet",
   "name": "Spreadsheet",
-  "group": "Bigger builds",
+  "group": "Data & tables",
   "desc": "Two-cell spreadsheet: A1=5 B1=3 SUM(A1:B1) evaluates in a pill above.",
   "sample": "A1=5 B1=3 SUM(A1:B1) ",
   "keywords": "spreadsheet cells sum product formula excel"
@@ -900,7 +900,7 @@ const EXPERIMENTS = [
  {
   "slug": "qr",
   "name": "QR",
-  "group": "Bigger builds",
+  "group": "Codes & scanning",
   "desc": "Real scannable QR codes above twelve typed payload words (qr:displaay, qr:wifi...).",
   "sample": "qr:displaay ",
   "keywords": "qr code scan payload wifi url"
@@ -908,7 +908,7 @@ const EXPERIMENTS = [
  {
   "slug": "barcode",
   "name": "Barcode",
-  "group": "Bigger builds",
+  "group": "Codes & scanning",
   "desc": "Any EAN-13 renders its real barcode above; check digit green when valid, red when not.",
   "sample": "EAN 5901234123457 ",
   "keywords": "ean barcode check digit scan isbn"
@@ -916,7 +916,7 @@ const EXPERIMENTS = [
  {
   "slug": "calendar",
   "name": "Calendar",
-  "group": "Bigger builds",
+  "group": "Time & place",
   "desc": "Mini month grid above a typed year-month, 2026-01 to 2027-12, weekends tinted.",
   "sample": "2026-01 ",
   "keywords": "calendar month grid weekends dates"
@@ -924,7 +924,7 @@ const EXPERIMENTS = [
  {
   "slug": "fen",
   "name": "FEN",
-  "group": "Bigger builds",
+  "group": "Games & play",
   "desc": "Chess board drawn above a FEN string or fen: code (8 table positions).",
   "sample": "fen:start fen:fools fen:puzzle ",
   "keywords": "chess fen board position"
@@ -932,7 +932,7 @@ const EXPERIMENTS = [
  {
   "slug": "abc-music",
   "name": "ABCMusic",
-  "group": "Bigger builds",
+  "group": "Games & play",
   "desc": "Typed notes render on a treble staff above the text; rhythm ignored.",
   "sample": "C D E F G A B c ",
   "keywords": "abc music notation staff notes melody"
@@ -940,7 +940,7 @@ const EXPERIMENTS = [
  {
   "slug": "sudoku",
   "name": "Sudoku",
-  "group": "Bigger builds",
+  "group": "Games & play",
   "desc": "9-digit rows in grid cells; duplicate digits in the row flag red.",
   "sample": " 530070000 112233445 ",
   "keywords": "sudoku grid duplicate row puzzle"
@@ -948,7 +948,7 @@ const EXPERIMENTS = [
  {
   "slug": "wordle",
   "name": "Wordle",
-  "group": "Bigger builds",
+  "group": "Games & play",
   "desc": "GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs).",
   "sample": "CRANE/SLATE SPEED/ERASE ",
   "keywords": "wordle guess answer tiles game"
@@ -956,7 +956,7 @@ const EXPERIMENTS = [
  {
   "slug": "csvchart",
   "name": "CSVChart",
-  "group": "Bigger builds",
+  "group": "Data & tables",
   "desc": "label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens.",
   "sample": "Jan,10 Feb,40 Mar,25 Apr,70 May,100 Jun,5 ",
   "keywords": "csv bar chart data columns table"
@@ -964,7 +964,7 @@ const EXPERIMENTS = [
  {
   "slug": "worldmap",
   "name": "WorldMap",
-  "group": "Bigger builds",
+  "group": "Time & place",
   "desc": "Type a city and a dotted world map appears above it, red dot where the city is.",
   "sample": "Praha, London, New York, Tokyo ",
   "keywords": "map city geography world travel"
@@ -972,7 +972,7 @@ const EXPERIMENTS = [
  {
   "slug": "timeline",
   "name": "Timeline",
-  "group": "Bigger builds",
+  "group": "Time & place",
   "desc": "Years plot on a shared 1900-2030 axis above the text, marker snapped to five years.",
   "sample": "1969 1989 2004 2026 ",
   "keywords": "timeline year history axis dates"
@@ -980,7 +980,7 @@ const EXPERIMENTS = [
  {
   "slug": "periodic",
   "name": "Periodic",
-  "group": "Bigger builds",
+  "group": "Science",
   "desc": "Element symbol summons a mini periodic table above it, its cell highlighted.",
   "sample": "H He Fe Cu Au ",
   "keywords": "chemistry elements periodic table science"
@@ -988,7 +988,7 @@ const EXPERIMENTS = [
  {
   "slug": "phrasebook",
   "name": "Phrasebook",
-  "group": "Bigger builds",
+  "group": "Language learners",
   "desc": "Known English sentences get a Czech gloss above every word, interlinear-style.",
   "sample": "the cat sleeps.",
   "keywords": "czech english translation gloss sentences language"
@@ -996,7 +996,7 @@ const EXPERIMENTS = [
  {
   "slug": "selfspecimen",
   "name": "SelfSpecimen",
-  "group": "Bigger builds",
+  "group": "Typography",
   "desc": "A feature list that demonstrates itself: ligature, kerning, tabular, fractions, smallcaps, colour, smart.",
   "sample": "ligature kerning tabular fractions smallcaps colour smart ",
   "keywords": "specimen features ligature kerning colour meta"
@@ -1012,7 +1012,8 @@ style.textContent = EXPERIMENTS.map(e =>
   `@font-face{font-family:"SmartOT-${e.name}";src:url("fonts/SmartOT-${e.name}.woff2") format("woff2");font-display:swap}`).join("\n");
 document.head.appendChild(style);
 
-function groups(){ return ["All", ...new Set(EXPERIMENTS.map(e => e.group))]; }
+const GROUP_ORDER = ["Early readers & writers","Language learners","Numbers & maths","Writing & proofing","Colour","Code & dev","Science","Everyday converters","Typography","Variable axes","Codes & scanning","Games & play","Time & place","Data & tables"];
+function groups(){ return ["All", ...GROUP_ORDER.filter(g => EXPERIMENTS.some(e => e.group === g))]; }
 function renderChips(){
   $("chips").innerHTML = "";
   for (const g of groups()){
@@ -1025,7 +1026,7 @@ function renderChips(){
 }
 function visible(){
   const q = query.trim().toLowerCase();
-  return EXPERIMENTS.filter(e =>
+  return EXPERIMENTS.slice().sort((a,b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group)).filter(e =>
     (groupFilter === "All" || e.group === groupFilter) &&
     (!q || (e.name + " " + e.slug + " " + e.group + " " + e.desc + " " + e.keywords).toLowerCase().includes(q)));
 }
