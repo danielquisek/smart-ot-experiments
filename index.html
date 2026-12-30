@@ -70,14 +70,14 @@ nav{position:sticky;top:96px;background:color-mix(in srgb,var(--surface) 82%,tra
 @media(max-width:860px){#list{max-height:340px}}
 nav h3{font-size:13px;font-weight:400;color:var(--ink-3);margin:22px 0 8px;padding-left:14px}
 nav .exp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:8px 14px;border-radius:var(--pill);cursor:pointer;font-size:16px;font-family:inherit;transition:background .15s,transform .15s}
-nav .exp::before{counter-increment:exp;content:counter(exp,decimal-leading-zero);font-size:13px;font-weight:400;color:var(--ink-3);font-variant-numeric:tabular-nums}
+nav .exp::before{content:none}
 nav .exp:hover{background:var(--surface-2);transform:translateX(3px)}
 nav .exp[aria-current="true"]{background:var(--accent-soft);font-weight:400}
 nav .exp[aria-current="true"]::before{color:var(--accent)}
 
 main{min-width:0;max-width:100%}
 .group{font-size:13px;font-weight:400;color:var(--accent);letter-spacing:.01em}
-main h2{margin:12px 0 8px;font-size:28px;letter-spacing:-.01em;line-height:1.15;font-weight:400}
+main h2{margin:0 0 8px;font-size:28px;letter-spacing:-.01em;line-height:1.15;font-weight:400}
 .desc{overflow-wrap:break-word;color:var(--ink-2);font-size:16px;line-height:1.65;max-width:42rem;margin:0 0 26px}
 .editor-wrap{background:var(--surface);border-radius:var(--radius-l);padding:26px}
 #editor{white-space:pre;overflow-x:auto;width:100%;min-height:10.5rem;font-size:clamp(28px,3.6vw,44px);line-height:1.85;padding:18px 24px;border:2px solid transparent;border-radius:var(--radius-m);background:var(--surface-2);color:var(--ink);resize:vertical;transition:border-color .15s}
@@ -156,13 +156,20 @@ button.act,.top-links a,.switch,.sum-label{display:inline-flex;align-items:cente
   .sheet-close{display:grid;place-items:center;position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);cursor:pointer}
   nav .search-wrap{margin-right:48px}
 }
+.more-row{display:flex;gap:8px;margin:28px 0 0}
+.more-btn{border:0;background:none;color:var(--ink-3);font-size:13px;font-family:inherit;cursor:pointer;padding:6px 10px;border-radius:var(--pill)}
+.more-btn:hover{color:var(--ink);background:var(--surface-2)}
+.more-btn[aria-pressed="true"]{color:var(--ink);background:var(--surface-2)}
+details.more-panel{display:none;margin-top:12px}
+details.more-panel.open{display:block}
+details.more-panel summary{display:none}
 footer{max-width:1280px;margin:auto;padding:28px 24px 44px;color:var(--ink-3);font-size:13px;line-height:1.7;display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
 </style>
 </head>
 <body>
 <div class="topbar">
 <span class="brand"><span class="dot"></span>Smart OT experiments</span>
-<button class="menu-btn" id="menuBtn" type="button" aria-label="Open experiment menu"><i data-lucide="menu"></i>Experiments</button><span class="top-links"><a href="#list">97 experiments</a><a href="https://github.com/danielquisek/smart-ot-experiments"><i data-lucide="github"></i>GitHub</a></span>
+<button class="menu-btn" id="menuBtn" type="button" aria-label="Open experiment menu"><i data-lucide="menu"></i>Experiments</button><span class="top-links"><a href="https://github.com/danielquisek/smart-ot-experiments"><i data-lucide="github"></i>GitHub</a></span>
 </div>
 <div class="layout">
 <div class="backdrop" id="backdrop"></div>
@@ -173,19 +180,17 @@ footer{max-width:1280px;margin:auto;padding:28px 24px 44px;color:var(--ink-3);fo
 <div id="list"></div>
 </nav>
 <main>
-<div class="group" id="expGroup"></div>
 <h2 id="expName"></h2>
 <p class="desc" id="expDesc"></p>
 <div class="editor-wrap">
 <textarea id="editor" aria-label="Editable sample" spellcheck="false" wrap="off"></textarea>
 <div class="row">
 <label class="switch"><input type="checkbox" id="calt" checked aria-label="Smart layer on or off"></label>
-<button class="act" id="resetSample" type="button"><i data-lucide="rotate-ccw"></i>Reset sample</button>
-<span class="note">Some features appear once a space or punctuation follows.</span>
 </div>
 </div>
 
-<details id="paletteBox" open>
+<div class="more-row"><button class="more-btn" data-more="paletteBox" type="button">Palette</button><button class="more-btn" data-more="proofBox" type="button">Proof</button><button class="more-btn" data-more="codeBox" type="button">Code</button></div>
+<details id="paletteBox" class="more-panel">
 <summary><span class="sum-label"><i data-lucide="palette"></i>Palette</span></summary>
 <p class="note" id="paletteNote">Loading palette…</p>
 <div class="pickers" id="pickers"></div>
@@ -199,12 +204,12 @@ footer{max-width:1280px;margin:auto;padding:28px 24px 44px;color:var(--ink-3);fo
 </div>
 </details>
 
-<details>
+<details id="proofBox" class="more-panel">
 <summary><span class="sum-label"><i data-lucide="image"></i>Proof</span></summary>
 <p><img class="proof" id="proof" alt="Proof sheet for the current experiment"></p>
 </details>
 
-<details id="codeBox">
+<details id="codeBox" class="more-panel">
 <summary><span class="sum-label"><i data-lucide="code-2"></i>Code</span></summary>
 <div class="row"><button class="act" id="copyCode" type="button"><i data-lucide="copy"></i>Copy code</button><span class="note" id="codePath"></span></div>
 <pre><code id="code">Open to load…</code></pre>
@@ -216,7 +221,7 @@ footer{max-width:1280px;margin:auto;padding:28px 24px 44px;color:var(--ink-3);fo
 <span id="pagerName"></span>
 <button id="nextExp" type="button" aria-label="Next experiment"><i data-lucide="arrow-right"></i></button>
 </div>
-<footer><span>Built on <a href="https://github.com/rsms/inter">Inter</a> (OFL 1.1); code MIT. Experiments, not products — pattern tables, not calculators.</span><span>Imagine one in your own brand font — that is the custom-edition conversation.</span></footer>
+<footer><span>Built on <a href="https://github.com/rsms/inter">Inter</a> (OFL); code MIT.</span></footer>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script>
 "use strict";
@@ -1050,7 +1055,6 @@ function applyFont(){
 }
 function select(e){
   current = e; paletteState = null;
-  $("expGroup").textContent = e.group;
   $("expName").textContent = "SmartOT " + e.name;
   $("pagerName").textContent = e.name;
   $("expDesc").textContent = e.desc;
@@ -1059,7 +1063,7 @@ function select(e){
   $("proof").src = `experiments/${e.slug}/proof.png`;
   $("codePath").textContent = `experiments/${e.slug}/build_${e.slug}.py`;
   $("code").textContent = "Open to load…";
-  if ($("codeBox").open) loadCode();
+  if ($("codeBox").classList.contains("open")) loadCode();
   renderList(); applyFont(); loadPalette();
   history.replaceState(null, "", "#" + e.slug);
 }
@@ -1073,7 +1077,13 @@ async function loadCode(){
       `Serve this folder over HTTP or open experiments/${current.slug}/build_${current.slug}.py in the repo.`;
   }
 }
-$("codeBox").addEventListener("toggle", () => { if ($("codeBox").open) loadCode(); });
+document.querySelectorAll(".more-btn").forEach(btn => btn.onclick = () => {
+  const panel = $(btn.dataset.more), was = panel.classList.contains("open");
+  document.querySelectorAll(".more-panel").forEach(x => x.classList.remove("open"));
+  document.querySelectorAll(".more-btn").forEach(x => x.setAttribute("aria-pressed","false"));
+  if (!was){ panel.classList.add("open"); panel.open = true; btn.setAttribute("aria-pressed","true");
+    if (panel.id === "codeBox") loadCode(); }
+});
 $("copyCode").onclick = async () => {
   try { await navigator.clipboard.writeText($("code").textContent); $("copyCode").innerHTML = '<i data-lucide="check"></i>Copied'; }
   catch (e) { $("copyCode").innerHTML = '<i data-lucide="x"></i>Copy failed'; }
@@ -1082,7 +1092,6 @@ $("copyCode").onclick = async () => {
 };
 $("search").addEventListener("input", e => { query = e.target.value; renderList(); });
 $("calt").addEventListener("change", applyFont);
-$("resetSample").onclick = () => { $("editor").value = current.sample; };
 
 /* ---- Palette changer: fetch TTF, parse CPAL, rewrite, reload ---- */
 function tableOffset(view, tag){
