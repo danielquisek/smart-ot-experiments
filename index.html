@@ -275,7 +275,7 @@ body.detail .tech-chips{display:none}
 <label><input type="radio" name="modeSwitchValue" value="1" checked> Construction</label>
 <label><input type="radio" name="modeSwitchValue" value="2"> Metrics</label>
 </fieldset>
-<div class="plot-download" id="dataPlotDownload" hidden><a href="fonts-ttf/SmartOT-DataPlot.ttf?v=20261230g" download>Download TTF</a></div>
+<div class="plot-download" id="dataPlotDownload" hidden><a href="fonts-ttf/SmartOT-DataPlot.ttf?v=20261230h" download>Download TTF</a></div>
 
 <div class="more-row"><button class="more-btn" data-more="howBox" id="howBtn" type="button"><i data-lucide="circle-help"></i> How it works</button><button class="more-btn" data-more="limitsBox" id="limitsBtn" type="button"><i data-lucide="alert-triangle"></i> Limitations</button><button class="more-btn" data-more="paletteBox" type="button"><i data-lucide="palette"></i> Palette</button><button class="more-btn" data-more="proofBox" type="button"><i data-lucide="image"></i> Proof</button><button class="more-btn" data-more="codeBox" type="button"><i data-lucide="code-2"></i> Code</button><button class="more-btn" id="shareBtn" type="button"><i data-lucide="share-2"></i> Share</button></div>
 <details id="paletteBox" class="more-panel">
@@ -1809,7 +1809,7 @@ const EXPERIMENTS = [
   "group": "Expressive type",
   "tech": "Axis",
   "desc": "Doubt words (maybe, perhaps, asi, možná…) and every ? lean light and slanted (wght 300, shear); other words stay upright.",
-  "how": "Type doubt words like maybe, perhaps or possibly, and they lean light and slanted, question marks included, while other words stand upright. Nine listed words in lower, capitalised or all-caps forms get slanted light twins. The slant is a simple shear, a lean, rather than a true italic design.",
+  "how": "Type doubt words like maybe, perhaps or possibly, and they lean light and slanted, question marks included, while other words stand upright. Nine listed words in lower, capitalised or all-caps forms get slanted light twins. The slant is a simple shear, a lean, rather than a true italic design. Pair kerning comes from the original light Inter instance; slanted outlines have centred shear and protected sidebearings.",
   "limits": "Only the nine listed doubt words in lower/Capitalised/ALL-CAPS forms; shear is an oblique, not a true italic.",
   "sample": "maybe perhaps possibly? surely?",
   "keywords": "doubt question slant italic oblique light uncertainty czech variable",
@@ -1841,7 +1841,7 @@ const EXPERIMENTS = [
   "tech": "Axis",
   "desc": "Short words (≤3 letters) light, long words (9+) semibold mono-spaced; mid-length regular — length you can see.",
   "how": "Type a sentence and word length becomes visible: short words of three letters or fewer are light, long words of nine or more are semibold and mono-spaced, the middle stays regular. The rules count letters in each word and choose twins accordingly. Hyphens, apostrophes and digits split words, and each part is judged alone.",
-  "limits": "Hyphens/apostrophes/digits split words and each part is judged alone; mono is uniform-advance Inter, so long words run wide.",
+  "limits": "Hyphens/apostrophes/digits split words and each part is judged alone; mono is uniform-advance Inter, so long words run wide. Wide glyphs are fitted horizontally within their fixed cells to prevent overlap; proportional light words retain Inter’s light-instance kerning.",
   "sample": "a cat sat, photosynthesis complicated",
   "keywords": "reading word length mono monospace light difficulty variable",
   "technologies": [
@@ -3038,7 +3038,7 @@ let paletteState = null; // {bytes, original:[hex], current:[hex], records:[offs
 /* Keep the specimen, browser warning and palette download on the same
    font variant. Support for SVG glyphs does not imply support for animation.
    iOS WebKit can claim SVG support while drawing blank glyphs. */
-const FONT_V = "20261230g";
+const FONT_V = "20261230h";
 const supports = query => typeof CSS !== "undefined" && CSS.supports(query);
 const caps = {
   colrv1: supports("font-tech(color-COLRv1)"),

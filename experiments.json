@@ -1473,7 +1473,7 @@
   "group": "Expressive type",
   "tech": "Axis",
   "desc": "Doubt words (maybe, perhaps, asi, možná…) and every ? lean light and slanted (wght 300, shear); other words stay upright.",
-  "how": "Type doubt words like maybe, perhaps or possibly, and they lean light and slanted, question marks included, while other words stand upright. Nine listed words in lower, capitalised or all-caps forms get slanted light twins. The slant is a simple shear, a lean, rather than a true italic design.",
+  "how": "Type doubt words like maybe, perhaps or possibly, and they lean light and slanted, question marks included, while other words stand upright. Nine listed words in lower, capitalised or all-caps forms get slanted light twins. The slant is a simple shear, a lean, rather than a true italic design. Pair kerning comes from the original light Inter instance; slanted outlines have centred shear and protected sidebearings.",
   "limits": "Only the nine listed doubt words in lower/Capitalised/ALL-CAPS forms; shear is an oblique, not a true italic.",
   "sample": "maybe perhaps possibly? surely?",
   "keywords": "doubt question slant italic oblique light uncertainty czech variable",
@@ -1505,7 +1505,7 @@
   "tech": "Axis",
   "desc": "Short words (≤3 letters) light, long words (9+) semibold mono-spaced; mid-length regular — length you can see.",
   "how": "Type a sentence and word length becomes visible: short words of three letters or fewer are light, long words of nine or more are semibold and mono-spaced, the middle stays regular. The rules count letters in each word and choose twins accordingly. Hyphens, apostrophes and digits split words, and each part is judged alone.",
-  "limits": "Hyphens/apostrophes/digits split words and each part is judged alone; mono is uniform-advance Inter, so long words run wide.",
+  "limits": "Hyphens/apostrophes/digits split words and each part is judged alone; mono is uniform-advance Inter, so long words run wide. Wide glyphs are fitted horizontally within their fixed cells to prevent overlap; proportional light words retain Inter’s light-instance kerning.",
   "sample": "a cat sat, photosynthesis complicated",
   "keywords": "reading word length mono monospace light difficulty variable",
   "technologies": [

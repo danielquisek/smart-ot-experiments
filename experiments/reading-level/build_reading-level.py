@@ -11,7 +11,7 @@ per glyph, so Latin letters are duplicated instanced from Inter
 variable (base/Inter-Variable.ttf, OFL, from google/fonts) at
 wght 300 / opsz 14 as .light twins and at wght 600 / opsz 14 as
 .mono twins with a uniform 680-unit advance (outlines centred in
-the cell, so i floats and m/W overflow slightly -- simulated
+the cell, with wide glyph outlines fitted to the cell so W/m cannot overlap -- simulated
 mono, the Noto Markdown trick), outlines scaled UPM 2048 -> 1000.
 Staging: (1) markMid -- a Latin letter preceded by a Latin letter
 becomes a .mid twin, so only a run-initial letter stays plain;
@@ -75,9 +75,9 @@ def simple_lookup(name, pairs):
 def build_reading_level(base_path, out_path, family):
     f = load(base_path)
     light = add_axis_twins(f, base_path, "light", wght=300,
-                           chars=LETTERS, here=HERE)
+                           chars=LETTERS, here=HERE, styled_kerning=True)
     mono = add_axis_twins(f, base_path, "mono", wght=600,
-                          chars=LETTERS, mono_adv=MONO_ADV, here=HERE)
+                          chars=LETTERS, mono_adv=MONO_ADV, here=HERE, styled_kerning=True, fit_mono=True)
     letters = plain(f, LETTERS)
     for g in letters:
         adv = f["hmtx"][g][0]

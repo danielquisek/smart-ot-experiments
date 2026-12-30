@@ -15,6 +15,7 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from smartot_layout import remember_base_layout, restore_base_layout
+from smartot_styled_spacing import register_styled_variants, apply_styled_spacing
 
 RED = (0xD9, 0x2B, 0x2B, 0xFF)
 PINK = (0xFF, 0xD9, 0xD9, 0xFF)
@@ -93,6 +94,7 @@ def set_colr(f, layers_by_glyph, palette):
 
 def rename(f, family, style="Regular"):
     restore_base_layout(f)
+    apply_styled_spacing(f)
     name = f["name"]
     full = f"{family} {style}" if style != "Regular" else family
     ps = family.replace(" ", "") + ("-" + style.replace(" ", "") if style != "Regular" else "")
@@ -154,7 +156,8 @@ def vf_path(base_path, here=None):
 
 def add_axis_twins(f, base_path, suffix, wght, opsz=14, chars="",
                    scale=1.0, xscale=1.0, shear=0.0, mono_adv=None,
-                   here=None):
+                   here=None, styled_kerning=False, fit_mono=False,
+                   slant_spacing=False):
     """Duplicate glyphs instanced from Inter variable at (wght, opsz).
 
     calt cannot change variation coordinates per glyph, so glyphs are
@@ -177,9 +180,15 @@ def add_axis_twins(f, base_path, suffix, wght, opsz=14, chars="",
     chars = "".join(dict.fromkeys(chars))
     vf = TTFont(vf_path(base_path, here))
     opts = subset.Options()
-    opts.layout_features = []
+    opts.layout_features = ["kern"] if styled_kerning else []
     ss = subset.Subsetter(opts)
-    ss.populate(text=chars)
+    source_chars = chars
+    if styled_kerning:
+        # Include the common Latin and punctuation repertoire for mixed-style
+        # pairs, not only the characters that trigger alternates.
+        source_chars += "".join(chr(cp) for cp in f.getBestCmap()
+                                if 32 <= cp <= 0x024F or unicodedata.category(chr(cp))[0] in "PZ")
+    ss.populate(text=source_chars)
     ss.subset(vf)
     inst = instantiateVariableFont(vf, {"wght": wght, "opsz": opsz},
                                    inplace=False)
@@ -198,11 +207,37 @@ def add_axis_twins(f, base_path, suffix, wght, opsz=14, chars="",
         dx = (mono_adv - adv_inst * sx) / 2.0 if mono_adv else 0.0
         rec = DecomposingRecordingPen(glyphset)
         glyphset[src].draw(rec)
-        pen = TTGlyphPen(None)
-        rec.replay(TransformPen(pen, Transform(sx, 0, shear * s, s, dx, 0)))
+        def draw(x_factor, shift):
+            pen = TTGlyphPen(None)
+            rec.replay(TransformPen(pen, Transform(x_factor, 0, shear * s, s, shift, 0)))
+            glyph = pen.glyph()
+            glyph.recalcBounds(f["glyf"])
+            return glyph
+        glyph = draw(sx, dx)
+        adjusted = styled_kerning or fit_mono or slant_spacing
+        if getattr(glyph,"numberOfContours",0) and fit_mono and mono_adv:
+            # Keep a uniform cell without overlapping wide W/m outlines.
+            # Fit only the wide glyphs; center all ink in that cell.
+            width = glyph.xMax-glyph.xMin
+            wanted = min(width, mono_adv-48)
+            factor = sx * wanted/width if width else sx
+            glyph = draw(factor, 0)
+            dx = (mono_adv-glyph.xMin-glyph.xMax)/2
+            glyph = draw(factor, dx)
+        elif getattr(glyph,"numberOfContours",0) and slant_spacing and shear:
+            # Shear about the glyph's vertical midpoint, not the baseline.
+            dx -= shear * (glyph.yMin + glyph.yMax)/2
+            glyph = draw(sx, dx)
+            if glyph.xMin < 12:
+                dx += 12-glyph.xMin
+                glyph = draw(sx,dx)
+            adv = max(adv,glyph.xMax+12)
         name = f"{gname}.{suffix}"
-        add_glyph(f, name, pen.glyph(), adv, lsb=round(lsb_inst * sx + dx))
+        lsb = getattr(glyph,"xMin",0) if adjusted else round(lsb_inst * sx + dx)
+        add_glyph(f, name, glyph, adv, lsb=lsb)
         twins[ch] = name
+    if styled_kerning:
+        register_styled_variants(f,twins,inst,sx,mono=mono_adv is not None)
     return twins
 
 

@@ -25,8 +25,8 @@ so "guessed", "maybeish" and "asistent" can never match.
 Lowercase, Capitalised and ALL-CAPS forms are listed.
 
 Honest limits: shear is not a true italic (letterforms do not
-change, just lean) and advances are unchanged, so slanted glyphs
-lean into the following glyph's space; the dictionary is the nine
+change, just lean). The shear is centred, sidebearings protect
+slanted contours, and kerning follows the original light Inter instance; the dictionary is the nine
 listed words only ("perhaps" leans, "perchance" does not), in the
 three listed case forms (mixed case like "mAyBe" does not);
 boundaries are Latin letters/digits only, so a doubt word glued
@@ -77,7 +77,7 @@ def build_question_doubt(base_path, out_path, family):
     chars = "".join(dict.fromkeys(
         "".join(form for w in WORDS for form in forms(w)) + "?¿"))
     twins = add_axis_twins(f, base_path, "doubt", wght=300, shear=0.18,
-                           chars=chars, here=HERE)
+                           chars=chars, here=HERE, styled_kerning=True, slant_spacing=True)
     # boundary staging twins (regular outlines, distinct glyphs)
     boundary = plain(f, LETTERS + DIGITS)
     for g in boundary:
