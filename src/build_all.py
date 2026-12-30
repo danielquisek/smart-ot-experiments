@@ -16,6 +16,7 @@ EXPERIMENTS = [
     ("spacing", "Spacing"),
     ("syllable", "Syllable"),
     ("bdpq", "BDPQ"),
+    ("reading-ruler", "ReadingRuler"),
     ("falsefriends", "FalseFriends"),
     ("gender", "Gender"),
     ("cases", "Cases"),
@@ -75,8 +76,11 @@ EXPERIMENTS = [
     ("aspect", "Aspect"),
     ("paper", "Paper"),
     ("pace", "Pace"),
+    ("tempo", "Tempo"),
     ("recipe", "Recipe"),
     ("timezone", "Timezone"),
+    ("allergen", "Allergen"),
+    ("expiry", "Expiry"),
     ("homophones", "Homophones"),
     ("pinyin", "Pinyin"),
     ("chords", "Chords"),
@@ -112,6 +116,8 @@ EXPERIMENTS = [
     ("formality", "Formality"),
     ("reading-level", "ReadingLevel"),
     ("temperature-weight", "TemperatureWeight"),
+    ("price-per-unit", "PricePerUnit"),
+    ("scale-bar", "ScaleBar"),
 ]
 
 def main():

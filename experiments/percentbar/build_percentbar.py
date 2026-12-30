@@ -21,9 +21,9 @@ Text layer untouched: copy/paste keeps "25 %".
 
 Limits: integers only (12,5% gets no bar, by design above); no leading
 zeros (025% bars only the 25% part); 7+ digit percents bar only the last
-6 digits as overflow; a minus sign is not part of the token (-25% bars
-the 25% part, in the positive colour ramp). The bar appears once the %
-is typed.
+6 digits as overflow; a negative percent gets no bar (digits after a
+hyphen or minus are marked .cont, so -25% and \u221225% stay plain).
+The bar appears once the % is typed.
 """
 import os
 

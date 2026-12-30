@@ -162,6 +162,8 @@ def build_heading_optical(base_path, out_path, family):
     # no closing marker, so the longest available length wins
     fea += "  lookup Heading {\n"
     hash_g, space = glyph_for(f, "#"), glyph_for(f, " ")
+    # only the single-# form: a # directly after another # cannot trigger
+    fea += f"    ignore sub {hash_g} {hash_g}' {space};\n"
     for n in range(CAP, 0, -1):
         body = [f"@edge' lookup toHead"] + \
             [f"@content' lookup toHead"] * (n - 1)

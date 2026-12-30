@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SmartOT FalseFriends: 60 English words that betray Czech speakers
+"""SmartOT FalseFriends: 53 English words that betray Czech speakers
 (actually != aktuálně, chef != šéf, fabric != fabrika ...) are flagged
 red with an underline bar by calt + COLR. Exact word forms only
 (lowercase, Capitalised, UPPER); a listed word inside a longer word
@@ -31,22 +31,20 @@ WORDS = ["actually", "eventually", "sensible", "sympathetic", "gymnasium",
          "library", "magazine",
          # billion != bilion (10^9 vs 10^12), chief != šéf, sympathy != sympatie,
          # pathetic != patetický, genial != geniální, ordinary != ordinární,
-         # college != kolej, lecture != lekce, artist != artista,
-         # camera != kamera, objective != objektiv, term != termín,
-         # action != akce, evidence != evidence, argument != argument,
-         # audience != audience, exhibition != exhibice, antique != antický,
-         # stage != stáž, dress != dres, notebook != notebook (laptop),
+         # college != kolej, lecture != lekce, artist != artista (circus
+         # performer, not umělec), camera != kamera (video camera, not
+         # fotoaparát), evidence != evidence, audience != audience,
+         # exhibition != exhibice, antique != antický, stage != stáž,
+         # dress != dres, notebook != notebook (laptop),
          # ambulance != ambulance, confident != konfident,
          # ignorant != ignorant, heroine != heroin, paragraph != paragraf,
          # desert != dezert, host != host (guest), pension != penzion,
-         # court != kurt, promote != promovat, affect != afekt,
-         # particular != partikulární, gym != gymnázium
+         # court != kurt, promote != promovat
          "billion", "trillion", "chief", "sympathy", "pathetic", "genial",
-         "ordinary", "college", "lecture", "artist", "camera", "objective",
-         "term", "action", "evidence", "argument", "audience", "exhibition",
-         "antique", "stage", "dress", "notebook", "ambulance", "confident",
-         "ignorant", "heroine", "paragraph", "desert", "host", "pension",
-         "court", "promote", "affect", "particular", "gym"]
+         "ordinary", "college", "lecture", "artist", "camera", "evidence",
+         "audience", "exhibition", "antique", "stage", "dress", "notebook",
+         "ambulance", "confident", "ignorant", "heroine", "paragraph",
+         "desert", "host", "pension", "court", "promote"]
 
 
 def forms(word):

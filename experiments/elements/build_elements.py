@@ -2,7 +2,7 @@
 """SmartOT Elements: chemical element symbols coloured by group, with
 the atomic number small above the symbol (calt + COLR).
 
-37 symbols, coloured by group:
+39 symbols, coloured by group:
   alkali metal      Li Na K
   alkaline earth    Be Mg Ca Ba
   transition metal  Ti Cr Mn Fe Co Ni Cu Zn Ag W Pt Au Hg
@@ -26,7 +26,7 @@ one-letter symbol likewise. Boundary, formula digit, a following
 capital (next symbol) and end-of-string accept. One left-to-right
 calt lookup propagates: second letter, subscript digits, next symbol.
 
-Limits: only the 37 symbols above; others (Xe, Ra, In, As) stay ink
+Limits: only the 39 symbols above; others (Xe, Ra, In, As) stay ink
 and break a formula chain. Symbols are case-sensitive, so h2o and
 NACL stay ink, and common words that are symbols colour as elements
 (He, Be, I, U, No is safe -- nobelium is not in the list). All-caps

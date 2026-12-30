@@ -21,7 +21,28 @@ becomes a green .m<carry-out> state glyph that the next column reads.
 A digit that fails its column (and everything above it) stays red; a
 non-zero final carry is cleaned to red by MathClean, so a short answer
 such as 1508 x 9 = 3572 is not all green. The transition table is
-shared by every length, which keeps the font a reasonable size."""
+shared by every length, which keeps the font a reasonable size.
+
+Column + and - need the same boundary discipline as multiplication:
+without it a shorter shape matches shifted inside a longer expression
+(the tens digit of 259 + 7 = 266 checked as the units of 59 + 7 = 66,
+the leading 1 of 2 + 9 = 11 checked as a one-digit answer), poisoning
+the carry state so correct answers stay red and some wrong ones go
+green. Each column shape therefore carries ignore guards for a
+guard glyph before the first operand and after the answer, emitted
+longest shape first like MathMulMark. Subtraction with an answer one
+digit shorter than the operand (100 - 1 = 99) additionally requires
+the top operand digit to equal the borrow out of the top answer
+column, so 822 - 9 = 13 does not verify. Before the facts lookup,
+digits glued to a preceding digit, letter, sign or similar are marked
+.gd (ink) so a fact cannot match the tail of a longer number
+(17 + 5 = 12), while later operand digits are expected in .gd form;
+the facts context also accepts column-verified state glyphs for the
+neighbouring result digits, since the column lookups may already
+have greened part of a fact's answer (20 + 20 = 40). Explicit
+subtable breaks keep the big lookups under the 64K subtable-offset
+limit instead of relying on feaLib's overflow splitting (which was
+benign but noisy and slow)."""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -74,10 +95,23 @@ def build_math(base_path, out_path, family):
     for g in digits+[space,ops["x"],eq]:
         for b in range(10):
             composite(f,f"{g}.mb{b}",[(g,0,0)],f["hmtx"][g][0])
+    # .gd variants (ink): a digit glued to a preceding digit, letter,
+    # sign or similar, marked before the facts lookup so a fact cannot
+    # match the tail of a longer number; sign/operator .gd variants
+    # mark a sign that is not preceded by a digit (so not an operator
+    # between operands), which then glues the following digit.
+    gd=[f"{digits[d]}.gd" for d in range(10)]
+    for d in range(10):
+        composite(f,gd[d],[(digits[d],0,0)],f["hmtx"][digits[d]][0])
+    sign_glyphs=[minus,ops["+"],ops["*"],ops["/"],ops["×"],ops["÷"],ops["x"]]
+    for g in sign_glyphs:
+        composite(f,f"{g}.gd",[(g,0,0)],f["hmtx"][g][0])
+    period=glyph_for(f,"."); comma=glyph_for(f,",")
     reds=[twins[(d,"red")] for d in range(10)]
     def cls(name,glyphs): return f"@{name} = [{' '.join(glyphs)}];\n"
     fea=cls("DIG",digits)+cls("RED",reds)
-    fea+=cls("STATE",[twins[(d,"red")] for d in range(10)]+[f"{digits[d]}.{sfx}" for d in range(10) for sfx in ["g0","g1","bad"]+[f"m{c}" for c in range(9)]])
+    state_glyphs=[f"{digits[d]}.{sfx}" for d in range(10) for sfx in ["g0","g1","bad"]+[f"m{c}" for c in range(9)]]
+    fea+=cls("STATE",reds+state_glyphs)
     fea+=cls("G0",[f"{digits[d]}.g0" for d in range(10)])+cls("G1",[f"{digits[d]}.g1" for d in range(10)])
     for c in range(9): fea+=cls(f"M{c}",[f"{digits[d]}.m{c}" for d in range(10)])
     fea+=cls("BAD",[f"{digits[d]}.bad" for d in range(10)])
@@ -86,9 +120,20 @@ def build_math(base_path, out_path, family):
     fea+=cls("MA",ma)+cls("MAB",mab)+cls("MRES",reds+ma)
     letters=[glyph_for(f,ch) for ch in
              "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
-    fea+=cls("MGUARD",digits+reds+ma+mab+letters+
-             [f"{digits[d]}.{sfx}" for d in range(10)
-              for sfx in ["g0","g1","bad"]+[f"m{c}" for c in range(9)]])
+    mguard=digits+reds+ma+mab+letters+state_glyphs
+    fea+=cls("MGUARD",mguard)
+    # guard before an expression: also a sign, operator, = or decimal
+    # point glued to the first operand digit blocks the shape. (Not
+    # used after an answer, where a full stop must still allow green.)
+    fea+=cls("GUARDB",mguard+[minus,f"{minus}.red",eq,ops["+"],ops["*"],
+                              ops["/"],ops["×"],ops["÷"],period,comma])
+    fea+=cls("LETTERS",letters)
+    fea+=cls("DIGLIKE",digits+gd+reds+ma+mab+state_glyphs)
+    fea+=cls("MARKGUARD",digits+gd+reds+ma+mab+state_glyphs+
+             [g for g in letters if g!=ops["x"]]+
+             [period,comma,eq]+[f"{g}.gd" for g in sign_glyphs])
+    fea+=cls("COLOURED",reds+[twins[(d,"green")] for d in range(10)]+
+             ma+mab+state_glyphs+[f"{minus}.red",f"{minus}.green"])
     for b in range(10):
         fea+=cls(f"MBDIG{b}",[f"{digits[d]}.mb{b}" for d in range(10)])
         fea+=cls(f"MB{b}",[f"{digits[d]}.mb{b}" for d in range(10)]+
@@ -117,13 +162,14 @@ def build_math(base_path, out_path, family):
     fea+="  } MathRed;\n"
     digclass="@DIG"
     stateclass="@STATE"
-    def pattern(la,lc,spaced,op_glyph,large_first,k,a_digit,b_digit,c_digit,prev_state,target):
+    def pattern(la,lc,spaced,op_glyph,large_first,k,a_digit,b_digit,c_digit,prev_state,target,top_token=None):
         sp=[space] if spaced else []
         def operand(length,is_large):
             toks=[]
             for i in range(length):
                 pos=length-1-i
-                if is_large and pos==k and a_digit is not None: toks.append(digits[a_digit])
+                if is_large and top_token is not None and pos==la-1: toks.append(top_token)
+                elif is_large and pos==k and a_digit is not None: toks.append(digits[a_digit])
                 elif is_large: toks.append(digclass)
                 else: toks.append(digits[b_digit] if b_digit is not None else digclass)
             return toks
@@ -136,30 +182,65 @@ def build_math(base_path, out_path, family):
             elif pos==k-1 and prev_state: toks.append(prev_state)
             else: toks.append(stateclass)
         return "    sub "+" ".join(toks)+f" by {target};\n"
+    def shape_guards(la,lc,op_glyph,large_first,k):
+        # ignore rules stopping this shape matching shifted inside a
+        # longer expression: a guard glyph glued before the first
+        # operand, or after the answer, blocks the shape. Emitted
+        # longest shape first (the loop order below), so a valid
+        # longer shape has already claimed its digits before a
+        # shorter shape's guard is tried at the same position.
+        large=[digclass]*la
+        left=large if large_first else [digclass]
+        right=[digclass] if large_first else large
+        toks=left+[space,op_glyph,space]+right+[space,eq,space]
+        for i in range(lc):
+            pos=lc-1-i
+            toks.append(redclass+"'" if pos==k else stateclass)
+        body=" ".join(toks)
+        # a decimal point/comma glued to the answer (266.5) also blocks,
+        # while a sentence full stop or comma still allows green
+        return (f"    ignore sub @GUARDB {body};\n"
+                f"    ignore sub {body} @MGUARD;\n"
+                f"    ignore sub {body} {period} @DIG;\n"
+                f"    ignore sub {body} {comma} @DIG;\n")
     def column_lookups(name,op_glyph,large_first_options,max_la,step):
         out=""
         for k in range(max_la+1):
             out+=f"  lookup {name}{k} {{\n"
+            nrules=0
             for la in range(max_la,0,-1):
                 for lc in ((la+1,la) if name=="MathColAdd" else (la,la-1)):
                     if lc<1 or k>lc-1: continue
                     for large_first in large_first_options:
-                        for spaced in (True,):
-                            a_options=range(10) if k<la else [None]
-                            for a_digit in a_options:
-                                b_options=range(10) if (k==0 or name.startswith("MathColMul")) else [None]
-                                for b_digit in b_options:
-                                    carry_ins=[0] if k==0 else (range(9) if name.startswith("MathColMul") else range(2))
-                                    for carry_in in carry_ins:
-                                        r=step(k,a_digit,b_digit,carry_in)
-                                        if r is None: continue
-                                        c_digit,carry_out=r
-                                        target=f"{digits[c_digit]}.m{carry_out}" if name.startswith("MathColMul") else f"{digits[c_digit]}.g{carry_out}"
-                                        if k>0:
-                                            prev=f"@M{carry_in}" if name.startswith("MathColMul") else f"@G{carry_in}"
-                                            out+=pattern(la,lc,spaced,op_glyph,large_first,k,a_digit,b_digit,c_digit,prev,target)
-                                        else:
-                                            out+=pattern(la,lc,spaced,op_glyph,large_first,k,a_digit,b_digit,c_digit,None,target)
+                        if nrules>=300:
+                            out+="    subtable;\n"; nrules=0
+                        out+=shape_guards(la,lc,op_glyph,large_first,k)
+                        nrules+=2
+                        a_options=range(10) if k<la else [None]
+                        for a_digit in a_options:
+                            b_options=range(10) if k==0 else [None]
+                            for b_digit in b_options:
+                                carry_ins=[0] if k==0 else range(2)
+                                for carry_in in carry_ins:
+                                    r=step(k,a_digit,b_digit,carry_in)
+                                    if r is None: continue
+                                    c_digit,carry_out=r
+                                    target=f"{digits[c_digit]}.g{carry_out}"
+                                    top_token=None
+                                    if name=="MathColSub" and lc==la-1 and k==lc-1:
+                                        # top answer column of a shorter
+                                        # answer: the borrow out must be
+                                        # absorbed by the top operand
+                                        # digit (100 - 1 = 99), otherwise
+                                        # the digit stays red
+                                        # (822 - 9 = 13). The borrow is
+                                        # resolved, so the state is g0
+                                        # and MathClean leaves it green.
+                                        top_token=digits[carry_out]
+                                        target=f"{digits[c_digit]}.g0"
+                                    prev=f"@G{carry_in}" if k>0 else None
+                                    out+=pattern(la,lc,True,op_glyph,large_first,k,a_digit,b_digit,c_digit,prev,target,top_token)
+                                    nrules+=1
             out+=f"  }} {name}{k};\n"
         return out
     def step_add(k,a,b,carry):
@@ -202,7 +283,7 @@ def build_math(base_path, out_path, family):
                                     else "@RED'" if pos==k else "@MRES")
                     return " ".join(toks)
                 for k in range(lc):
-                    fea+=f"    ignore sub @MGUARD {mul_pattern(k,None,None)};\n"
+                    fea+=f"    ignore sub @GUARDB {mul_pattern(k,None,None)};\n"
                     mul_rules+=1
                 for k in range(lc):
                     for a_digit in (range(10) if k<la else [None]):
@@ -252,6 +333,8 @@ def build_math(base_path, out_path, family):
     #    exceeds b-1, which prunes unreachable transitions.
     fea+="  lookup MathMulCol0 {\n"
     fea+="    ignore sub @MAB' @MGUARD;\n"
+    fea+=f"    ignore sub @MAB' {period} @DIG;\n"
+    fea+=f"    ignore sub @MAB' {comma} @DIG;\n"
     # a zero multiplier's answer is a single 0, shorter than any column
     # shape (the padded 0000 form goes through the columns as usual)
     for la in range(2,6):
@@ -293,11 +376,43 @@ def build_math(base_path, out_path, family):
                     for sfx in ("g0","g1")+tuple(f"m{c}" for c in range(9)):
                         fea+=f"    sub {p} {back} {digits[d]}.{sfx}' by {digits[d]}.bad;\n"
         fea+=f"  }} MathClean{pos};\n"
-    fea+="  lookup MathGreen {\n"
-    def num_glyphs(n): return [digits[int(ch)] for ch in str(n)]
+    # mark signs that are not operators between operands (not preceded
+    # by a digit), then mark digits glued to a preceding digit, letter,
+    # sign or similar as .gd, so the facts below cannot match the tail
+    # of a longer number or a signed operand (17 + 5 = 12, -7 + 5 = 12).
+    # Later operand digits are expected in .gd form. A red answer digit
+    # glued to a following letter is poisoned to .bad.
+    fea+="  lookup MathSignMark {\n"
+    for g in sign_glyphs:
+        fea+=f"    ignore sub @DIGLIKE {g}' @DIG;\n"
+        fea+=f"    sub {g}' @DIG by {g}.gd;\n"
+    fea+="  } MathSignMark;\n"
+    fea+="  lookup MathGuardMark {\n"
+    for d in range(10):
+        fea+=f"    sub @MARKGUARD {digits[d]}' by {gd[d]};\n"
+    for d in range(10):
+        fea+=f"    sub {twins[(d,'red')]}' @LETTERS by {digits[d]}.bad;\n"
+        fea+=f"    sub {twins[(d,'red')]}' {period} @DIG by {digits[d]}.bad;\n"
+        fea+=f"    sub {twins[(d,'red')]}' {comma} @DIG by {digits[d]}.bad;\n"
+    fea+="  } MathGuardMark;\n"
+    def num_glyphs(n):
+        # first operand digit plain (unguarded), later digits .gd
+        return [digits[int(ch)] if i==0 else gd[int(ch)]
+                for i,ch in enumerate(str(n))]
     def result_glyphs(r):
         return [f"{minus}.red" if ch=="-" else twins[(int(ch),"red")] for ch in str(r)]
     def green_of(g): return g.replace(".red",".green")
+    def result_class(g):
+        # neighbouring result digits may already be green, either from
+        # an earlier digit of this fact or from the column lookups
+        if g==f"{minus}.red": return f"[{minus}.red {minus}.green]"
+        for i in range(10):
+            if g==twins[(i,"red")]:
+                variants=[twins[(i,"red")],twins[(i,"green")],
+                          f"{digits[i]}.g0",f"{digits[i]}.g1"]+\
+                         [f"{digits[i]}.m{c}" for c in range(9)]
+                return "["+" ".join(variants)+"]"
+        raise ValueError(g)
     facts=[]
     for a in range(21):
         for b in range(21):
@@ -308,18 +423,40 @@ def build_math(base_path, out_path, family):
     for b in range(1,13):
         for q in range(13):
             for op in ("/","÷"): facts.append((b*q,op,b,q))
-    nrules=0
+    # Facts are split into all-but-last result digit rules and
+    # last-digit rules, with a marking lookup between them: a red
+    # digit still followed by a coloured digit is an extra answer
+    # digit beyond the fact's result (4 + 1 = 55, 13 + 3 = 166), so
+    # it is poisoned to .bad before the last-digit rules can green
+    # it. Earlier result digits have already greened by then, and a
+    # correct last digit is followed by space, punctuation or the
+    # end of the text, never by a coloured digit.
+    first_rules=[]; last_rules=[]
     for a,op,b,r in facts:
         rg=result_glyphs(r)
         for spaced in (False,True):
             expr=num_glyphs(a)+([space] if spaced else [])+[ops[op]]+([space] if spaced else [])+num_glyphs(b)+([space] if spaced else [])+[eq]+([space] if spaced else [])
             for i,g in enumerate(rg):
-                prev=[f"[{x} {green_of(x)}]" for x in rg[:i]]
-                back=" ".join(expr+prev); look=" ".join(rg[i+1:])
-                fea+=f"    sub {back} {g}' {look} by {green_of(g)};\n" if look else f"    sub {back} {g}' by {green_of(g)};\n"
-                nrules+=1
-    fea+="  } MathGreen;\n} calt;\n"
-    print("green rules",nrules)
+                prev=[result_class(x) for x in rg[:i]]
+                back=" ".join(expr+prev)
+                look=" ".join(result_class(x) for x in rg[i+1:])
+                rule=f"    sub {back} {g}' {look} by {green_of(g)};\n" if look else f"    sub {back} {g}' by {green_of(g)};\n"
+                (last_rules if i==len(rg)-1 else first_rules).append(rule)
+    def emit_lookup(name,rules):
+        out=f"  lookup {name} {{\n"
+        for i,rule in enumerate(rules):
+            if i and i%1000==0:
+                out+="    subtable;\n"
+            out+=rule
+        return out+f"  }} {name};\n"
+    fea+=emit_lookup("MathGreenFirst",first_rules)
+    fea+="  lookup MathExtraMark {\n"
+    for d in range(10):
+        fea+=f"    sub {twins[(d,'red')]}' @COLOURED by {digits[d]}.bad;\n"
+    fea+="  } MathExtraMark;\n"
+    fea+=emit_lookup("MathGreenLast",last_rules)
+    fea+="} calt;\n"
+    print("green rules",len(first_rules)+len(last_rules))
     addOpenTypeFeaturesFromString(f,fea)
     set_colr(f,layers,[RED,GREEN])
     rename(f,family)

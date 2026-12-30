@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (105)
+## Experiments (111)
 
 ### Early readers & writers
 
@@ -48,6 +48,7 @@ substitution still happens, colour flagging disappears.
 | **Spacing** | Beginner spacing: word space ×2.2, wider sentence punctuation. | `The cat sat. Then it ran.` |
 | **Syllable** | Czech syllables alternate ink/blue, incl. diphthongs and syllabic r/l. | `Babička peče buchty, Petr běží do parku.` |
 | **BDPQ** | b/d/p/q redrawn as non-mirror shapes, colour-coded. | `b d p q   bd pq db qp` |
+| **ReadingRuler** | Alternate lines sit on a soft yellow ruler band; hard line breaks toggle it. | `Rychlá hnědá liška ⏎ líného psa, běží dál ⏎ Babička peče buchty` |
 
 ### Language learners
 
@@ -72,7 +73,7 @@ substitution still happens, colour flagging disappears.
 | Experiment | What it does | Try typing |
 |---|---|---|
 | **Math** | Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column. | `1508 x 9 = 13572` |
-| **Rounder** | Second decimal coloured by rounding direction, later digits pale. | `3.14159  2.71828  1.005` |
+| **Rounder** | Decimals display rounded to 2 places; extra digits vanish, copy keeps full precision. | `3.14159  2.71828  1.005` |
 | **Magnitude** | Numbers coloured by digit count: thousands blue, millions purple, billions red. | `42  12500  12500000  3400000000` |
 | **Autogroup** | Long digit strings display grouped in threes; text stays raw. | `1234567  123456789012` |
 | **SigFigs** | First three significant figures stay ink; the rest, incl. trailing zeros, go pale. | `12345  0.0042  1.2300` |
@@ -146,8 +147,13 @@ substitution still happens, colour flagging disappears.
 | **Aspect** | Resolution shows its aspect ratio above: 1920x1080 -> 16:9. | `1920x1080 1024x768` |
 | **Paper** | Paper size shows millimetres above: A4 -> 210x297 mm. | `A4  A3  Letter  Legal` |
 | **Pace** | Pace shows km/h above; heart rate coloured by zone. | `5:30/km 150 bpm 185 bpm` |
+| **Tempo** | Tempo shows ms per beat and per eighth note above. | `72 BPM 120 BPM 174 BPM` |
 | **Recipe** | US recipe quantities show metric above; bare fractions doubled. | `1 cup 2 tbsp 350°F 3/4` |
 | **Timezone** | Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored. | `Call at 14:00 CET sharp.` |
+| **PricePerUnit** | Pack quantity and price show the unit price above: 500 g 89 Kč -> 178 Kč/kg. | `500 g 89 Kč, 750 ml 59 Kč` |
+| **ScaleBar** | Architectural scale plus a measurement on the drawing shows the real length above: 1:50 4 cm -> 2 m. | `1:50 4 cm, 1:100 7,5 cm` |
+| **Allergen** | EU 14 allergens in Czech and English ingredient text flag red underlined. | `Složení: pšeničná mouka, mléko, vejce, cukr, sezam, sůl.` |
+| **Expiry** | Expiry dates colour by distance from 30 Dec 2026 (build date): past red, within 30 days amber, later green. | `Spotřeba do 12.11.2026, 15.1.2027, 2027-06-20.` |
 
 ### Typography
 
@@ -212,8 +218,8 @@ UPM 1000; builder metrics assume UPM 1000. The Variable axes group also needs
 cannot move variation coordinates, so those experiments instance duplicate
 glyph sets at axis values and substitute them in context. The QR builder
 needs `segno` at build time. Shared glyph/COLR helpers live in
-`src/smartot_helpers.py`. The experiment registry (slug, name, group,
-description, sample, keywords) is `experiments.json`, mirrored into
+`src/smartot_helpers.py`. The experiment registry (slug, name, group, tech, description, limits,
+sample, keywords) is `experiments.json`, mirrored into
 `index.html` so the specimen also works from `file://` — adding an experiment
 means one builder folder, one registry entry, one `build_all.py` line.
 
