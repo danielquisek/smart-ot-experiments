@@ -31,7 +31,7 @@
   --shadow:0 2px 6px rgba(0,0,0,.3),0 24px 48px -24px rgba(0,0,0,.7);
 }}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+html,body{overflow-x:hidden;max-width:100vw}body{margin:0;color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
   background:
     radial-gradient(560px 380px at 88% -80px,var(--pastel-2),transparent 70%),
     radial-gradient(520px 360px at -120px 220px,var(--pastel-6),transparent 70%),
@@ -113,6 +113,16 @@ img.proof{max-width:100%;border:1px solid var(--line);border-radius:var(--radius
 .pager span{font-weight:700;font-size:14.5px;padding:0 8px;min-width:7ch;text-align:center}
 @media(max-width:860px){
   .pager{display:flex}
+  .topbar{max-width:calc(100vw - 24px)}
+  .brand{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header,.layout,footer{max-width:100vw}
+  h1{font-size:clamp(38px,11.5vw,52px);overflow-wrap:break-word}
+  main h2{font-size:clamp(28px,8.5vw,40px)}
+  .desc{font-size:16px}
+  .editor-wrap,details,nav{max-width:100%}
+  #editor{max-width:100%}
+  img.proof{height:auto}
+  pre{max-width:100%}
   body{padding-bottom:86px}
   header{padding:36px 20px 8px}
   h1{font-size:52px}
