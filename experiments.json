@@ -1634,9 +1634,9 @@
   "group": "Games & puzzles",
   "tech": "Glyphs",
   "desc": "9-digit rows in grid cells; duplicate digits in the row flag red.",
-  "how": "1. Type a nine-digit Sudoku row with a space before and after it; a row at the start of the text needs a leading space.\n2. The digits sit in grid cells.\n3. Duplicate digits in the row flag red, compared against the others in that row.\n4. Columns and boxes are never checked, so a clean row can still break the puzzle.",
-  "limits": "Rows only, columns and boxes unchecked: exactly 9 digits with a boundary before and after, so a row at text start needs a leading space.",
-  "sample": " 530070000 \n 112233445 ",
+  "how": "1. Type nine digits between two slashes, e.g. /112233445/. A semicolon or space can also delimit the row in supporting renderers.\n2. The digits sit in grid cells.\n3. Duplicate digits in the row flag red, compared against the others in that row.\n4. Columns and boxes are never checked, so a clean row can still break the puzzle.",
+  "limits": "Rows only, columns and boxes unchecked: exactly 9 digits with a boundary before and after. Space-delimited rows may not shape in Chromium editable text fields; use slashes or semicolons instead.",
+  "sample": "/530070000/\n/112233445/",
   "keywords": "sudoku grid duplicate row puzzle",
   "technologies": [
    "Contextual (calt)",
