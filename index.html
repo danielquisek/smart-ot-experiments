@@ -179,7 +179,7 @@ body:not(.detail) #detail,body:not(.detail) .pager{display:none!important}
 .home-item:hover .home-name{color:var(--accent)}
 .home-name{font-size:28px;line-height:1.15;display:block}
 .home-desc{color:var(--ink-2);font-size:16px;display:block;margin:8px 0 16px;max-width:42rem}
-.home-sample{display:block;font-size:32px;line-height:1.7;overflow-wrap:break-word;background:var(--surface-2);border-radius:var(--radius-m);padding:56px 24px 24px}
+.home-sample{display:block;font-size:32px;line-height:1.7;white-space:pre-wrap;overflow-wrap:break-word;background:var(--surface-2);border-radius:var(--radius-m);padding:56px 24px 24px}
 footer{max-width:1280px;margin:auto;padding:32px 24px 48px;color:var(--ink-3);font-size:13px;line-height:1.7;display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
 .home-sample a,#editor a{color:inherit;text-decoration:none;pointer-events:none}
 </style>
@@ -345,7 +345,7 @@ const EXPERIMENTS = [
   "name": "Stress",
   "group": "Language learners",
   "desc": "Stressed syllable of common English words turns blue.",
-  "sample": "Photograph, photography, banana.",
+  "sample": "Photograph, photography,\n banana.",
   "keywords": "english pronunciation accent"
  },
  {
@@ -353,7 +353,7 @@ const EXPERIMENTS = [
   "name": "Pronounce",
   "group": "Language learners",
   "desc": "Czech-style respelling above tricky English words.",
-  "sample": "Though, through, enough, island.",
+  "sample": "Though, through, enough,\n island.",
   "keywords": "english pronunciation respelling"
  },
  {
@@ -393,7 +393,7 @@ const EXPERIMENTS = [
   "name": "Math",
   "group": "Numbers & maths",
   "desc": "Guess the result after =: red while wrong, green when correct.",
-  "sample": "7 + 5 = 12\n1508 + 2 = \n9 x 8 = ",
+  "sample": "7 + 5 = 12\n1508 + 2 = 1510\n9 x 8 = 71",
   "keywords": "arithmetic sums correct"
  },
  {
@@ -489,7 +489,7 @@ const EXPERIMENTS = [
   "name": "Dimensions",
   "group": "Numbers & maths",
   "desc": "Number+unit coloured by physical dimension.",
-  "sample": "5 kg + 3 m; 90 min; 36,6 °C; 500 ml",
+  "sample": "5 kg + 3 m; 90 min; 36,6 °C",
   "keywords": "units length mass time"
  },
  {
@@ -585,7 +585,7 @@ const EXPERIMENTS = [
   "name": "Legal",
   "group": "Writing & proofing",
   "desc": "Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten).",
-  "sample": "1.1 „Supplier“ shall deliver five (6) copies.",
+  "sample": "1.1 „Supplier“ shall\ndeliver five (6) copies.",
   "keywords": "contract clauses shall"
  },
  {
@@ -609,7 +609,7 @@ const EXPERIMENTS = [
   "name": "Medical",
   "group": "Writing & proofing",
   "desc": "Lab values green in range, red out of range (fixed demo ranges).",
-  "sample": "Glukóza 4,8 mmol/l, glukóza 7,2 mmol/l, CRP 48 mg/l",
+  "sample": "Glukóza 4,8 mmol/l\nglukóza 7,2 mmol/l\nCRP 48 mg/l",
   "keywords": "lab glucose crp health"
  },
  {
@@ -633,7 +633,7 @@ const EXPERIMENTS = [
   "name": "Units",
   "group": "Writing & proofing",
   "desc": "Imperial values show a raised metric equivalent.",
-  "sample": "6 ft, 12 in, 5 mi, 10 lb, 72°F ",
+  "sample": "6 ft, 12 in, 5 mi,\n10 lb, 72°F ",
   "keywords": "imperial metric convert"
  },
  {
@@ -665,7 +665,7 @@ const EXPERIMENTS = [
   "name": "Colour",
   "group": "Colour",
   "desc": "Web-safe rgb/#hex/cmyk or a lowercase colour name recolours itself, conversions above.",
-  "sample": "rgb(255,0,153) #336699 orange ",
+  "sample": "#336699 rgb(255,0,153) orange ",
   "keywords": "rgb hex cmyk convert swatch"
  },
  {
@@ -681,7 +681,7 @@ const EXPERIMENTS = [
   "name": "Markdown",
   "group": "Code & dev",
   "desc": "Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange.",
-  "sample": "**Bold**, `code`, - item, # heading",
+  "sample": "**Bold** `code`\n- item\n# heading",
   "keywords": "markdown notes writing headings bold"
  },
  {
@@ -697,7 +697,7 @@ const EXPERIMENTS = [
   "name": "Diff",
   "group": "Code & dev",
   "desc": "Diff colouring: +/− lines (marker + space) green/red, @@ hunks purple, file headers bold.",
-  "sample": "@@ -1,2 +1,2 @@ - old line + new line",
+  "sample": "@@ -1,2 +1,2 @@\n- old line\n+ new line",
   "keywords": "diff git patch review changes"
  },
  {
@@ -769,7 +769,7 @@ const EXPERIMENTS = [
   "name": "Aspect",
   "group": "Everyday converters",
   "desc": "Resolution shows its aspect ratio above: 1920x1080 -> 16:9.",
-  "sample": "1920x1080 1024x768 1200x628 ",
+  "sample": "1920x1080 1024x768 ",
   "keywords": "resolution screen ratio 16:9 video image"
  },
  {
@@ -777,7 +777,7 @@ const EXPERIMENTS = [
   "name": "Paper",
   "group": "Everyday converters",
   "desc": "Paper size shows millimetres above: A4 -> 210x297 mm.",
-  "sample": "A4 A3 Letter Legal ",
+  "sample": "A4  A3  Letter  Legal ",
   "keywords": "paper size a4 letter print dimensions mm"
  },
  {
@@ -857,7 +857,7 @@ const EXPERIMENTS = [
   "name": "Contrast",
   "group": "Typography",
   "desc": "Hex colour pairs show their WCAG contrast verdict and ratio above.",
-  "sample": "#777777 on #FFFFFF #555/#FFF ",
+  "sample": "#777777 on #FFFFFF \n#555/#FFF ",
   "keywords": "wcag contrast accessibility colour ratio"
  },
  {
@@ -873,7 +873,7 @@ const EXPERIMENTS = [
   "name": "MagnitudeWeight",
   "group": "Variable axes",
   "desc": "Numbers get bolder by size: thousands wght 600, millions wght 800.",
-  "sample": "42  850  12500  12500000  12 500 000",
+  "sample": "42  850  12500  12500000",
   "keywords": "numbers magnitude weight thousands millions variable"
  },
  {
@@ -889,7 +889,7 @@ const EXPERIMENTS = [
   "name": "QuoteSlant",
   "group": "Variable axes",
   "desc": "Quoted text slants like italic (shear twins); quote marks dim.",
-  "sample": "Řekl „ahoj světe“ a \"hello there\".",
+  "sample": "Řekl „ahoj světe“ nahlas.",
   "keywords": "quotes italic oblique slant speech variable"
  },
  {
@@ -945,7 +945,7 @@ const EXPERIMENTS = [
   "name": "FEN",
   "group": "Games & play",
   "desc": "Chess board drawn above a FEN string or fen: code (8 table positions).",
-  "sample": "fen:start fen:fools fen:puzzle ",
+  "sample": "fen:start ",
   "keywords": "chess fen board position"
  },
  {
@@ -961,7 +961,7 @@ const EXPERIMENTS = [
   "name": "Sudoku",
   "group": "Games & play",
   "desc": "9-digit rows in grid cells; duplicate digits in the row flag red.",
-  "sample": " 530070000 112233445 ",
+  "sample": " 530070000\n 112233445 ",
   "keywords": "sudoku grid duplicate row puzzle"
  },
  {
@@ -969,7 +969,7 @@ const EXPERIMENTS = [
   "name": "Wordle",
   "group": "Games & play",
   "desc": "GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs).",
-  "sample": "CRANE/SLATE SPEED/ERASE ",
+  "sample": " CRANE/SLATE\n SPEED/ERASE ",
   "keywords": "wordle guess answer tiles game"
  },
  {
@@ -977,7 +977,7 @@ const EXPERIMENTS = [
   "name": "CSVChart",
   "group": "Data & tables",
   "desc": "label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens.",
-  "sample": "Jan,10 Feb,40 Mar,25 Apr,70 May,100 Jun,5 ",
+  "sample": "Jan,10 Feb,40 Mar,70 May,100 ",
   "keywords": "csv bar chart data columns table"
  },
  {
@@ -1089,9 +1089,9 @@ function renderHome(){
     const desc = document.createElement("span"); desc.className = "home-desc"; desc.textContent = e.desc;
     const sampleWrap = document.createElement("span"); sampleWrap.className = "home-sample-wrap";
     const sample = document.createElement("span"); sample.className = "home-sample";
-    sample.textContent = e.sample.trim() + " "; sample.dataset.font = "SmartOT-" + e.name;
-    if (e.sample.length > 34) sample.style.fontSize = "20px";
-    else if (e.sample.length > 22) sample.style.fontSize = "24px";
+    sample.textContent = e.sample.replace(/\s+$/, "") + " "; sample.dataset.font = "SmartOT-" + e.name;
+    if (e.sample.length > 30) sample.style.fontSize = "20px";
+    else if (e.sample.length > 16) sample.style.fontSize = "24px";
     const toggle = document.createElement("label"); toggle.className = "switch home-toggle";
     const input = document.createElement("input"); input.type = "checkbox"; input.checked = true;
     input.setAttribute("aria-label", "Smart layer on or off for " + e.name);
@@ -1127,7 +1127,7 @@ function select(e){
   $("pagerName").textContent = e.name;
   $("expDesc").textContent = e.desc;
   $("editor").value = e.sample;
-  $("editor").style.fontSize = e.sample.length > 34 ? "clamp(17px,2.2vw,26px)" : e.sample.length > 20 ? "clamp(20px,2.6vw,30px)" : "";
+  $("editor").style.fontSize = e.sample.length > 28 ? "clamp(17px,2.2vw,26px)" : e.sample.length > 16 ? "clamp(20px,2.6vw,30px)" : "";
   $("proof").src = `experiments/${e.slug}/proof.png`;
   $("codePath").textContent = `experiments/${e.slug}/build_${e.slug}.py`;
   $("code").textContent = "Open to load…";

@@ -100,7 +100,7 @@
   "name": "Stress",
   "group": "Language learners",
   "desc": "Stressed syllable of common English words turns blue.",
-  "sample": "Photograph, photography, banana.",
+  "sample": "Photograph, photography,\n banana.",
   "keywords": "english pronunciation accent"
  },
  {
@@ -108,7 +108,7 @@
   "name": "Pronounce",
   "group": "Language learners",
   "desc": "Czech-style respelling above tricky English words.",
-  "sample": "Though, through, enough, island.",
+  "sample": "Though, through, enough,\n island.",
   "keywords": "english pronunciation respelling"
  },
  {
@@ -148,7 +148,7 @@
   "name": "Math",
   "group": "Numbers & maths",
   "desc": "Guess the result after =: red while wrong, green when correct.",
-  "sample": "7 + 5 = 12\n1508 + 2 = \n9 x 8 = ",
+  "sample": "7 + 5 = 12\n1508 + 2 = 1510\n9 x 8 = 71",
   "keywords": "arithmetic sums correct"
  },
  {
@@ -244,7 +244,7 @@
   "name": "Dimensions",
   "group": "Numbers & maths",
   "desc": "Number+unit coloured by physical dimension.",
-  "sample": "5 kg + 3 m; 90 min; 36,6 °C; 500 ml",
+  "sample": "5 kg + 3 m; 90 min; 36,6 °C",
   "keywords": "units length mass time"
  },
  {
@@ -340,7 +340,7 @@
   "name": "Legal",
   "group": "Writing & proofing",
   "desc": "Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten).",
-  "sample": "1.1 „Supplier“ shall deliver five (6) copies.",
+  "sample": "1.1 „Supplier“ shall\ndeliver five (6) copies.",
   "keywords": "contract clauses shall"
  },
  {
@@ -364,7 +364,7 @@
   "name": "Medical",
   "group": "Writing & proofing",
   "desc": "Lab values green in range, red out of range (fixed demo ranges).",
-  "sample": "Glukóza 4,8 mmol/l, glukóza 7,2 mmol/l, CRP 48 mg/l",
+  "sample": "Glukóza 4,8 mmol/l\nglukóza 7,2 mmol/l\nCRP 48 mg/l",
   "keywords": "lab glucose crp health"
  },
  {
@@ -388,7 +388,7 @@
   "name": "Units",
   "group": "Writing & proofing",
   "desc": "Imperial values show a raised metric equivalent.",
-  "sample": "6 ft, 12 in, 5 mi, 10 lb, 72°F ",
+  "sample": "6 ft, 12 in, 5 mi,\n10 lb, 72°F ",
   "keywords": "imperial metric convert"
  },
  {
@@ -420,7 +420,7 @@
   "name": "Colour",
   "group": "Colour",
   "desc": "Web-safe rgb/#hex/cmyk or a lowercase colour name recolours itself, conversions above.",
-  "sample": "rgb(255,0,153) #336699 orange ",
+  "sample": "#336699 rgb(255,0,153) orange ",
   "keywords": "rgb hex cmyk convert swatch"
  },
  {
@@ -436,7 +436,7 @@
   "name": "Markdown",
   "group": "Code & dev",
   "desc": "Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange.",
-  "sample": "**Bold**, `code`, - item, # heading",
+  "sample": "**Bold** `code`\n- item\n# heading",
   "keywords": "markdown notes writing headings bold"
  },
  {
@@ -452,7 +452,7 @@
   "name": "Diff",
   "group": "Code & dev",
   "desc": "Diff colouring: +/− lines (marker + space) green/red, @@ hunks purple, file headers bold.",
-  "sample": "@@ -1,2 +1,2 @@ - old line + new line",
+  "sample": "@@ -1,2 +1,2 @@\n- old line\n+ new line",
   "keywords": "diff git patch review changes"
  },
  {
@@ -524,7 +524,7 @@
   "name": "Aspect",
   "group": "Everyday converters",
   "desc": "Resolution shows its aspect ratio above: 1920x1080 -> 16:9.",
-  "sample": "1920x1080 1024x768 1200x628 ",
+  "sample": "1920x1080 1024x768 ",
   "keywords": "resolution screen ratio 16:9 video image"
  },
  {
@@ -532,7 +532,7 @@
   "name": "Paper",
   "group": "Everyday converters",
   "desc": "Paper size shows millimetres above: A4 -> 210x297 mm.",
-  "sample": "A4 A3 Letter Legal ",
+  "sample": "A4  A3  Letter  Legal ",
   "keywords": "paper size a4 letter print dimensions mm"
  },
  {
@@ -612,7 +612,7 @@
   "name": "Contrast",
   "group": "Typography",
   "desc": "Hex colour pairs show their WCAG contrast verdict and ratio above.",
-  "sample": "#777777 on #FFFFFF #555/#FFF ",
+  "sample": "#777777 on #FFFFFF \n#555/#FFF ",
   "keywords": "wcag contrast accessibility colour ratio"
  },
  {
@@ -628,7 +628,7 @@
   "name": "MagnitudeWeight",
   "group": "Variable axes",
   "desc": "Numbers get bolder by size: thousands wght 600, millions wght 800.",
-  "sample": "42  850  12500  12500000  12 500 000",
+  "sample": "42  850  12500  12500000",
   "keywords": "numbers magnitude weight thousands millions variable"
  },
  {
@@ -644,7 +644,7 @@
   "name": "QuoteSlant",
   "group": "Variable axes",
   "desc": "Quoted text slants like italic (shear twins); quote marks dim.",
-  "sample": "Řekl „ahoj světe“ a \"hello there\".",
+  "sample": "Řekl „ahoj světe“ nahlas.",
   "keywords": "quotes italic oblique slant speech variable"
  },
  {
@@ -700,7 +700,7 @@
   "name": "FEN",
   "group": "Games & play",
   "desc": "Chess board drawn above a FEN string or fen: code (8 table positions).",
-  "sample": "fen:start fen:fools fen:puzzle ",
+  "sample": "fen:start ",
   "keywords": "chess fen board position"
  },
  {
@@ -716,7 +716,7 @@
   "name": "Sudoku",
   "group": "Games & play",
   "desc": "9-digit rows in grid cells; duplicate digits in the row flag red.",
-  "sample": " 530070000 112233445 ",
+  "sample": " 530070000\n 112233445 ",
   "keywords": "sudoku grid duplicate row puzzle"
  },
  {
@@ -724,7 +724,7 @@
   "name": "Wordle",
   "group": "Games & play",
   "desc": "GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs).",
-  "sample": "CRANE/SLATE SPEED/ERASE ",
+  "sample": " CRANE/SLATE\n SPEED/ERASE ",
   "keywords": "wordle guess answer tiles game"
  },
  {
@@ -732,7 +732,7 @@
   "name": "CSVChart",
   "group": "Data & tables",
   "desc": "label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens.",
-  "sample": "Jan,10 Feb,40 Mar,25 Apr,70 May,100 Jun,5 ",
+  "sample": "Jan,10 Feb,40 Mar,70 May,100 ",
   "keywords": "csv bar chart data columns table"
  },
  {
