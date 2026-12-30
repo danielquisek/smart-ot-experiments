@@ -220,6 +220,8 @@ body:not(.detail):not(.menu-open):not(.menu-closing) #detail,body:not(.detail) .
 .home-name{font-size:28px;line-height:1.15;display:block;cursor:pointer}
 .home-desc{cursor:pointer}
 .home-desc{color:var(--ink-2);font-size:16px;display:block;margin:8px 0 16px;max-width:42rem}
+.browser-warning{display:inline-block;max-width:100%;margin:0 0 16px;padding:4px 12px;border-radius:var(--pill);background:var(--accent-soft);color:var(--ink);font:400 13px/1.5 var(--font-ui);overflow-wrap:break-word}
+.browser-warning[hidden]{display:none}
 .home-sample{display:block;font-size:32px;line-height:1.7;white-space:pre-wrap;overflow-wrap:break-word;background:var(--surface-2);border-radius:var(--radius-m);padding:56px 24px 24px}
 footer{max-width:1280px;margin:auto;padding:32px var(--gutter) 48px;color:var(--ink-3);font-size:13px;line-height:1.7;display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
 .home-sample a,#editor a{color:inherit;text-decoration:none;pointer-events:none}
@@ -255,6 +257,7 @@ body.detail .tech-chips{display:none}
 <main>
 <h2 id="expName"></h2>
 <p class="desc" id="expDesc"></p>
+<span class="browser-warning" id="expBrowserWarning" role="status" hidden></span>
 <div class="editor-wrap">
 <label class="switch"><input type="checkbox" id="calt" checked aria-label="Smart layer on or off"></label>
 <textarea id="editor" aria-label="Editable sample" spellcheck="false"></textarea>
@@ -1984,28 +1987,37 @@ const $ = id => document.getElementById(id);
 let current = EXPERIMENTS[0], groupFilter = "All", techFilter = "All", query = "";
 let paletteState = null; // {bytes, original:[hex], current:[hex], records:[offsets], family}
 
-/* @font-face for every experiment (browser lazy-loads only what is used).
-   VariableCOLR, Gradients and AnimatedSVG ship a COLRv0-only
-   fallback file:
-   Safari/iOS ignores COLRv1 (and the v0 records inside a v1 table)
-   and paints OT-SVG glyphs as nothing, so the fallback is the
-   default and the gradient/animated file is layered on only
-   where font-tech() says it can paint. AnimatedSVG gets an extra
-   iOS override (-webkit-touch-callout is iOS-only) because
-   WebKit claims color-SVG support but does not paint it there. */
+/* Keep the specimen, browser warning and palette download on the same
+   font variant. Support for SVG glyphs does not imply support for animation.
+   iOS WebKit can claim SVG support while drawing blank glyphs. */
 const FONT_V = "20261230c";
+const supports = query => typeof CSS !== "undefined" && CSS.supports(query);
+const caps = {
+  colrv1: supports("font-tech(color-COLRv1)"),
+  svg: supports("font-tech(color-SVG)"),
+  ios: supports("(-webkit-touch-callout:none)"),
+  gecko: /\bGecko\/\d/.test(navigator.userAgent)
+};
+function browserCompatibility(e, capabilities = caps){
+  const main = `SmartOT-${e.name}`;
+  if (e.name === "Gradients" || e.name === "VariableCOLR"){
+    if (!capabilities.colrv1) return {
+      file: main + "-fallback",
+      warning: e.name === "Gradients" ? "Gradients not supported in your browser" : "Variable gradients not supported in your browser"
+    };
+  }
+  if (e.name === "AnimatedSVG"){
+    const useSVG = capabilities.svg && !capabilities.ios;
+    return {
+      file: useSVG ? main : main + "-fallback",
+      warning: useSVG && capabilities.gecko ? "" : "Animation not supported in your browser"
+    };
+  }
+  return {file: main, warning: ""};
+}
 function fontFace(e){
-  const face = file =>
-    `@font-face{font-family:"SmartOT-${e.name}";src:url("fonts/${file}.woff2?v=${FONT_V}") format("woff2");font-display:swap}`;
-  const main = face(`SmartOT-${e.name}`);
-  if (e.name === "VariableCOLR" || e.name === "Gradients")
-    return face(`SmartOT-${e.name}-fallback`) +
-      `@supports font-tech(color-COLRv1){${main}}`;
-  if (e.name === "AnimatedSVG")
-    return face("SmartOT-AnimatedSVG-fallback") +
-      `@supports font-tech(color-SVG){${main}}` +
-      `@supports (-webkit-touch-callout:none){${face("SmartOT-AnimatedSVG-fallback")}}`;
-  return main;
+  const {file} = browserCompatibility(e);
+  return `@font-face{font-family:"SmartOT-${e.name}";src:url("fonts/${file}.woff2?v=${FONT_V}") format("woff2");font-display:swap}`;
 }
 const style = document.createElement("style");
 style.textContent = EXPERIMENTS.map(fontFace).join("\n");
@@ -2203,7 +2215,13 @@ function renderHome(){
     toggle.appendChild(input);
     toggle.onclick = ev => ev.stopPropagation();
     sampleWrap.append(sample, toggle);
-    b.append(name, desc, sampleWrap);
+    b.append(name, desc);
+    const {warning} = browserCompatibility(e);
+    if (warning){
+      const badge = document.createElement("span"); badge.className = "browser-warning";
+      badge.textContent = warning; b.appendChild(badge);
+    }
+    b.appendChild(sampleWrap);
     {
       const row = document.createElement("div");
       const lp = document.createElement("div"); lp.className = "home-limits"; lp.hidden = true;
@@ -2284,6 +2302,8 @@ function select(e, push = true){
     });
   }
   $("expDesc").textContent = e.desc;
+  const badge = $("expBrowserWarning"), {warning} = browserCompatibility(e);
+  badge.textContent = warning; badge.hidden = !warning;
   $("limitsText").textContent = e.limits || "";
   $("limitsBtn").style.display = e.limits ? "" : "none";
   renderHow($("howText"), e.how || "");
@@ -2348,8 +2368,9 @@ async function loadPalette(){
   pickers.innerHTML = ""; note.textContent = "Loading palette…";
   setDownloadState(false, "Download recoloured font (TTF)");
   let buf;
+  const {file} = browserCompatibility(forExp);
   try {
-    const r = await fetch(`fonts-ttf/SmartOT-${current.name}.ttf?v=${FONT_V}`);
+    const r = await fetch(`fonts-ttf/${file}.ttf?v=${FONT_V}`);
     if (!r.ok) throw new Error(r.status);
     buf = await r.arrayBuffer();
     if (token !== paletteLoadToken || current !== forExp) return; // superseded by a newer select()
@@ -2362,7 +2383,7 @@ async function loadPalette(){
   const cpal = tableOffset(view, "CPAL");
   if (!cpal){
     note.textContent = "This experiment has no colour palette (it works by substitution/spacing alone), so there is nothing to recolour.";
-    paletteState = { bytes: buf, original: [], current: [], records: [], family: null };
+    paletteState = { bytes: buf, original: [], current: [], records: [], family: null, file };
     setDownloadState(false, "No palette to recolour");
     return;
   }
@@ -2375,7 +2396,7 @@ async function loadPalette(){
     records.push(off);
     colours.push("#" + hex2(view.getUint8(off+2)) + hex2(view.getUint8(off+1)) + hex2(view.getUint8(off)));
   }
-  paletteState = { bytes: buf, original: colours.slice(), current: colours.slice(), records, family: null };
+  paletteState = { bytes: buf, original: colours.slice(), current: colours.slice(), records, family: null, file };
   const state = paletteState;
   if (numEntries > 24){
     note.textContent = `This font's palette has ${numEntries} entries — here every colour is a literal colour value, so pickers would be meaningless. Palette changing is disabled for this one.`;
@@ -2472,7 +2493,7 @@ $("downloadFont").onclick = () => {
   const blob = new Blob([recolouredBytes()], { type: "font/ttf" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `SmartOT-${current.name}.ttf`;
+  a.download = `${paletteState.file}.ttf`;
   a.click();
   URL.revokeObjectURL(a.href);
 };
