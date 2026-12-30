@@ -174,7 +174,13 @@ button.act,.top-links a,.switch,.sum-label{display:inline-flex;align-items:cente
 .more-btn:hover{color:var(--ink);background:var(--surface-2)}
 .more-btn[aria-pressed="true"]{color:var(--ink);background:var(--surface-2)}
 details.more-panel{display:none;margin-top:12px}
-details.more-panel.open{display:block}
+details.more-panel.open{display:block;animation:fade-up .25s ease}
+.home-limits:not([hidden]){animation:fade-up .25s ease}
+body.detail main{animation:fade-up .3s ease}
+#home.view-in{animation:fade-up .3s ease}
+.home-item{animation:fade-up .3s ease}
+@keyframes fade-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 details.more-panel summary{display:none}
 #home{max-width:880px;margin:auto;padding:32px 24px 72px}
 body.detail #home{display:none}
@@ -1960,6 +1966,7 @@ function renderHow(el, text){
 }
 function showHome(){
   document.body.classList.remove("detail");
+  const h = $("home"); h.classList.remove("view-in"); void h.offsetWidth; h.classList.add("view-in");
   history.replaceState(null,"","#");
   window.scrollTo({top:0});
 }
