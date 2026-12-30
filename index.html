@@ -171,7 +171,10 @@ body.detail #home{display:none}
 body:not(.detail) #detail,body:not(.detail) .pager{display:none!important}
 .brand{border:0;background:none;color:var(--ink);font-family:inherit;font-size:16px;cursor:pointer;padding:0}
 .home-group{font-size:13px;color:var(--accent);margin:40px 0 8px}
-.home-item{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font-family:inherit;cursor:pointer;padding:24px 0;border-bottom:1px solid var(--line)}
+.home-item{display:block;width:100%;cursor:pointer;padding:24px 0;border-bottom:1px solid var(--line)}
+.home-sample-wrap{display:block;position:relative}
+.home-toggle{position:absolute;top:16px;right:16px;z-index:2}
+.home-sample{padding-top:56px}
 .home-item:hover .home-name{color:var(--accent)}
 .home-name{font-size:28px;line-height:1.15;display:block}
 .home-desc{color:var(--ink-2);font-size:16px;display:block;margin:8px 0 16px;max-width:42rem}
@@ -1080,12 +1083,20 @@ function renderHome(){
       const h = document.createElement("div"); h.className = "home-group"; h.textContent = e.group;
       home.appendChild(h); lastGroup = e.group;
     }
-    const b = document.createElement("button"); b.className = "home-item"; b.type = "button";
+    const b = document.createElement("div"); b.className = "home-item";
     const name = document.createElement("span"); name.className = "home-name"; name.textContent = e.name;
     const desc = document.createElement("span"); desc.className = "home-desc"; desc.textContent = e.desc;
+    const sampleWrap = document.createElement("span"); sampleWrap.className = "home-sample-wrap";
     const sample = document.createElement("span"); sample.className = "home-sample";
     sample.textContent = e.sample.trim(); sample.dataset.font = "SmartOT-" + e.name;
-    b.append(name, desc, sample);
+    const toggle = document.createElement("label"); toggle.className = "switch home-toggle";
+    const input = document.createElement("input"); input.type = "checkbox"; input.checked = true;
+    input.setAttribute("aria-label", "Smart layer on or off for " + e.name);
+    input.onchange = () => { sample.style.fontFeatureSettings = input.checked ? '"calt" 1' : '"calt" 0'; };
+    toggle.appendChild(input);
+    toggle.onclick = ev => ev.stopPropagation();
+    sampleWrap.append(sample, toggle);
+    b.append(name, desc, sampleWrap);
     b.onclick = () => { select(e); window.scrollTo({top:0}); };
     home.appendChild(b);
   }
