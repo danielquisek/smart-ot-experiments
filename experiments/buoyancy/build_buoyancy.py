@@ -23,7 +23,7 @@ letter sinks and a narrow-but-inky one floats; punctuation and
 spaces stay on the baseline, so a full stop after a sunken word
 sits higher than the word; descenders sink further still (a sunken
 q or the tail of a floating j), and floating i/j dots ride very
-high; ä, ß and other unlisted glyphs stay level.
+high; unsupported glyphs stay level.
 """
 
 import os as _os, sys as _sys
@@ -32,6 +32,8 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
 from smartot_helpers import composite, glyph_for, load, rename
+
+from smartot_repertoire import cased_letters
 
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'
@@ -48,6 +50,7 @@ def buoyancy(adv):
 
 def build_buoyancy(base_path, out_path, family):
     f = load(base_path)
+    CHARSET = cased_letters(f) + "0123456789"
     twins = {}
     for ch in CHARSET:
         g = glyph_for(f, ch)
@@ -56,6 +59,7 @@ def build_buoyancy(base_path, out_path, family):
         adv = f["hmtx"][g][0]
         name = f"{g}.buoy"
         composite(f, name, [(g, 0, buoyancy(adv))], adv)
+        f["hmtx"][name] = f["hmtx"][g]
         twins[ch] = name
 
     fea = "lookup Buoyancy {\n"

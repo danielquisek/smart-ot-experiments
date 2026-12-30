@@ -1,34 +1,8 @@
 #!/usr/bin/env python3
-"""SmartOT CSVChart: label,number pairs grow a bar chart (calt + COLR).
+"""SmartOT csvchart: Type label,number pairs like Jan,10 or Jan, 25. Columns grow above each value on a fixed 0–100 scale: filled height is proportional to the exact integer (tiny stub for the smallest values), while colour still follows ten-point buckets.
 
-Type CSV-ish pairs -- "Jan,10 Feb,40 Mar,25 Apr,70" -- and each pair
-becomes a column: the label turns blue, the digits take the bar colour,
-and a column rises above the number. Scaling is fixed and absolute:
-the pale track behind every column is the full 0-100 scale, and the
-filled column height is the value bucketed DOWN to the nearest ten
-(25 and 29 both draw the 20 column; 99 draws 90, only 100 fills the
-track). Colour follows the same ten-bucket on a blue -> green ->
-amber -> red ramp, so equal heights always share a colour. A value
-of 0-9 draws a small stub so the pair still registers. Text layer
-untouched: copy/paste keeps "Jan,10".
-
-Trigger: a label of letters (Latin incl. Czech diacritics, up to 12
-letters coloured), a comma with NO space after it, an integer 0-100,
-then a boundary: space, semicolon, closing bracket, ! ? : / - , or
-". " / ", " (full stop or comma plus space, so a decimal like
-"Jan,2.5" never triggers, and in a glued row "Jan,10,Feb,25 "
-only the last pair draws). The
-bar appears once that boundary is typed, so end a line of pairs with
-a space or a full stop plus space.
-
-Limits: integers 0-100 only -- 101+ and negatives draw nothing (the
-scale is not rescaled or capped), no decimals, no space after the
-comma, labels are letters only (a digit touching the comma kills
-the pair -- "Q1,50" draws nothing -- while a hyphen just shortens
-the coloured label: "New-York,50" colours York and still draws).
-Any prose of the shape word,number triggers too.
-Columns rise well above the cap height: use a generous line-height
-(about 1.8) or columns will crowd the line above.
+Limits: Integer 0–100 only, letter labels with at most 12 coloured letters, with no space or one ordinary space after the comma. A following boundary is required. Any prose word followed by a comma and number can trigger; decimals and out-of-range values are not charted.
+Text layer untouched.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -81,6 +55,7 @@ def build_csvchart(base_path, out_path, family):
     original_order = set(f.getGlyphOrder())
     digits = [glyph_for(f, str(d)) for d in range(10)]
     comma = glyph_for(f, ",")
+    space = glyph_for(f, " ")
     period = glyph_for(f, ".")
     adv = lambda g: f["hmtx"][g][0]
     layers = {}
@@ -111,14 +86,15 @@ def build_csvchart(base_path, out_path, family):
         + [f"{v:02d}" for v in range(100)] + ["100"]
     comma_twin = {}
     for form in forms:
+      for sp in (False,True):
         value = int(form)
         bucket = bucket_of(value)
         num_w = sum(adv(digits[int(c)]) for c in form)
         bw = min(num_w - 72, 340)
-        x0 = adv(comma) + (num_w - bw) // 2
+        x0 = adv(comma) + (adv(space) if sp else 0) + (num_w - bw) // 2
         x1 = x0 + bw
-        h = STUB_H + round(bucket / 100 * (TRACK_H - STUB_H))
-        tag = f"csv{form}"
+        h = max(STUB_H, round(value / 100 * TRACK_H))
+        tag = f"csv{form}" + ("s" if sp else "")
         axis = rect_glyph(f, f"bar.axis.{tag}", x0 - 18, BAR_Y0 - 15,
                           x1 + 18, BAR_Y0, 0)
         track = rect_glyph(f, f"bar.track.{tag}", x0, BAR_Y0,
@@ -128,7 +104,7 @@ def build_csvchart(base_path, out_path, family):
         composite(f, name, [(comma, 0, 0)], adv(comma))
         layers[name] = [(comma, COMMA_IDX), (axis, AXIS_IDX),
                         (track, TRACK_IDX), (bar, bucket // 10)]
-        comma_twin[form] = name
+        comma_twin[form,sp] = name
 
     boundary = [glyph_for(f, c) for c in " \u00a0;)]}!?:/-–"]
     boundary = [b for b in boundary if b]
@@ -150,8 +126,9 @@ def build_csvchart(base_path, out_path, family):
         rest = " ".join(["@csvLabel"] * (length - 1))
         for shape in value_shapes:
             for bnd in bnd_variants:
-                look = " ".join(x for x in [rest, comma, shape, bnd] if x)
-                fea += f"  sub @csvLabel' {look} by @csvLabelT;\n"
+                for sp in ("",space):
+                    look = " ".join(x for x in [rest, comma, sp, shape, bnd] if x)
+                    fea += f"  sub @csvLabel' {look} by @csvLabelT;\n"
     fea += "} csvLabel;\n"
 
     # stage 2: comma -> column twin, per exact typed form
@@ -159,20 +136,23 @@ def build_csvchart(base_path, out_path, family):
     for form in forms:
         seq = " ".join(digits[int(c)] for c in form)
         for bnd in bnd_variants:
-            fea += (f"  sub @csvLabelT {comma}' {seq} {bnd} "
-                    f"by {comma_twin[form]};\n")
+            for sp in (False,True):
+                gap=space+" " if sp else ""
+                fea += (f"  sub @csvLabelT {comma}' {gap}{seq} {bnd} "
+                        f"by {comma_twin[form,sp]};\n")
     fea += "} csvComma;\n"
 
     # stage 3: digits take the bucket colour, chained off the comma twin
     fea += "lookup csvDigits {\n"
     for form in forms:
         bucket = bucket_of(int(form))
-        chain = [comma_twin[form]]
-        for c in form:
-            d = int(c)
-            fea += (f"  sub {' '.join(chain)} {digits[d]}' "
-                    f"by {digit_twin[(d, bucket)]};\n")
-            chain.append(digit_twin[(d, bucket)])
+        for sp in (False,True):
+            chain = [comma_twin[form,sp]] + ([space] if sp else [])
+            for c in form:
+                d = int(c)
+                fea += (f"  sub {' '.join(chain)} {digits[d]}' "
+                        f"by {digit_twin[(d, bucket)]};\n")
+                chain.append(digit_twin[(d, bucket)])
     fea += "} csvDigits;\n"
 
     fea += ("feature calt {\n  lookup csvLabel;\n  lookup csvComma;\n"

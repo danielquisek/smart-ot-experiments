@@ -1,45 +1,15 @@
 #!/usr/bin/env python3
-"""SmartOT Checksum: real Luhn validation for any card number, in-font.
+"""SmartOT checksum: Type a standalone 13–19-digit card-shaped number, plain or in one of the usual groupings. Ordinary spaces, NBSP, narrow NBSP, hyphens and nonbreaking hyphens can separate groups. Native contextual state propagates a real Luhn checksum and colours the final digit green if the checksum passes, red otherwise.
 
-Type a 13-19 digit card number and its final (check) digit turns green
-if the Luhn checksum passes, red if it fails -- for any number, not a
-list of test cards. Grouped forms with single spaces are recognised in
-the usual layouts (4-4-4-4, Amex 4-6-5, Diners 4-6-4, 4-4-4-1 for 13
-digits, 4-4-4-4-1/2/3 for 17-19). Text layer untouched.
-
-How: Luhn is a finite-state computation, so the font runs it as one.
-Continuation digits (preceded by a letter/digit, or by a space that
-follows a digit) are pre-marked .cont, so only a standalone number's
-first digit is plain. A start pattern then matches the exact length
-(13-19 digits, grouped or not) with boundary guards -- a longer digit
-string, a glued letter, or an extra space-separated group blocks it --
-and stamps the first digit with a state glyph carrying the running
-Luhn sum mod 10 and whether the next digit is doubled. That state
-propagates digit to digit (across group spaces, which carry it too);
-the final digit, recognised by having no continuation after it, turns
-green exactly when the completed sum is 0 mod 10, red otherwise.
-Knowing the length at the start is what fixes the doubling parity,
-which is why the start patterns are exact-length.
-
-Limits, plainly: the number must stand alone -- not glued to letters
-or digits, and not preceded/followed by a digit plus a space, so
-separate two numbers with a newline or punctuation, not a single
-space. Only the groupings above; hyphens, double spaces and other
-groupings get no colour. Lengths outside 13-19 get no colour. This is
-Luhn only: it says nothing about whether a card exists, and there is
-no IBAN mod-97 check (that state -- remainder mod 97 combined with
-the head digits and length -- does not fit in a reasonable font; the
-separate IBAN experiment groups IBANs visually but does not validate
-them either). The old scoped demo's five test numbers all still
-validate, now as ordinary cases of the general rule; its IBAN colour
-is gone.
+Limits: Standalone 13–19 digits, with no glued word or extra adjacent digit group. Supported groupings: 4-4-4-4, 4-6-5, 4-6-4, 4-4-4-1, 4-4-4-4-1/2/3. Single spaces, NBSP, narrow NBSP, hyphen or nonbreaking hyphen between groups. Luhn only, not IBAN validation or evidence that a card exists.
+Text layer untouched.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
-from smartot_helpers import load, glyph_for, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, composite, set_colr, rename, word_guard
 
 GREEN = (0x0E, 0x7A, 0x3D, 0xFF)
 RED = (0xD9, 0x2B, 0x2B, 0xFF)
@@ -82,7 +52,7 @@ def build_checksum(base_path, out_path, family):
     f = load(base_path)
     digits = [glyph_for(f, str(d)) for d in range(10)]
     letters = [glyph_for(f, c) for c in LETTERS]
-    space = glyph_for(f, " ")
+    spaces = sorted({glyph_for(f,c) for c in " \u00a0\u202f-\u2011" if glyph_for(f,c)})
     layers = {}
     for d in range(10):
         g = digits[d]
@@ -97,16 +67,18 @@ def build_checksum(base_path, out_path, family):
                           f["hmtx"][g][0])
     for g in letters:
         composite(f, f"{g}.cont", [(g, 0, 0)], f["hmtx"][g][0])
-    composite(f, f"{space}.ad", [(space, 0, 0)], f["hmtx"][space][0])
-    for total in range(10):
-        for nxt in (0, 1):
-            composite(f, f"{space}.s{total}n{nxt}", [(space, 0, 0)],
-                      f["hmtx"][space][0])
+    for space in spaces:
+        composite(f, f"{space}.ad", [(space, 0, 0)], f["hmtx"][space][0])
+        for total in range(10):
+            for nxt in (0, 1):
+                composite(f, f"{space}.s{total}n{nxt}", [(space, 0, 0)], f["hmtx"][space][0])
 
     def cls(name, glyphs):
         return f"@{name} = [{' '.join(glyphs)}];\n"
 
     fea = cls("csD", digits)
+    fea += cls("csSpace",spaces)+cls("csAD",[f"{g}.ad" for g in spaces])
+    fea += cls("csOtherWord", sorted(set(word_guard(f)) - set(digits+letters)))
     fea += cls("csDc", [f"{g}.cont" for g in digits])
     fea += cls("csAcont", [f"{g}.cont" for g in digits + letters])
     fea += cls("csAlnum", digits + letters)
@@ -116,20 +88,19 @@ def build_checksum(base_path, out_path, family):
         for nxt in (0, 1):
             fea += cls(f"csS{total}n{nxt}",
                        [f"{digits[d]}.s{total}n{nxt}" for d in range(10)] +
-                       [f"{space}.s{total}n{nxt}"])
+                       [f"{space}.s{total}n{nxt}" for space in spaces])
 
     # nested single-substitution lookups
     fea += "lookup csToCont {\n" + "".join(
         f"  sub {g} by {g}.cont;\n" for g in digits + letters) + "} csToCont;\n"
-    fea += (f"lookup csToSpaceAD {{ sub {space} by {space}.ad; "
-            "} csToSpaceAD;\n")
+    fea += "lookup csToSpaceAD { sub @csSpace by @csAD; } csToSpaceAD;\n"
     for total in range(10):
         for nxt in (0, 1):
             fea += f"lookup csToS{total}n{nxt} {{\n"
             for d in range(10):
                 fea += (f"  sub {digits[d]}.cont by "
                         f"{digits[d]}.s{total}n{nxt};\n")
-            fea += f"  sub {space}.ad by {space}.s{total}n{nxt};\n"
+            for space in spaces:fea += f"  sub {space}.ad by {space}.s{total}n{nxt};\n"
             fea += f"}} csToS{total}n{nxt};\n"
     for suffix in ("green", "red"):
         fea += f"lookup csTo{suffix.capitalize()} {{\n" + "".join(
@@ -149,11 +120,11 @@ def build_checksum(base_path, out_path, family):
     # a space after a digit may be a group separator (or glue to the
     # next token); mark it before continuation marking
     fea += ("  lookup csMarkSpace {\n"
-            f"    sub @csD {space}' lookup csToSpaceAD;\n"
+            f"    sub @csD @csSpace' lookup csToSpaceAD;\n"
             "  } csMarkSpace;\n")
     fea += ("  lookup csMarkCont {\n"
             "    sub @csAlnumAny @csAlnum' lookup csToCont;\n"
-            f"    sub {space}.ad @csD' lookup csToCont;\n"
+            f"    sub @csAD @csD' lookup csToCont;\n"
             "  } csMarkCont;\n")
 
     # exact-length start patterns, longest first, boundary-guarded:
@@ -165,12 +136,14 @@ def build_checksum(base_path, out_path, family):
             toks = []
             for gi, size in enumerate(grouping):
                 if gi:
-                    toks.append(f"{space}.ad")
+                    toks.append("@csAD")
                 for i in range(size):
                     toks.append("@csD'" if not toks else "@csDc")
             pat = " ".join(toks)
+            fea += f"    ignore sub @csOtherWord {pat};\n"
+            fea += f"    ignore sub {pat} @csOtherWord;\n"
             fea += f"    ignore sub {pat} @csAcont;\n"
-            fea += f"    ignore sub {pat} {space}.ad @csAcont;\n"
+            fea += f"    ignore sub {pat} @csAD @csAcont;\n"
             marked = pat.replace("@csD'", f"@csD' lookup csStart{length}", 1)
             fea += f"    sub {marked};\n"
             nrules += 3
@@ -182,13 +155,13 @@ def build_checksum(base_path, out_path, family):
     for total in range(10):
         for nxt in (0, 1):
             prev = f"@csS{total}n{nxt}"
-            fea += f"    sub {prev} {space}.ad' lookup csToS{total}n{nxt};\n"
+            fea += f"    sub {prev} @csAD' lookup csToS{total}n{nxt};\n"
             for d in range(10):
                 new = (total + (doubled(d) if nxt else d)) % 10
                 to = f"lookup csToS{new}n{1 - nxt}"
                 fea += f"    sub {prev} {digits[d]}.cont' {to} @csDc;\n"
                 fea += (f"    sub {prev} {digits[d]}.cont' {to} "
-                        f"{space}.ad @csDc;\n")
+                        f"@csAD @csDc;\n")
                 nrules += 2
             for d in range(10):
                 new = (total + (doubled(d) if nxt else d)) % 10

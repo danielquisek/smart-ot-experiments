@@ -1,49 +1,138 @@
 #!/usr/bin/env python3
-"""SmartOT Periodic: type an element symbol, a mini periodic table
-appears above it with that element's cell highlighted (calt + COLR).
+"""SmartOT periodic: Type a standalone element symbol such as Fe, Xe, La or Og, followed by space or punctuation. A miniature periodic table appears above with that element's cell highlighted; all 118 symbols are supported, including the detached lanthanide and actinide rows.
 
-32 common elements (symbol, name, atomic number, group 1-18, period
-1-7) are pattern-matched by calt when the symbol stands alone and a
-word boundary (space/punctuation) follows; the 18x7 grid, an orange
-highlight on the element's cell and an "iron - 26" label are drawn
-as composites over the symbol's first letter. Occupied main-table
-positions are blue-grey, the empty slots of periods 1-3 near-white.
-Text is untouched: copy/paste and search still see "Fe".
-
-Limits: only the 32 symbols in ELEMENTS, exact case (Fe, not fe or
-FE); a boundary must follow, so formulae (Fe2O3, H2O) and a symbol at
-the very end of a text run do not trigger; single letters that are
-also words (I, C, H...) trigger too. The grid is ~1.2 em wide and
-rises ~1.45 em above the baseline, so it needs generous line spacing
-and will overlap neighbours in tight settings. No f-block row:
-lanthanides/actinides are not in the table.
+Limits: All 118 current element symbols in exact case with a trailing boundary; chemical formulas and embedded word fragments do not trigger. The chart and label require generous line and horizontal spacing.
+Text layer untouched.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from smartot_numeric_geometry import fix_annotation_lsbs
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, frame_glyph, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, frame_glyph, set_colr, rename, word_guard
 
 # symbol: (name, atomic number, group, period)
+# Source: IUPAC periodic table, https://iupac.org/what-we-do/periodic-table-of-elements/
 ELEMENTS = {
-    "H": ("hydrogen", 1, 1, 1), "He": ("helium", 2, 18, 1),
-    "Li": ("lithium", 3, 1, 2), "Be": ("beryllium", 4, 2, 2),
-    "B": ("boron", 5, 13, 2), "C": ("carbon", 6, 14, 2),
-    "N": ("nitrogen", 7, 15, 2), "O": ("oxygen", 8, 16, 2),
-    "F": ("fluorine", 9, 17, 2), "Ne": ("neon", 10, 18, 2),
-    "Na": ("sodium", 11, 1, 3), "Mg": ("magnesium", 12, 2, 3),
-    "Al": ("aluminium", 13, 13, 3), "Si": ("silicon", 14, 14, 3),
-    "P": ("phosphorus", 15, 15, 3), "S": ("sulfur", 16, 16, 3),
-    "Cl": ("chlorine", 17, 17, 3), "Ar": ("argon", 18, 18, 3),
-    "K": ("potassium", 19, 1, 4), "Ca": ("calcium", 20, 2, 4),
-    "Fe": ("iron", 26, 8, 4), "Cu": ("copper", 29, 11, 4),
-    "Zn": ("zinc", 30, 12, 4), "Br": ("bromine", 35, 17, 4),
-    "Ag": ("silver", 47, 11, 5), "Sn": ("tin", 50, 14, 5),
-    "I": ("iodine", 53, 17, 5),
-    "W": ("tungsten", 74, 6, 6), "Pt": ("platinum", 78, 10, 6),
-    "Au": ("gold", 79, 11, 6), "Hg": ("mercury", 80, 12, 6),
-    "Pb": ("lead", 82, 14, 6),
+    'H': ('hydrogen', 1, 1, 1),
+    'He': ('helium', 2, 18, 1),
+    'Li': ('lithium', 3, 1, 2),
+    'Be': ('beryllium', 4, 2, 2),
+    'B': ('boron', 5, 13, 2),
+    'C': ('carbon', 6, 14, 2),
+    'N': ('nitrogen', 7, 15, 2),
+    'O': ('oxygen', 8, 16, 2),
+    'F': ('fluorine', 9, 17, 2),
+    'Ne': ('neon', 10, 18, 2),
+    'Na': ('sodium', 11, 1, 3),
+    'Mg': ('magnesium', 12, 2, 3),
+    'Al': ('aluminium', 13, 13, 3),
+    'Si': ('silicon', 14, 14, 3),
+    'P': ('phosphorus', 15, 15, 3),
+    'S': ('sulfur', 16, 16, 3),
+    'Cl': ('chlorine', 17, 17, 3),
+    'Ar': ('argon', 18, 18, 3),
+    'K': ('potassium', 19, 1, 4),
+    'Ca': ('calcium', 20, 2, 4),
+    'Sc': ('scandium', 21, 3, 4),
+    'Ti': ('titanium', 22, 4, 4),
+    'V': ('vanadium', 23, 5, 4),
+    'Cr': ('chromium', 24, 6, 4),
+    'Mn': ('manganese', 25, 7, 4),
+    'Fe': ('iron', 26, 8, 4),
+    'Co': ('cobalt', 27, 9, 4),
+    'Ni': ('nickel', 28, 10, 4),
+    'Cu': ('copper', 29, 11, 4),
+    'Zn': ('zinc', 30, 12, 4),
+    'Ga': ('gallium', 31, 13, 4),
+    'Ge': ('germanium', 32, 14, 4),
+    'As': ('arsenic', 33, 15, 4),
+    'Se': ('selenium', 34, 16, 4),
+    'Br': ('bromine', 35, 17, 4),
+    'Kr': ('krypton', 36, 18, 4),
+    'Rb': ('rubidium', 37, 1, 5),
+    'Sr': ('strontium', 38, 2, 5),
+    'Y': ('yttrium', 39, 3, 5),
+    'Zr': ('zirconium', 40, 4, 5),
+    'Nb': ('niobium', 41, 5, 5),
+    'Mo': ('molybdenum', 42, 6, 5),
+    'Tc': ('technetium', 43, 7, 5),
+    'Ru': ('ruthenium', 44, 8, 5),
+    'Rh': ('rhodium', 45, 9, 5),
+    'Pd': ('palladium', 46, 10, 5),
+    'Ag': ('silver', 47, 11, 5),
+    'Cd': ('cadmium', 48, 12, 5),
+    'In': ('indium', 49, 13, 5),
+    'Sn': ('tin', 50, 14, 5),
+    'Sb': ('antimony', 51, 15, 5),
+    'Te': ('tellurium', 52, 16, 5),
+    'I': ('iodine', 53, 17, 5),
+    'Xe': ('xenon', 54, 18, 5),
+    'Cs': ('caesium', 55, 1, 6),
+    'Ba': ('barium', 56, 2, 6),
+    'La': ('lanthanum', 57, 3, 8),
+    'Ce': ('cerium', 58, 4, 8),
+    'Pr': ('praseodymium', 59, 5, 8),
+    'Nd': ('neodymium', 60, 6, 8),
+    'Pm': ('promethium', 61, 7, 8),
+    'Sm': ('samarium', 62, 8, 8),
+    'Eu': ('europium', 63, 9, 8),
+    'Gd': ('gadolinium', 64, 10, 8),
+    'Tb': ('terbium', 65, 11, 8),
+    'Dy': ('dysprosium', 66, 12, 8),
+    'Ho': ('holmium', 67, 13, 8),
+    'Er': ('erbium', 68, 14, 8),
+    'Tm': ('thulium', 69, 15, 8),
+    'Yb': ('ytterbium', 70, 16, 8),
+    'Lu': ('lutetium', 71, 17, 8),
+    'Hf': ('hafnium', 72, 4, 6),
+    'Ta': ('tantalum', 73, 5, 6),
+    'W': ('tungsten', 74, 6, 6),
+    'Re': ('rhenium', 75, 7, 6),
+    'Os': ('osmium', 76, 8, 6),
+    'Ir': ('iridium', 77, 9, 6),
+    'Pt': ('platinum', 78, 10, 6),
+    'Au': ('gold', 79, 11, 6),
+    'Hg': ('mercury', 80, 12, 6),
+    'Tl': ('thallium', 81, 13, 6),
+    'Pb': ('lead', 82, 14, 6),
+    'Bi': ('bismuth', 83, 15, 6),
+    'Po': ('polonium', 84, 16, 6),
+    'At': ('astatine', 85, 17, 6),
+    'Rn': ('radon', 86, 18, 6),
+    'Fr': ('francium', 87, 1, 7),
+    'Ra': ('radium', 88, 2, 7),
+    'Ac': ('actinium', 89, 3, 9),
+    'Th': ('thorium', 90, 4, 9),
+    'Pa': ('protactinium', 91, 5, 9),
+    'U': ('uranium', 92, 6, 9),
+    'Np': ('neptunium', 93, 7, 9),
+    'Pu': ('plutonium', 94, 8, 9),
+    'Am': ('americium', 95, 9, 9),
+    'Cm': ('curium', 96, 10, 9),
+    'Bk': ('berkelium', 97, 11, 9),
+    'Cf': ('californium', 98, 12, 9),
+    'Es': ('einsteinium', 99, 13, 9),
+    'Fm': ('fermium', 100, 14, 9),
+    'Md': ('mendelevium', 101, 15, 9),
+    'No': ('nobelium', 102, 16, 9),
+    'Lr': ('lawrencium', 103, 17, 9),
+    'Rf': ('rutherfordium', 104, 4, 7),
+    'Db': ('dubnium', 105, 5, 7),
+    'Sg': ('seaborgium', 106, 6, 7),
+    'Bh': ('bohrium', 107, 7, 7),
+    'Hs': ('hassium', 108, 8, 7),
+    'Mt': ('meitnerium', 109, 9, 7),
+    'Ds': ('darmstadtium', 110, 10, 7),
+    'Rg': ('roentgenium', 111, 11, 7),
+    'Cn': ('copernicium', 112, 12, 7),
+    'Nh': ('nihonium', 113, 13, 7),
+    'Fl': ('flerovium', 114, 14, 7),
+    'Mc': ('moscovium', 115, 15, 7),
+    'Lv': ('livermorium', 116, 16, 7),
+    'Ts': ('tennessine', 117, 17, 7),
+    'Og': ('oganesson', 118, 18, 7),
 }
 
 PALE = (0xED, 0xF0, 0xF5, 0xFF)      # empty table slots
@@ -52,9 +141,9 @@ ORANGE = (0xE8, 0x6E, 0x00, 0xFF)    # highlighted element
 INK = (0x1B, 0x1B, 0x2F, 0xFF)       # label
 RED = (0xD9, 0x2B, 0x2B, 0xFF)       # highlight ring
 
-PITCH, CELL_S = 68, 58               # grid cell pitch / size
+PITCH, CELL_S = 58, 49               # grid cell pitch / size
 GRID_W = 17 * PITCH + CELL_S         # 1214
-GRID_H = 6 * PITCH + CELL_S          # 466
+GRID_H = 8 * PITCH + CELL_S          # 466
 GRID_Y = 800                         # grid bottom, above cap height
 LABEL_SCALE, LABEL_Y = 0.23, GRID_Y + GRID_H + 56
 
@@ -62,6 +151,8 @@ LABEL_SCALE, LABEL_Y = 0.23, GRID_Y + GRID_H + 56
 def occupied(group, period):
     """Main-table positions that hold an element (f-block folded into
     the group-3 slot of periods 6-7, as printed tables do)."""
+    if period in (8,9):
+        return 3 <= group <= 17
     if period == 1:
         return group in (1, 18)
     if period in (2, 3):
@@ -71,12 +162,12 @@ def occupied(group, period):
 
 def cells_glyph(f, name, want_occupied):
     pen = TTGlyphPen(None)
-    for period in range(1, 8):
+    for period in range(1, 10):
         for group in range(1, 19):
             if occupied(group, period) != want_occupied:
                 continue
             x = (group - 1) * PITCH
-            y = GRID_Y + (7 - period) * PITCH
+            y = GRID_Y + (9 - period) * PITCH
             pen.moveTo((x, y)); pen.lineTo((x + CELL_S, y))
             pen.lineTo((x + CELL_S, y + CELL_S)); pen.lineTo((x, y + CELL_S))
             pen.closePath()
@@ -108,7 +199,7 @@ def build(base_path, out_path, family):
         dx = (word_w - GRID_W) // 2
         # highlighted cell, baked at this symbol's grid offset
         hx = dx + (group - 1) * PITCH
-        hy = GRID_Y + (7 - period) * PITCH
+        hy = GRID_Y + (9 - period) * PITCH
         pen = TTGlyphPen(None)
         pen.moveTo((hx, hy)); pen.lineTo((hx + CELL_S, hy))
         pen.lineTo((hx + CELL_S, hy + CELL_S)); pen.lineTo((hx, hy + CELL_S))
@@ -151,7 +242,7 @@ def build(base_path, out_path, family):
                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
                "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"]
     digits = [glyph_for(f, c) for c in "0123456789"]
-    lclass = " ".join(sorted({g for g in letters + digits if g}))
+    lclass = " ".join(word_guard(f))
     fea = "feature calt {\n"
     # never trigger mid-word or after a digit (NaCl, xFe, H2O, 2Fe)
     for symbol in variants:
@@ -163,6 +254,7 @@ def build(base_path, out_path, family):
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, [PALE, CELL, ORANGE, INK, RED])
+    fix_annotation_lsbs(f)
     rename(f, family)
     if "OS/2" in f:
         f["OS/2"].usWinAscent = max(f["OS/2"].usWinAscent, 1600)

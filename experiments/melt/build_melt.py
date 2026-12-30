@@ -11,8 +11,7 @@ catch up. The melt caps at stage 7 (the eighth letter on), and the
 next word starts solid again. Sentence punctuation glued to a word
 sinks and warms with it, without a drip of its own.
 
-Mechanism: calt + COLR/CPAL, text layer untouched. ASCII + Czech
-letters (82) are seeded to identical .seed twins, then one
+Mechanism: calt + COLR/CPAL, text layer untouched. encoded Latin letters are seeded to identical .seed twins, then one
 left-to-right scan propagates the position stage through glyph
 identity (a seed behind a stage-k letter becomes stage k+1, behind a
 boundary or at the start of a run stage 1). Each stage twin is a
@@ -21,12 +20,10 @@ in plus a shared drip glyph sized to the letter's width; COLR layers
 colour the letter by stage and the drip amber. Where COLR is
 unsupported the sag and drip still show, in the text colour.
 
-Honest limits: only ASCII + Czech letters melt, so ä or ß stays solid
-and restarts the melt after it; apostrophes, hyphens and digits are
+Honest limits: only encoded Latin letters melt, so an unsupported glyph stays solid and restarts the melt; apostrophes, hyphens and digits are
 boundaries, so "don't" and "well-known" melt in two pieces; the melt
 caps at stage 7, so very long words level out fully liquid instead of
 dissolving forever; closing quotes and brackets stay on the baseline.
-Size cost: 301 KB TTF / 101 KB WOFF2 (base 336 KB).
 """
 
 import os as _os, sys as _sys
@@ -37,6 +34,9 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 
 from smartot_helpers import add_glyph, composite, glyph_for, load, rename, set_colr
+
+from smartot_repertoire import cased_letters
+import unicodedata
 
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'
@@ -58,7 +58,7 @@ PALETTE = [(0x2A, 0x24, 0x38, 0xFF), (0x4A, 0x2C, 0x3A, 0xFF),
 
 def display(ch, stage):
     """Vowels melt two stages ahead of their position in the word."""
-    if ch in VOWELS:
+    if unicodedata.normalize("NFD", ch)[0].lower() in "aeiouy":
         return min(stage + 2, STAGES)
     return stage
 
@@ -90,6 +90,7 @@ def drip_glyph(f, stage, cx):
 
 def build_melt(base_path, out_path, family):
     f = load(base_path)
+    LETTERS = cased_letters(f, scripts=("LATIN",))
     glyphset = f.getGlyphSet()
     plain = {c: glyph_for(f, c) for c in LETTERS + PUNCT}
     adv = {c: f["hmtx"][plain[c]][0] for c in plain}

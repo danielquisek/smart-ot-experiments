@@ -1,18 +1,8 @@
 #!/usr/bin/env python3
-"""SmartOT Paper: a paper-size name shows its millimetre dimensions
-above, e.g. A4 -> 210\u00d7297 mm, Letter -> 216\u00d7279 mm. Pattern table,
-calt only, text untouched.
+"""SmartOT paper: Type A7, B6, C5, DL, Letter or another listed paper/envelope size followed by a space. The exact rounded millimetre dimensions appear above. ISO A, B and C 0–10, DL and five familiar US names are supported, including lowercase forms.
 
-Table: A0-A6 and B4-B5 (upper- and lowercase: A4 and a4), plus the
-capitalised US sizes Letter, US Letter, Legal, Tabloid and Executive.
-Boundary-safe: the name must stand alone -- XA4, A44 and "the letter"
-(lowercase, the English word) show nothing; A4, (A4), A4-sized and
-"A4 paper" fire.
-Limits: other sizes (A7, B6, DL, C5 envelopes, Foolscap), "letter"/
-"legal" in lowercase, and a size at the very end of a text run with no
-following space/punctuation show nothing. The annotation is wider than
-a short name like A4, so in tight running text it can overlap its
-neighbours -- it is centred over the name, not fitted inside it.
+Limits: ISO A/B/C 0–10 and DL, Letter, US Letter, Legal, Tabloid and Executive, uppercase or lowercase listed forms. A following boundary is required; dimensions are millimetres, not arbitrary named stationery formats.
+Text layer untouched.
 """
 # --- above-word annotation engine (pattern table + calt, text untouched) ---
 # Adapted from experiments/prefix/build_prefix.py, extended for word-like
@@ -36,6 +26,7 @@ neighbours -- it is centred over the name, not fitted inside it.
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from smartot_numeric_geometry import fix_annotation_lsbs
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
@@ -157,6 +148,7 @@ def build_font(base_path, out_path, family, patterns, palette):
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, palette)
+    fix_annotation_lsbs(f)
     rename(f, family)
     f.save(out_path)
     print(out_path, "patterns:", len(items))
@@ -167,13 +159,16 @@ GREEN = (0x0E, 0x7A, 0x3D, 0xFF)
 
 # size name -> (width_mm, height_mm), portrait
 SIZES = {
-    "A0": (841, 1189), "A1": (594, 841), "A2": (420, 594),
-    "A3": (297, 420), "A4": (210, 297), "A5": (148, 210),
-    "A6": (105, 148),
-    "B4": (250, 353), "B5": (176, 250),
-    "Letter": (216, 279), "US Letter": (216, 279),
-    "Legal": (216, 356), "Tabloid": (279, 432),
-    "Executive": (184, 267),
+    # ISO 216 A/B series, ISO 269 C envelope dimensions, plus DL.
+    **{f"A{i}": v for i,v in enumerate([(841,1189),(594,841),(420,594),
+        (297,420),(210,297),(148,210),(105,148),(74,105),(52,74),(37,52),(26,37)])},
+    **{f"B{i}": v for i,v in enumerate([(1000,1414),(707,1000),(500,707),
+        (353,500),(250,353),(176,250),(125,176),(88,125),(62,88),(44,62),(31,44)])},
+    **{f"C{i}": v for i,v in enumerate([(917,1297),(648,917),(458,648),
+        (324,458),(229,324),(162,229),(114,162),(81,114),(57,81),(40,57),(28,40)])},
+    "DL": (110,220),
+    "Letter": (216,279), "US Letter": (216,279), "Legal": (216,356),
+    "Tabloid": (279,432), "Executive": (184,267),
 }
 
 def patterns():
@@ -181,7 +176,7 @@ def patterns():
     for name, (w, h) in SIZES.items():
         ann = f"{w}\u00d7{h} mm"
         out.append((name, ann, 0, None))
-        if name[0] in "AB" and len(name) == 2:  # a4, b5 also fire
+        if name.lower() != name:
             out.append((name.lower(), ann, 0, None))
     return out
 

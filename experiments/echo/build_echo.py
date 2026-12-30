@@ -7,10 +7,9 @@ blue-grey, drifting slightly right as they rise — so a whole word
 echoes above itself and then echoes again, fainter: "Hello, hello.
 The canyon answers softly." No dictionary and no word-length table:
 because every letter echoes itself, any word of any length works,
-in ASCII or Czech, the moment it is typed.
+in the base font's encoded Latin, Greek or Cyrillic repertoire, the moment it is typed.
 
-Mechanism: calt only, text layer untouched. Each of the 82 ASCII +
-Czech letters gets one annotation twin (.echo): a composite of the
+Mechanism: calt only, text layer untouched. Each encoded Latin, Greek or Cyrillic letter gets one annotation twin (.echo): a composite of the
 plain letter plus its two scaled copies, with COLR/CPAL layers
 painting the copies blue-grey and pale blue-grey while the letter
 itself stays foreground ink. One calt lookup swaps every letter for
@@ -23,8 +22,7 @@ the word's full width (each small letter centred over its own
 letter), so it reads letterspaced rather than like naturally set
 small text; the second echo reaches about 1.2 em above the
 baseline, so tight line-height will clip it or collide with the
-line above — give it headroom; ä, ß and other unlisted letters do
-not echo.
+line above — give it headroom; unsupported letters do not echo.
 """
 
 import os as _os, sys as _sys
@@ -37,6 +35,8 @@ from fontTools.pens.transformPen import TransformPen
 from smartot_helpers import (add_glyph, composite, glyph_for, load,
                              rename, set_colr)
 
+from smartot_repertoire import cased_letters
+
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'
 LETTERS = LOWER + UPPER
@@ -47,6 +47,7 @@ PALETTE = [(0x6E, 0x7C, 0x9E, 0xFF), (0xB9, 0xC2, 0xD6, 0xFF)]
 
 def build_echo(base_path, out_path, family):
     f = load(base_path)
+    LETTERS = cased_letters(f)
     glyphset = f.getGlyphSet()
     layers = {}
     twins = {}

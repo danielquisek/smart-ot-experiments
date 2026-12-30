@@ -10,8 +10,7 @@ on is uniform ash grey. A full stop, question or exclamation mark
 relights the next sentence. It is position, not meaning: the font
 cannot tell a fire from a shopping list, so any sentence burns.
 
-Mechanism: calt + COLR/CPAL, text layer untouched. ASCII + Czech
-letters (82) are seeded to identical .seed twins and boundary
+Mechanism: calt + COLR/CPAL, text layer untouched. encoded Latin, Greek and Cyrillic letters are seeded to identical .seed twins and boundary
 characters (space, punctuation, quotes, brackets) get state twins
 that carry the next word's burn stage; one left-to-right scan then
 decides each letter from its neighbours: a seed behind a boundary
@@ -23,16 +22,15 @@ punctuation resets it to 0, apostrophes and hyphens keep it. COLR
 layers colour letters by stage and role and the sparks amber; where
 COLR is unsupported the sparks still show, in the text colour.
 
-Honest limits: only ASCII + Czech letters burn, and a digit or an
-unsupported letter (ä, ß) resets the sentence count; the last word
+Honest limits: only encoded Latin, Greek and Cyrillic letters burn, and a digit or an
+unsupported letter resets the sentence count; the last word
 of a text needs trailing punctuation for its final letter to glow
 (without it the letter is treated as a centre); apostrophes and
 hyphens split a word into two burning pieces ("don't" glows at d, n
 and t); one- and two-letter words are all ember, with no centre;
 the stage caps at the sixth word, so long sentences stay ash until
 the next full stop; a forced line break (and in some engines a soft
-wrap) relights the fire at the start of the next line. Size cost: 287 KB TTF / 89 KB WOFF2
-(base 336 KB).
+wrap) relights the fire at the start of the next line.
 """
 
 import os as _os, sys as _sys
@@ -42,6 +40,8 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 from smartot_helpers import add_glyph, composite, glyph_for, load, rename, set_colr
+
+from smartot_repertoire import cased_letters
 
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'
@@ -77,6 +77,7 @@ def spark_glyph(f, name, cx, top, stage):
 
 def build_burn(base_path, out_path, family):
     f = load(base_path)
+    LETTERS = cased_letters(f)
     plain = {c: glyph_for(f, c) for c in LETTERS + BOUNDARY}
     adv = {c: f["hmtx"][plain[c]][0] for c in plain}
     layers = {}

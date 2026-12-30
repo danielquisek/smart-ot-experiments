@@ -1,24 +1,8 @@
 #!/usr/bin/env python3
-"""SmartOT Autogroup: ungrouped digit strings display grouped.
+"""SmartOT autogroup: Type a long digit string like 1234567 and it displays grouped in threes, 1 234 567, while the text underneath stays raw. The font has exact contextual length patterns for 5–30 digits; group-start digits use wider, spaced twins.
 
-Digit strings of length 5-12 display grouping every 3 digits from the
-right (1234567 -> 1 234 567). Group-start digits use a twin with a
-thin-space gap built into its advance and outline offset, chosen by
-length-pattern calt rules. Text layer untouched: copy keeps the raw
-ungrouped digits. 4-digit and 13+-digit strings are left alone;
-fraction digits after . or , are not grouped.
-
-How: stage 1 marks non-first digits .cont (fraction digits .frac).
-Stage 2 classifies the first digit by lookahead count (longest rule
-first, so exact length wins): 5-12 digits -> .actF (active), else
-.first (inactive). Stage 3 propagates .act through the run. Stage 4
-classifies each active continuation digit by its exact remaining
-digit count (again longest-first): remaining % 3 == 2 -> .gap twin,
-otherwise .done twin.
-
-Honest limits: grouping applies to any 5-12 digit string, including
-IDs/phone numbers typed without spaces; a decimal comma/point ends
-the integer part, so "1234567,89" groups only before the comma.
+Limits: Only 5–30-digit ungrouped strings group, including IDs and phone numbers; shorter than 5 or longer than 30 and decimal fractions remain ungrouped.
+Text layer untouched.
 """
 import os
 
@@ -47,6 +31,7 @@ def build_autogroup(base_path, out_path, family):
         # gap twin: outline shifted right, advance grows by the gap
         name = f"{digits[d]}.gap"
         composite(f, name, [(digits[d], GAP, 0)], adv + GAP)
+        f["hmtx"][name] = (adv + GAP, f["hmtx"][digits[d]][1] + GAP)
         twins[(d, "gap")] = name
 
     def cls(name, glyphs):
@@ -93,8 +78,8 @@ def build_autogroup(base_path, out_path, family):
     fea += "    sub @frac @cont' lookup toFrac;\n  } FracMark;\n"
     # classify first digit by exact run length (longest lookahead first)
     fea += "  lookup ClassifyFirst {\n"
-    for r in range(12, -1, -1):  # r = digits after the first
-        lookup = "toActF" if 4 <= r <= 11 else "toFirst"
+    for r in range(30, -1, -1):  # r = digits after the first
+        lookup = "toActF" if 4 <= r <= 29 else "toFirst"
         pat = [f"@plain' lookup {lookup}"] + ["@cont"] * r
         fea += "    sub " + " ".join(pat) + ";\n"
     fea += "  } ClassifyFirst;\n"
@@ -103,7 +88,7 @@ def build_autogroup(base_path, out_path, family):
             "  } PropagateActive;\n")
     # gap before a digit whose remaining count is 2, 5, 8 (group start)
     fea += "  lookup GapMark {\n"
-    for r in range(10, -1, -1):  # r = digits after this one
+    for r in range(28, -1, -1):  # r = digits after this one
         lookup = "toGap" if r % 3 == 2 else "toDone"
         pat = [f"@act' lookup {lookup}"] + ["@act"] * r
         fea += "    sub " + " ".join(pat) + ";\n"

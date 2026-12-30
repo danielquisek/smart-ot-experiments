@@ -9,8 +9,7 @@ crystals. The frost caps at stage 7 (the eighth letter on) and the
 next word starts unfrozen. Sentence punctuation glued to a word
 frosts in colour with it, without spikes of its own.
 
-Mechanism: calt + COLR/CPAL, text layer untouched. ASCII + Czech
-letters (82) are seeded to identical .seed twins, then one
+Mechanism: calt + COLR/CPAL, text layer untouched. encoded Latin, Greek and Cyrillic letters are seeded to identical .seed twins, then one
 left-to-right scan propagates the position stage through glyph
 identity (a seed behind a stage-k letter becomes stage k+1, behind a
 boundary or at the start of a run stage 1). Each stage twin is a
@@ -20,13 +19,11 @@ so tall accents stay inside the ascent); COLR layers colour the
 letter by stage and the crystals ice blue. Where COLR is unsupported
 the spikes still show, in the text colour.
 
-Honest limits: only ASCII + Czech letters frost, so ä or ß stays
-plain and restarts the frost after it; apostrophes, hyphens and
+Honest limits: only encoded Latin, Greek and Cyrillic letters frost, so an unsupported glyph stays plain and restarts the frost; apostrophes, hyphens and
 digits are boundaries, so "don't" and "well-known" frost in two
 pieces; the frost caps at stage 7, so very long words level out
 fully frozen; closing quotes and brackets stay unfrosted; spikes sit
 on the letter's highest point, so on i and j they grow from the dot.
-Size cost: 288 KB TTF / 87 KB WOFF2 (base 336 KB).
 """
 
 import os as _os, sys as _sys
@@ -36,6 +33,8 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 from smartot_helpers import add_glyph, composite, glyph_for, load, rename, set_colr
+
+from smartot_repertoire import cased_letters
 
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'
@@ -81,6 +80,7 @@ def spike_glyph(f, name, cx, top, stage):
 
 def build_freeze(base_path, out_path, family):
     f = load(base_path)
+    LETTERS = cased_letters(f)
     plain = {c: glyph_for(f, c) for c in LETTERS + PUNCT}
     adv = {c: f["hmtx"][plain[c]][0] for c in plain}
     layers = {}

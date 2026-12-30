@@ -9,7 +9,7 @@ of one. A full stop (or ! / ?) calms everything back to upright, so
 "A breeze, then gusts bend the trees. Calm again, briefly."
 bends over, resets, and only stirs a little.
 
-Mechanism: calt only, text layer untouched. ASCII + Czech letters,
+Mechanism: calt only, text layer untouched. encoded Latin, Greek and Cyrillic letters,
 digits, space and . , ! ? ; : ' ’ - (102 characters) each get eight
 level twins (.w0-.w7) with the shear baked into decomposed outlines.
 One contextual lookup propagates the level rightwards through glyph
@@ -38,6 +38,8 @@ from fontTools.pens.transformPen import TransformPen
 
 from smartot_helpers import add_glyph, glyph_for, load, rename
 
+from smartot_repertoire import cased_letters
+
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'
 LETTERS = LOWER + UPPER
@@ -54,6 +56,8 @@ def shear(level):
 
 def build_wind(base_path, out_path, family):
     f = load(base_path)
+    LETTERS = cased_letters(f)
+    CHARSET = LETTERS + DIGITS + " " + PUNCT
     glyphset = f.getGlyphSet()
     twins = {}  # (char, level) -> twin name
     for ch in CHARSET:

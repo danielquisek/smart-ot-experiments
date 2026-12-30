@@ -12,21 +12,18 @@ word starts back on the baseline and tumbles down again. Sentence
 punctuation glued to a fallen word falls with it at the word's final
 stage ("eventually." lands low, full stop included).
 
-Mechanism: calt only, text layer untouched. ASCII + Czech letters
-(82) and . , ! ? ; : each get seven stage twins (.g1-.g7) with the
+Mechanism: calt only, text layer untouched. encoded Latin, Greek and Cyrillic letters and . , ! ? ; : each get seven stage twins (.g1-.g7) with the
 drop and shear baked into decomposed outlines; one contextual
 lookup propagates the stage rightwards through the contiguous
 letter run (the plain glyph is stage 0, so a letter after a plain
 letter becomes .g1, after .g1 becomes .g2, and so on).
 
-Honest limits: only ASCII + Czech letters fall, so a word with ä or
-ß restarts its fall after that letter; apostrophes and hyphens
+Honest limits: only encoded Latin, Greek and Cyrillic letters fall, so an unsupported glyph restarts the fall; apostrophes and hyphens
 reset, so "don't" and "well-known" tumble in two pieces; digits
 never fall and reset the word after them; the drop caps at stage 7,
 so very long words level out at the bottom instead of falling
 forever; closing quotes and brackets after a fallen word stay on
-the baseline. Size cost: 278 KB TTF / 92 KB WOFF2, +616 twin glyphs
-(net smaller than the 336 KB base: feature tables are rebuilt).
+the baseline.
 """
 
 import os as _os, sys as _sys
@@ -37,6 +34,8 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 
 from smartot_helpers import add_glyph, glyph_for, load, rename
+
+from smartot_repertoire import cased_letters
 
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'
@@ -57,6 +56,7 @@ def shear(stage):
 
 def build_gravity(base_path, out_path, family):
     f = load(base_path)
+    LETTERS = cased_letters(f)
     glyphset = f.getGlyphSet()
     twins = {}  # (char, stage) -> twin name, stage 1..7
     for ch in LETTERS + PUNCT:

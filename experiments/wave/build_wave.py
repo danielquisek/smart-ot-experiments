@@ -11,8 +11,8 @@ An exclamation mark raises the amplitude to x1.8 (offsets up to
 mark calms it back down. "Calm sea. Suddenly huge! Ride it home.
 Calm again." does exactly what it says.
 
-Mechanism: calt only, text layer untouched. ASCII + Czech letters,
-digits, space and common punctuation (111 characters) get phase
+Mechanism: calt only, text layer untouched. encoded Latin, Greek and Cyrillic letters,
+digits, space and common punctuation get phase
 twins with the y-offset baked in as composite glyphs: .w0-.w7 for
 the calm wave (the plain glyph is also phase 0, at the start of a
 run or after an unsupported glyph; .w0 makes calm phase 0 explicit
@@ -22,15 +22,14 @@ phase) rightwards: "!" twins switch the next character to the loud
 set, loud "." and "?" twins switch back, everything else advances
 the phase by one, wrapping 7 -> 0.
 
-Honest limits: only the 111 listed characters ride the wave, so any
-other glyph (ä, ß, emoji, a tab) resets phase and amplitude to calm
+Honest limits: only the supported alphabet, digits and punctuation ride the wave, so any
+other glyph (emoji, a tab) resets phase and amplitude to calm
 phase 0; the wave also restarts at line breaks and shaping-run
 boundaries, so wrapped lines do not continue each other's phase;
 amplitude is a two-step switch, not proportional to the number of
 exclamation marks ("!!!" is no higher than "!"); a closing quote
 after a loud full stop calms the wave before the quote, because
-the full stop hands back to the calm set. Size cost: 288 KB TTF / 90 KB WOFF2, +1776 twin glyphs
-(net smaller than the 336 KB base: feature tables are rebuilt).
+the full stop hands back to the calm set.
 """
 
 import os as _os, sys as _sys
@@ -39,6 +38,8 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
 from smartot_helpers import composite, glyph_for, load, rename
+
+from smartot_repertoire import cased_letters
 
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'
@@ -53,6 +54,8 @@ LOUD = [round(1.8 * y) for y in CALM]              # amplitude x1.8
 
 def build_wave(base_path, out_path, family):
     f = load(base_path)
+    LETTERS = cased_letters(f)
+    CHARSET = LETTERS + DIGITS + " " + PUNCT
     twins = {}  # (char, kind, phase) -> twin name; kind w=calm, L=loud
     for ch in CHARSET:
         g = glyph_for(f, ch)
@@ -62,10 +65,12 @@ def build_wave(base_path, out_path, family):
         for phase in range(PHASES):
             name = f"{g}.w{phase}"
             composite(f, name, [(g, 0, CALM[phase])], adv)
+            f["hmtx"][name] = f["hmtx"][g]
             twins[(ch, 'w', phase)] = name
         for phase in range(PHASES):
             name = f"{g}.L{phase}"
             composite(f, name, [(g, 0, LOUD[phase])], adv)
+            f["hmtx"][name] = f["hmtx"][g]
             twins[(ch, 'L', phase)] = name
 
     def cls(name, glyphs):

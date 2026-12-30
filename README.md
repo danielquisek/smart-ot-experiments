@@ -93,7 +93,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Data** | Amounts, currency and units colour with their sign; percents get a bar. | `Tržby -12,5 %, zisk 400 Kč, ztráta -400 Kč.` |
 | **Colour** | Web-safe rgb/#hex/cmyk or a lowercase colour name — English or Czech — recolours itself, conversions above. | `#336699  / rgb(255,0,153)  / červená` |
 | **Contrast** | Hex colour pairs show their WCAG contrast verdict and ratio above. | `#777777 on #FFFFFF #555/#FFF` |
-| **CSVChart** | label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens. | `Jan,10 Feb,40 Mar,70 May,100` |
+| **CSVChart** | label,number pairs grow columns above the numbers on a fixed 0–100 scale; proportional heights, colour buckets by tens. | `Jan,10 Feb,40 Mar,70 May,100` |
 | **DataPlot** | Closed integer expressions become inline bars, sparklines or percentage rings. Inspired by [Datatype](https://franktisellano.github.io/datatype/), independently built. | `bars[20,55,80] line[10,40,25] ring[73]` |
 | **PixelCanvas** | Draw an 8 × 8 image from 64 digits (four colours), with contextual glyphs rather than a pre-drawn image. | `pix[00033000/00333300/00333300/11033110/21111112/22211222/00233000/00033000]` |
 | **Turtle** | F/L/R commands propagate position and heading on a 7×7 grid, drawing one continuous path entirely in glyphs. | `turtle[FFLFRF]` |

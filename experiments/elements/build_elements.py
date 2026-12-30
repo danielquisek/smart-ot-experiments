@@ -1,45 +1,14 @@
 #!/usr/bin/env python3
-"""SmartOT Elements: chemical element symbols coloured by group, with
-the atomic number small above the symbol (calt + COLR).
+"""SmartOT elements: Type a chemical formula like La2O3 or NaCl. All 118 element symbols are matched case-sensitively and chained through formulas. The atomic number appears above, and formula digits become lowered. Broad conventional group colours include lanthanides and actinides; uncertain superheavy classifications stay neutral.
 
-39 symbols, coloured by group:
-  alkali metal      Li Na K
-  alkaline earth    Be Mg Ca Ba
-  transition metal  Ti Cr Mn Fe Co Ni Cu Zn Ag W Pt Au Hg
-  post-transition   Al Sn Pb
-  metalloid         B Si
-  nonmetal          H C N O P S
-  halogen           F Cl Br I
-  noble gas         He Ne Ar
-  actinide          U
-Formulas parse left to right: H2O, NaCl, C6H12O6, CaCO3. A digit after
-a symbol drops to subscript height and greys. The atomic number sits
-above the symbol in small grey digits. Text layer untouched.
-
-How: run-internal alphanumerics are pre-marked .cont, so a symbol can
-only start at a word-initial capital, after a completed symbol, after
-a formula digit, or after a plain coefficient digit (2H2). The first
-letter is tagged by lookahead: a two-letter symbol must not be
-followed by a lowercase letter (He in hello, Ca in Carbon stay ink --
-the guard converts the first letter to a dead variant), and a
-one-letter symbol likewise. Boundary, formula digit, a following
-capital (next symbol) and end-of-string accept. One left-to-right
-calt lookup propagates: second letter, subscript digits, next symbol.
-
-Limits: only the 39 symbols above; others (Xe, Ra, In, As) stay ink
-and break a formula chain. Symbols are case-sensitive, so h2o and
-NACL stay ink, and common words that are symbols colour as elements
-(He, Be, I, U, No is safe -- nobelium is not in the list). All-caps
-words can colour partially (NASA colours the N). Whether the capital
-after a symbol really starts a valid symbol is not checked (NaXy
-colours the Na). Charges and states stay ink (Na+, Ca2+ colour the
-symbol and subscript digit only). The number above may collide with
-the line above at tight leading.
+Limits: All 118 modern symbols in exact case. Formula syntax is a scoped symbol/digit chain, not chemical validation: familiar words such as He or Be can match, and some uppercase acronyms can partially colour.
+Text layer untouched.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from smartot_numeric_geometry import fix_annotation_lsbs
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 
@@ -57,6 +26,8 @@ GROUPS = {
     "halogen": (0xE0, 0x6A, 0x00, 0xFF),     # orange
     "noble": (0xC2, 0x18, 0x7A, 0xFF),       # magenta
     "actinide": (0x8D, 0x3B, 0x12, 0xFF),    # rust
+    "lanthanide": (0x56,0x68,0xA6,0xFF),
+    "uncertain": (0x68,0x68,0x68,0xFF),
 }
 GREY = (0x37, 0x47, 0x4F, 0xFF)  # atomic number + subscript digits
 PALETTE = list(GROUPS.values()) + [GREY]
@@ -64,23 +35,126 @@ GREY_IDX = len(PALETTE) - 1
 GROUP_IDX = {g: i for i, g in enumerate(GROUPS)}
 
 # symbol -> (atomic number, group)
+# All 118 symbols and atomic numbers; broad conventional categories.
 ELEMENTS = {
-    "H": (1, "nonmetal"), "He": (2, "noble"), "Li": (3, "alkali"),
-    "Be": (4, "alkaline"), "B": (5, "metalloid"), "C": (6, "nonmetal"),
-    "N": (7, "nonmetal"), "O": (8, "nonmetal"), "F": (9, "halogen"),
-    "Ne": (10, "noble"), "Na": (11, "alkali"), "Mg": (12, "alkaline"),
-    "Al": (13, "post"), "Si": (14, "metalloid"), "P": (15, "nonmetal"),
-    "S": (16, "nonmetal"), "Cl": (17, "halogen"), "Ar": (18, "noble"),
-    "K": (19, "alkali"), "Ca": (20, "alkaline"), "Ti": (22, "transition"),
-    "Cr": (24, "transition"), "Mn": (25, "transition"),
-    "Fe": (26, "transition"), "Co": (27, "transition"),
-    "Ni": (28, "transition"), "Cu": (29, "transition"),
-    "Zn": (30, "transition"), "Br": (35, "halogen"),
-    "Ag": (47, "transition"), "Sn": (50, "post"), "I": (53, "halogen"),
-    "Ba": (56, "alkaline"), "Pt": (78, "transition"),
-    "Au": (79, "transition"), "Hg": (80, "transition"),
-    "Pb": (82, "post"), "U": (92, "actinide"),
-    "W": (74, "transition"),
+    'H': (1, 'nonmetal'),
+    'He': (2, 'noble'),
+    'Li': (3, 'alkali'),
+    'Be': (4, 'alkaline'),
+    'B': (5, 'metalloid'),
+    'C': (6, 'nonmetal'),
+    'N': (7, 'nonmetal'),
+    'O': (8, 'nonmetal'),
+    'F': (9, 'halogen'),
+    'Ne': (10, 'noble'),
+    'Na': (11, 'alkali'),
+    'Mg': (12, 'alkaline'),
+    'Al': (13, 'post'),
+    'Si': (14, 'metalloid'),
+    'P': (15, 'nonmetal'),
+    'S': (16, 'nonmetal'),
+    'Cl': (17, 'halogen'),
+    'Ar': (18, 'noble'),
+    'K': (19, 'alkali'),
+    'Ca': (20, 'alkaline'),
+    'Sc': (21, 'transition'),
+    'Ti': (22, 'transition'),
+    'V': (23, 'transition'),
+    'Cr': (24, 'transition'),
+    'Mn': (25, 'transition'),
+    'Fe': (26, 'transition'),
+    'Co': (27, 'transition'),
+    'Ni': (28, 'transition'),
+    'Cu': (29, 'transition'),
+    'Zn': (30, 'transition'),
+    'Ga': (31, 'post'),
+    'Ge': (32, 'metalloid'),
+    'As': (33, 'metalloid'),
+    'Se': (34, 'nonmetal'),
+    'Br': (35, 'halogen'),
+    'Kr': (36, 'noble'),
+    'Rb': (37, 'alkali'),
+    'Sr': (38, 'alkaline'),
+    'Y': (39, 'transition'),
+    'Zr': (40, 'transition'),
+    'Nb': (41, 'transition'),
+    'Mo': (42, 'transition'),
+    'Tc': (43, 'transition'),
+    'Ru': (44, 'transition'),
+    'Rh': (45, 'transition'),
+    'Pd': (46, 'transition'),
+    'Ag': (47, 'transition'),
+    'Cd': (48, 'transition'),
+    'In': (49, 'post'),
+    'Sn': (50, 'post'),
+    'Sb': (51, 'metalloid'),
+    'Te': (52, 'metalloid'),
+    'I': (53, 'halogen'),
+    'Xe': (54, 'noble'),
+    'Cs': (55, 'alkali'),
+    'Ba': (56, 'alkaline'),
+    'La': (57, 'lanthanide'),
+    'Ce': (58, 'lanthanide'),
+    'Pr': (59, 'lanthanide'),
+    'Nd': (60, 'lanthanide'),
+    'Pm': (61, 'lanthanide'),
+    'Sm': (62, 'lanthanide'),
+    'Eu': (63, 'lanthanide'),
+    'Gd': (64, 'lanthanide'),
+    'Tb': (65, 'lanthanide'),
+    'Dy': (66, 'lanthanide'),
+    'Ho': (67, 'lanthanide'),
+    'Er': (68, 'lanthanide'),
+    'Tm': (69, 'lanthanide'),
+    'Yb': (70, 'lanthanide'),
+    'Lu': (71, 'lanthanide'),
+    'Hf': (72, 'transition'),
+    'Ta': (73, 'transition'),
+    'W': (74, 'transition'),
+    'Re': (75, 'transition'),
+    'Os': (76, 'transition'),
+    'Ir': (77, 'transition'),
+    'Pt': (78, 'transition'),
+    'Au': (79, 'transition'),
+    'Hg': (80, 'transition'),
+    'Tl': (81, 'post'),
+    'Pb': (82, 'post'),
+    'Bi': (83, 'post'),
+    'Po': (84, 'post'),
+    'At': (85, 'halogen'),
+    'Rn': (86, 'noble'),
+    'Fr': (87, 'alkali'),
+    'Ra': (88, 'alkaline'),
+    'Ac': (89, 'actinide'),
+    'Th': (90, 'actinide'),
+    'Pa': (91, 'actinide'),
+    'U': (92, 'actinide'),
+    'Np': (93, 'actinide'),
+    'Pu': (94, 'actinide'),
+    'Am': (95, 'actinide'),
+    'Cm': (96, 'actinide'),
+    'Bk': (97, 'actinide'),
+    'Cf': (98, 'actinide'),
+    'Es': (99, 'actinide'),
+    'Fm': (100, 'actinide'),
+    'Md': (101, 'actinide'),
+    'No': (102, 'actinide'),
+    'Lr': (103, 'actinide'),
+    'Rf': (104, 'transition'),
+    'Db': (105, 'transition'),
+    'Sg': (106, 'transition'),
+    'Bh': (107, 'transition'),
+    'Hs': (108, 'transition'),
+    'Mt': (109, 'uncertain'),
+    'Ds': (110, 'uncertain'),
+    'Rg': (111, 'uncertain'),
+    'Cn': (112, 'uncertain'),
+    'Nh': (113, 'uncertain'),
+    'Fl': (114, 'uncertain'),
+    'Mc': (115, 'uncertain'),
+    'Lv': (116, 'uncertain'),
+    'Ts': (117, 'uncertain'),
+    'Og': (118, 'uncertain'),
 }
 DIGITS = "0123456789"
 LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -254,6 +328,7 @@ def build_elements(base_path, out_path, family):
             "} calt;\n")
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, PALETTE)
+    fix_annotation_lsbs(f)
     rename(f, family)
     f.save(out_path)
     return out_path
