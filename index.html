@@ -608,6 +608,23 @@ const EXPERIMENTS = [
   ]
  },
  {
+  "slug": "circuit",
+  "name": "Circuit",
+  "group": "Math & computation",
+  "tech": "Colour",
+  "desc": "Boolean logic gates drawn as live schematics: high signals use solid teal wires, low signals broken grey wires, and each pin shows its binary value.",
+  "how": "Type AND(1,0), OR(0,1), XOR(1,1), NAND(1,1), NOR(0,0), XNOR(1,1), or NOT(0). The font renders a gate and computes its output from the inputs. Chain gates without spaces: AND(1,0)>NOT()>OR(1) feeds the initial 0 to NOT, then the resulting 1 to OR together with its explicit input 1. Each stage reads the binary state of the preceding glyph through contextual GSUB, so changing an earlier input updates subsequent gates. No whole-circuit dictionary or host-side parser.",
+  "limits": "Uppercase exact gate names, ASCII 0/1 operands, commas and parentheses; no internal spaces. Standalone NOT takes one input, other gates take two. Chained NOT() takes no explicit input; all other chained stages take one input and use the prior output as the first pin. Only a contiguous linear chain inside one shaping run is supported; no branches, feedback, variables or nested expressions. Malformed tokens remain literal, and a valid earlier call or stage can still render. Colour is optional: pin numbers and broken/solid wire patterns remain in monochrome.",
+  "sample": "AND(1,0) XOR(1,1) NOT(0)\nAND(1,0)>NOT()>OR(1)",
+  "keywords": "boolean logic gates circuit AND OR XOR NAND NOR XNOR NOT state transducer computing schematic logic signal",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "COLR v0"
+  ]
+ },
+ {
   "slug": "math",
   "name": "Math",
   "group": "Math & computation",

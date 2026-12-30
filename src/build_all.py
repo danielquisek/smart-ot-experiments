@@ -24,6 +24,7 @@ EXPERIMENTS = [
     ("verbs", "Verbs"),
     ("minimal", "Minimal"),
     ("translate", "Translate"),
+    ("circuit", "Circuit"),
     ("math", "Math"),
     ("carry", "Carry"),
     ("equation", "Equation"),

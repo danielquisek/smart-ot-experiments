@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (159)
+## Experiments (160)
 
 Stretching the technology: interpreters, automata, physics and materials in a font.
 
@@ -68,6 +68,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 
 | Experiment | What it does | Try typing |
 |---|---|---|
+| **Circuit** | Live Boolean gate schematics with numbered high/low pins; a chain propagates output state to the next gate in GSUB. | `AND(1,0)>NOT()>OR(1)` |
 | **Math** | Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column. Exact division checks divisors 1–12 and quotients 0–12. | `1508 x 9 = 13572` |
 | **Carry** | Add two equal-width 1–5 digit operands: answer drawn beneath the second operand, outgoing carry marked above each column. | `add[7382+4956]` |
 | **Equation** | Inline scripts, radicals with extending rules and genuinely stacked, GPOS-anchored fractions. | `x^2 + a_1; sqrt(x^2+y^2); frac(a+b,c+d)` |

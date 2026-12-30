@@ -16,7 +16,7 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[1]
 CATEGORIES = {
     "Expressive type": "Gravity Wave Erosion Melt Freeze Burn Sprout Wind Echo Buoyancy Bounce Emphasis HeadingOptical QuoteSlant WhisperShout Urgency Volume Formality QuestionDoubt ReadingLevel Era PathWriter",
-    "Math & computation": "Math Ratio FracDec BaseConv Variables Spreadsheet Life Brainfuck Sort Quine Carry Equation",
+    "Math & computation": "Math Ratio FracDec BaseConv Variables Spreadsheet Life Brainfuck Sort Quine Carry Equation Circuit",
     "Data & graphics": "Chart Spark Area PercentBar CSVChart DataPlot Data Colour Contrast HashIdenticon Turtle PixelCanvas",
     "Typography & font technology": "Kern Ligature Guides Anatomy FeatureExplorer AxisDemo SelfSpecimen ZWJ Gradients AnimatedSVG VariableCOLR ModeSwitch",
     "Games & puzzles": "FEN Chess Sudoku Wordle TicTacToe Snake Mastermind Minesweeper ConnectFour Battleship LightsOut CapitalQuiz FlagQuiz Hangman Maze",
@@ -30,8 +30,8 @@ CATEGORIES = {
 }
 CATEGORY_NAMES = [name for members in CATEGORIES.values() for name in members.split()]
 COUNTS = Counter(CATEGORY_NAMES)
-if any(n != 1 for n in COUNTS.values()) or len(COUNTS) != 159:
-    raise ValueError(f"Taxonomy requires 159 distinct names; got {COUNTS}")
+if any(n != 1 for n in COUNTS.values()) or len(COUNTS) != 160:
+    raise ValueError(f"Taxonomy requires 160 distinct names; got {COUNTS}")
 CATEGORY = {name: group for group, members in CATEGORIES.items() for name in members.split()}
 
 # Reviewed behaviors, not inferred merely from the presence of GSUB/GPOS.
@@ -42,7 +42,7 @@ STATEFUL = set("""Autogroup AxisDemo Barcode Bounce Brainfuck Burn CapitalQuiz C
  Magnitude MagnitudeWeight Markdown Mastermind Math Medical Melt Minesweeper PWStrength
  Redact Rounder SemVer SigFigs Snake Stego Syntax TemperatureWeight TicTacToe
  Volume Wave WhisperShout Wind Battleship LightsOut Carry Equation
- Turtle PixelCanvas Nested PathWriter""".split())
+ Turtle PixelCanvas Nested PathWriter Circuit""".split())
 # Deliberate advances, geometry/offsets or positioning demonstrations.
 POSITIONING = set("""Spacing Kern Ligature Guides Tracing Autogroup Rounder Gravity Wave
  Melt Wind Echo Buoyancy Bounce HeadingOptical QuoteSlant CodeMono ReadingLevel
@@ -52,7 +52,7 @@ OUTLINES = set("""Tracing WordShape Mask Redact Chess Morse Braille
  Gravity Wave Melt Freeze Sprout Wind Buoyancy Bounce Erosion
  FeatureExplorer SelfSpecimen ZWJ AxisDemo ModeSwitch PathWriter""".split())
 ANNOTATIONS = set("""Morse Braille Guides Kern Ligature Rounder Carry
- Equation PathWriter Turtle PixelCanvas Nested""".split())
+ Equation PathWriter Turtle PixelCanvas Nested Circuit""".split())
 CUSTOM_GPOS = {"Equation", "PathWriter"}
 TECH_ORDER = (
     "Contextual (calt)", "State machines", "Annotation", "Positioning",
