@@ -183,6 +183,12 @@ body:not(.detail) #detail,body:not(.detail) .pager{display:none!important}
 .home-sample{display:block;font-size:32px;line-height:1.7;white-space:pre-wrap;overflow-wrap:break-word;background:var(--surface-2);border-radius:var(--radius-m);padding:56px 24px 24px}
 footer{max-width:1280px;margin:auto;padding:32px 24px 48px;color:var(--ink-3);font-size:13px;line-height:1.7;display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
 .home-sample a,#editor a{color:inherit;text-decoration:none;pointer-events:none}
+.home-sample{cursor:text;outline:none}
+.home-sample:focus{box-shadow:inset 0 0 0 2px var(--ink-3)}
+.home-limits-btn{border:0;background:none;color:var(--ink-3);font-size:13px;font-family:inherit;cursor:pointer;padding:8px;margin-top:8px;border-radius:var(--pill)}
+.home-limits-btn:hover{color:var(--ink);background:var(--surface-2)}
+.home-limits-btn svg{width:14px;height:14px;vertical-align:-2px}
+.home-limits{color:var(--ink-3);font-size:13px;line-height:1.5;padding:0 8px 8px;max-width:560px}
 </style>
 </head>
 <body x-apple-data-detectors="false">
@@ -1190,6 +1196,9 @@ function renderHome(){
     const sampleWrap = document.createElement("span"); sampleWrap.className = "home-sample-wrap";
     const sample = document.createElement("span"); sample.className = "home-sample";
     sample.textContent = e.sample.replace(/\s+$/, "") + " "; sample.dataset.font = "SmartOT-" + e.name;
+    sample.contentEditable = "true"; sample.spellcheck = false;
+    sample.setAttribute("aria-label", "Try " + e.name + " here");
+    sample.onclick = ev => ev.stopPropagation();
     if (e.sample.length > 30) sample.style.fontSize = "20px";
     else if (e.sample.length > 16) sample.style.fontSize = "24px";
     const toggle = document.createElement("label"); toggle.className = "switch home-toggle";
@@ -1201,7 +1210,14 @@ function renderHome(){
     toggle.onclick = ev => ev.stopPropagation();
     sampleWrap.append(sample, toggle);
     b.append(name, desc, sampleWrap);
-    b.onclick = () => { select(e); window.scrollTo({top:0}); };
+    if (e.limits){
+      const lb = document.createElement("button"); lb.type = "button"; lb.className = "home-limits-btn";
+      lb.innerHTML = '<i data-lucide="alert-triangle"></i> Limitations';
+      const lp = document.createElement("div"); lp.className = "home-limits"; lp.textContent = e.limits; lp.hidden = true;
+      lb.onclick = ev => { ev.stopPropagation(); lp.hidden = !lp.hidden; };
+      b.append(lb, lp);
+    }
+    name.onclick = desc.onclick = () => { select(e); window.scrollTo({top:0}); };
     home.appendChild(b);
   }
   const io = new IntersectionObserver(entries => {
@@ -1416,6 +1432,7 @@ $("prevExp").onclick = () => step(-1);
 $("nextExp").onclick = () => step(1);
 renderChips();
 renderHome();
+if (window.lucide) lucide.createIcons();
 const fromHash = EXPERIMENTS.find(e => e.slug === location.hash.slice(1));
 if (fromHash) select(fromHash); else { current = EXPERIMENTS[0]; renderList(); }
 </script>
