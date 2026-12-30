@@ -112,6 +112,10 @@ pre code{background:none;padding:0}
 img.proof{max-width:100%;border-radius:var(--radius-m);background:#fff}
 #pagerName.slide-next{animation:name-next .3s ease}
 #pagerName.slide-prev{animation:name-prev .3s ease}
+main.page-next{animation:page-next .32s ease}
+main.page-prev{animation:page-prev .32s ease}
+@keyframes page-next{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes page-prev{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 @keyframes name-next{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 @keyframes name-prev{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 #pagerName{border:0;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:8px;width:auto;height:auto;border-radius:var(--pill);min-width:7ch;text-align:center}
@@ -2148,6 +2152,11 @@ function select(e, push = true){
     pn.classList.add(window.__pagerDir < 0 ? "slide-prev" : "slide-next");
   }
   pn.textContent = e.name;
+  const mainEl = document.querySelector("main");
+  if (mainEl && document.body.classList.contains("detail")){
+    mainEl.classList.remove("page-next","page-prev"); void mainEl.offsetWidth;
+    mainEl.classList.add(window.__pagerDir < 0 ? "page-prev" : "page-next");
+  }
   if (oldW){
     pager.style.width = oldW + "px";
     requestAnimationFrame(() => {
