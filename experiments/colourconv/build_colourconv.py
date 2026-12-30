@@ -111,6 +111,9 @@ def build(base_path,out_path,family):
     for rgb in rgbs:
         for g in typed_glyphs: twin(g,rgb)
     fea=""
+    guard = [glyph_for(f, c) for c in
+             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    fea += "@guard = [" + " ".join(sorted({g for g in guard if g})) + "];\n"
     for rgb in rgbs:
         firsts=[variants[t] for t in variants if entry_rgb[t]==rgb]
         fea+=f"@first_{pal(rgb)} = [{' '.join(firsts)}];\n"
@@ -120,6 +123,11 @@ def build(base_path,out_path,family):
     items=sorted(variants.items(),key=lambda kv:-len(kv[0]))
     for ci in range(0,len(items),150):
         fea+=f"  lookup First{ci//150} {{\n"
+        for typed,name in items[ci:ci+150]:
+            glyphs=[glyph_for(f,ch) for ch in typed]
+            if any(g is None for g in glyphs): continue
+            rest=" ".join(glyphs[1:])
+            fea+=f"    ignore sub @guard {glyphs[0]}' {rest} [{bclass}];\n"
         for typed,name in items[ci:ci+150]:
             glyphs=[glyph_for(f,ch) for ch in typed]
             if any(g is None for g in glyphs): continue

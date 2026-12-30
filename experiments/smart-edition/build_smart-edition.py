@@ -49,6 +49,7 @@ def build_smart(base_path, out_path, family):
     nbsp = glyph_for(f, "\u00a0")
     space_adv = f["hmtx"][space][0]
     hyphen, endash = glyph_for(f, "-"), glyph_for(f, "–")
+    uminus = glyph_for(f, "\u2212")
     percent, comma, period = (glyph_for(f, c) for c in "%,.")
     layers = {}
 
@@ -103,7 +104,7 @@ def build_smart(base_path, out_path, family):
         warn_twin(k_glyph)
 
     # ================= Data glyphs (from build_data) =================
-    neg_sources = [g for g in [hyphen, endash] + digits + [comma, period] if g]
+    neg_sources = [g for g in [hyphen, uminus, endash] + digits + [comma, period] if g]
     for g in neg_sources:
         twin(g, "neg", I_RED)
     for g in digits:
@@ -119,7 +120,7 @@ def build_smart(base_path, out_path, family):
         composite(f, "percent.neg", [(percent, 0, 0), ("percent.bar", 0, 0)], adv)
         layers["percent.neg"] = [(percent, I_RED), ("percent.bar", I_RED)]
     # protected minus/dash (ranges, compounds) render normally
-    for g in (hyphen, endash):
+    for g in (hyphen, uminus, endash):
         composite(f, f"{g}.safe", [(g, 0, 0)], f["hmtx"][g][0])
     # endash.safe can still turn red inside a negative range (-3–5)
     layers[f"{endash}.neg"] = [(endash, I_RED)]
@@ -209,6 +210,8 @@ def build_smart(base_path, out_path, family):
             f"  sub @digits {hyphen}' by {hyphen}.safe;\n"
             f"  sub @lettersP {hyphen}' by {hyphen}.safe;\n"
             f"  sub @digits {endash}' by {endash}.safe;\n"
+            f"  sub @digits {uminus}' by {uminus}.safe;\n"
+            f"  sub @lettersP {uminus}' by {uminus}.safe;\n"
             f"  sub @lettersP {endash}' by {endash}.safe;\n"
             "} protectMinus;\n")
 
@@ -242,15 +245,15 @@ def build_smart(base_path, out_path, family):
     data_rules = []
     # negative sign (unprotected hyphen/en dash) + digit or currency symbol
     data_rules.append(
-        f"  sub [{hyphen} {endash}]' lookup toNeg @digits' lookup toNeg;\n")
+        f"  sub [{hyphen} {uminus} {endash}]' lookup toNeg @digits' lookup toNeg;\n")
     symbol_seqs = [s for s in unit_seqs if len(s) == 1
                    and s[0] in [glyph_for(f, c) for c in "€$£"]]
     for seq in symbol_seqs:
         data_rules.append(
-            f"  sub [{hyphen} {endash}]' lookup toNeg {seq[0]}' "
+            f"  sub [{hyphen} {uminus} {endash}]' lookup toNeg {seq[0]}' "
             f"lookup toNegUnit @digits' lookup toNeg;\n")
         data_rules.append(
-            f"  sub [{hyphen} {endash}]' lookup toNeg {seq[0]}' "
+            f"  sub [{hyphen} {uminus} {endash}]' lookup toNeg {seq[0]}' "
             f"lookup toNegUnit @sep @digits;\n")
     # red propagation through digits/separators/thousands spaces/ranges
     data_rules.append("  sub @negg @digits' lookup toNeg;\n")

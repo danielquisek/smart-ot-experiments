@@ -150,9 +150,10 @@ def build(base_path, out_path, family):
     letters = [glyph_for(f, c) for c in
                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
                "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"]
-    lclass = " ".join(sorted({g for g in letters if g}))
+    digits = [glyph_for(f, c) for c in "0123456789"]
+    lclass = " ".join(sorted({g for g in letters + digits if g}))
     fea = "feature calt {\n"
-    # never trigger mid-word (NaCl, cafe-style endings, xFe)
+    # never trigger mid-word or after a digit (NaCl, xFe, H2O, 2Fe)
     for symbol in variants:
         rest = " ".join(glyph_for(f, ch) for ch in symbol[1:])
         fea += f"  ignore sub [{lclass}] {glyph_for(f, symbol[0])}' {rest} [{bclass}];\n"

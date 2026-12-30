@@ -16,10 +16,11 @@ first digit is classified by lookahead digit count / grouped shape
 (longest first), then the weight propagates through .cont digits,
 including across a space into a following group of 3+ digits.
 
-Honest limits: a 3+-digit number after a bold number separated by a
-space is read as a thousands group and inherits the weight
-("12500 300" all semibold); grouped patterns match by prefix, so
-"12 5000" also bolds as thousands; decimals bold only the integer
+Honest limits: a lone "42 850" is read as one grouped thousands
+number (that is what Czech grouping looks like); but a list where
+another number follows ("42 850 12500") classifies each number on its
+own, and independent bold numbers never infect their neighbours.
+Decimals bold only the integer
 part; comma is a decimal separator, not a thousands separator; 13+
 digit numbers stay wght 800. Size cost: 223 KB TTF / 79 KB WOFF2, +40 twin glyphs (net smaller than base: feature tables are rebuilt) (base 336 KB).
 """
@@ -147,7 +148,12 @@ def build_magnitude_weight(base_path, out_path, family):
     seps = [glyph_for(f, c) for c in ".,"]
     w600 = add_axis_twins(f, base_path, "w600", wght=600, chars=DIGITS)
     w800 = add_axis_twins(f, base_path, "w800", wght=800, chars=DIGITS)
-    tiers = [("w600", w600), ("w800", w800)]
+    # grouped-number state twins: same outlines, distinct glyphs, so weight
+    # propagates across spaces only inside a classified grouped number,
+    # never from an independent bold number into the next list item
+    gw600 = add_axis_twins(f, base_path, "gw600", wght=600, chars=DIGITS)
+    gw800 = add_axis_twins(f, base_path, "gw800", wght=800, chars=DIGITS)
+    tiers = [("w600", w600), ("w800", w800), ("gw600", gw600), ("gw800", gw800)]
     twins = {}
     for d in range(10):
         adv = f["hmtx"][digits[d]][0]
@@ -182,19 +188,33 @@ def build_magnitude_weight(base_path, out_path, family):
     for sep in seps:
         fea += f"    sub @plainCont {sep} @plain' lookup toFrac;\n"
     fea += "    sub @frac @cont' lookup toFrac;\n  } FracMark;\n"
-    # stage 1c: first digit of a space-separated group becomes .cont
-    fea += ("  lookup GroupCont {\n"
-            f"    sub @plainCont {space} @plain' lookup toCont;\n"
-            "  } GroupCont;\n")
-    # stage 2: classify the first digit (grouped shapes, then counts)
-    fea += "  lookup Classify {\n"
-    for suffix, extra in (("w800", 2), ("w600", 1)):
+    # stage 2: classify the first digit of each run. Grouped shapes first
+    # (head 1-3 digits + exact 3-digit groups), longest tier first in its
+    # own lookup so ignore rules for a shorter tier cannot block a longer
+    # match. A grouped candidate is ignored when another number follows
+    # (a list like "42 850 12500" is not one grouped number), when a group
+    # runs long ("12 5000"), or when it starts right after another number
+    # (it is a group of that number, not a head). Then plain run length.
+    for suffix, extra in (("gw800", 3), ("gw800", 2), ("gw600", 1)):
+        fea += f"  lookup Classify{suffix}{extra} {{\n"
+        pats = []
         for first_group in (3, 2, 1):
             pat = [f"@plain' lookup to_{suffix}"]
             pat += ["@cont"] * (first_group - 1)
             for _ in range(extra):
-                pat += [space] + ["@cont"] * 3
+                pat += [space, "@plain", "@cont", "@cont"]
+            pats.append(pat)
+        for pat in pats:
+            plain_pat = [tok.split(" lookup")[0] for tok in pat]
+            fea += "    ignore sub " + " ".join(plain_pat) + f" {space} @plain;\n"
+            fea += "    ignore sub " + " ".join(plain_pat) + " @cont;\n"
+            for pre in ("@plainCont", "@gw600", "@gw800"):
+                fea += (f"    ignore sub {pre} {space} "
+                        + " ".join(plain_pat) + ";\n")
+        for pat in pats:
             fea += "    sub " + " ".join(pat) + ";\n"
+        fea += f"  }} Classify{suffix}{extra};\n"
+    fea += "  lookup Classify {\n"
     for r in range(11, 2, -1):  # r = digits after the first
         suffix = "w800" if r >= 6 else "w600"
         pat = [f"@plain' lookup to_{suffix}"] + ["@cont"] * r
@@ -204,7 +224,8 @@ def build_magnitude_weight(base_path, out_path, family):
     fea += "  lookup Propagate {\n"
     for suffix, _tw in tiers:
         fea += f"    sub @{suffix} @cont' lookup to_{suffix};\n"
-        fea += (f"    sub @{suffix} {space} @cont' lookup to_{suffix} "
+    for suffix in ("gw600", "gw800"):
+        fea += (f"    sub @{suffix} {space} @plain' lookup to_{suffix} "
                 f"@cont @cont;\n")
     fea += "  } Propagate;\n"
     fea += "} calt;\n"

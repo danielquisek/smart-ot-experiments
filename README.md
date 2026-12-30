@@ -41,8 +41,8 @@ substitution still happens, colour flagging disappears.
 |---|---|---|
 | **Phonics** | Grapheme teams (sh, ch, ee, oa, dž, ou) coloured as units; silent e pale. | `Sheep in the shop, cheese on toast.` |
 | **Vowels** | Montessori colouring: vowels blue, consonants ink. | `Máma má mísu a táta pije čaj.` |
-| **Capitals** | Lowercase sentence start flagged, sentence-end punctuation green, stray capitals pale. | `šel domů. pak spal! Šel do Prahy.` |
-| **Tracing** | Grey letters with dotted stroke paths and green start dots for handwriting practice. | `mama, táta, babička` |
+| **Capitals** | Lowercase sentence start flagged, sentence-end punctuation green, stray capitals pale. | `Šel domů. pak spal! Šel do Prahy.` |
+| **Tracing** | Lowercase a–z dotted stroke paths with green start dots; capitals/diacritics grey. | `mama, táta, babička` |
 | **WordShape** | Ascenders blue, descenders orange, x-height ink — the sky/grass/ground model. | `The quick brown fox jumps over the lazy dog.` |
 | **Rhyme** | Rhyme-capable word endings highlighted orange. | `night light bright, day way stay` |
 | **Spacing** | Beginner spacing: word space ×2.2, wider sentence punctuation. | `The cat sat. Then it ran.` |
@@ -54,12 +54,12 @@ substitution still happens, colour flagging disappears.
 | Experiment | What it does | Try typing |
 |---|---|---|
 | **FalseFriends** | English words that betray Czech speakers flag red. | `Actually, the chef bought fabric.` |
-| **Gender** | German articles coloured by gender: der blue, die red, das green. | `Der Mann und die Frau sehen das Kind.` |
+| **Gender** | German articles coloured by gender: der blue, die red, das green (fixed per form). | `Der Mann und die Frau sehen das Kind.` |
 | **Cases** | Czech preposition and following word ending coloured by case. | `Jdu s Petrem a s ženou domů.` |
 | **Stress** | Stressed syllable of common English words turns blue. | `Photograph, photography, banana.` |
 | **Pronounce** | Czech-style respelling above tricky English words. | `Though, through, enough, island.` |
 | **Cognates** | English–Czech look-alike words glow green. | `Hotel, radio, telephone, taxi.` |
-| **Verbs** | Irregular verb forms orange; regular -ed coloured by sound. | `walked, played, wanted, needed.` |
+| **Verbs** | Listed irregular verb forms orange; listed regular -ed coloured by sound. | `went, saw, walked, wanted.` |
 | **Minimal** | Minimal pairs: short i orange, long ee/ea blue (ship/sheep). | `ship / sheep    sit / seat` |
 | **Translate** | Czech translation appears above the English word. | `hello world cat dog house` |
 
@@ -71,13 +71,13 @@ substitution still happens, colour flagging disappears.
 
 | Experiment | What it does | Try typing |
 |---|---|---|
-| **Math** | Result after = is red, green when correct. | `7 + 5 = 12    7 + 5 = 13` |
+| **Math** | Guess the result after =: red while wrong, green when correct. | `7 + 5 =` |
 | **Rounder** | Second decimal coloured by rounding direction, later digits pale. | `3.14159  2.71828  1.005` |
-| **Magnitude** | Numbers coloured by magnitude: thousands blue, millions purple, billions red. | `42  12500  12500000  3400000000` |
+| **Magnitude** | Numbers coloured by digit count: thousands blue, millions purple, billions red. | `42  12500  12500000  3400000000` |
 | **Autogroup** | Long digit strings display grouped in threes; text stays raw. | `1234567  123456789012` |
-| **SigFigs** | Only three significant figures stay ink; the rest go pale. | `12345  0.0042  1.2300` |
-| **Scientific** | Scientific notation appears above small decimals and long round numbers. | `0.00042  4200000  299792458` |
-| **Prefix** | SI-scaled value above: 1500 m shows 1.5 km. | `1500 m  500 ml  12000  1500000` |
+| **SigFigs** | First three significant figures stay ink; the rest, incl. trailing zeros, go pale. | `12345  0.0042  1.2300` |
+| **Scientific** | Scientific notation appears above small decimals and long round numbers. | `0.00042  4200000` |
+| **Prefix** | SI-scaled value above: 1500 m shows 1.5 km. | `1500 m  500 ml  12000` |
 | **FracDec** | Fraction and decimal shown above each other, both ways. | `1/2  1/3  0.5  0.125` |
 | **Ratio** | Simplifiable ratios orange with simplified form above; simplest green. | `6:9 and 10:15 and 2:3` |
 | **PercentBar** | Progress bar under integer percents; overflow past 100% taller and red. | `5% 25% 50% 87% 100% 150%` |
@@ -100,9 +100,9 @@ substitution still happens, colour flagging disappears.
 | **Mask** | Every glyph renders as a dot; spaces and text layer survive. Visual only, not security. | `MojeHeslo123!` |
 | **Data** | Amounts, currency and units colour with their sign; percents get a bar. | `Tržby -12,5 %, zisk 400 Kč, ztráta -400 Kč.` |
 | **Redact** | Emails, phones, long digit runs and titled names render as black bars. Visual only. | `Kontakt: jan.novak@example.cz, tel +420 777 123 456` |
-| **Legal** | Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks. | `1.1 „Supplier“ shall deliver five (6) copies.` |
+| **Legal** | Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten). | `1.1 „Supplier“ shall deliver five (6) copies.` |
 | **LocQA** | Localisation QA: placeholders blue, unmatched braces red, ALL-CAPS orange. | `Vítejte, {name}! Máte {count} zpráv. ULOŽIT SOUBOR` |
-| **IBAN** | Long sequences group in fours; IBAN head and bank code blue, stray letters red. | `CZ6508000000192000145399` |
+| **IBAN** | Czech IBANs group in fours, head and bank code blue; no checksum validation. | `CZ6508000000192000145399` |
 | **Medical** | Lab values green in range, red out of range (fixed demo ranges). | `Glukóza 4,8 mmol/l, glukóza 7,2 mmol/l, CRP 48 mg/l` |
 | **Chess** | Algebraic notation renders as drawn figurines; castling, captures and checks marked. | `Nf3 d5 2. c4 e6 3. Nc3 Nf6 O-O` |
 | **DateTime** | Valid times get a sun/moon marker, invalid times red, dates blue. | `Schůzka 9:30, film 20:45, chyba 25:70` |
@@ -115,16 +115,16 @@ substitution still happens, colour flagging disappears.
 
 | Experiment | What it does | Try typing |
 |---|---|---|
-| **Colour** | Type rgb/#hex/cmyk or a colour name: the value recolours itself, conversions and swatch above. | `rgb(255,0,153) #336699 orange` |
+| **Colour** | Web-safe rgb/#hex/cmyk or a lowercase colour name recolours itself, conversions above. | `rgb(255,0,153) #336699 orange` |
 
 ### Code & dev
 
 | Experiment | What it does | Try typing |
 |---|---|---|
 | **Syntax** | Code highlighting in the font: keywords purple, strings green, numbers orange, comments grey. | `def greet(name): return "hi " + name  # say hi` |
-| **Markdown** | Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange. | `**Bold**, `code`, - item, # heading` |
+| **Markdown** | Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange. | `` **Bold**, `code`, - item, # heading `` |
 | **Log** | Log levels coloured (ERROR red, WARN orange, INFO blue, DEBUG grey), timestamps dimmed. | `08:52:43 ERROR connection failed, 08:52:44 INFO retrying` |
-| **Diff** | Unified-diff colouring: added green, removed red, @@ hunks purple, file headers bold. | `@@ -1,2 +1,2 @@ - old line + new line` |
+| **Diff** | Diff colouring: +/− lines (marker + space) green/red, @@ hunks purple, file headers bold. | `@@ -1,2 +1,2 @@ - old line + new line` |
 | **SemVer** | Version segments coloured major/minor/patch; prerelease orange, build metadata grey. | `v1.4.2 2.0.0-rc.1+build.5` |
 | **IPGuard** | IPv4 octets, MAC pairs and UUID groups coloured; invalid octet over 255 red. | `192.168.0.1 10.0.0.256` |
 
@@ -167,7 +167,7 @@ substitution still happens, colour flagging disappears.
 | **HeadingOptical** | # lines become headings: opsz 32 + wght 700 twins, slightly larger; # dims. | `# Nadpis kapitoly` |
 | **QuoteSlant** | Quoted text slants like italic (shear twins); quote marks dim. | `Řekl „ahoj světe“ a "hello there".` |
 | **WhisperShout** | Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular. | `ticho prosím POZOR MixedCase klid` |
-| **CodeMono** | `backtick spans` render monospaced (uniform advance, wght 500); backticks dim. | `Run `npm install` then `x = 42`.` |
+| **CodeMono** | `backtick spans` render monospaced (uniform advance, wght 500); backticks dim. | `` Run `npm install` then `x = 42`. `` |
 
 ### Codes & scanning, Games & play, Time & place, Data & tables
 

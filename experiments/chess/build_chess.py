@@ -136,17 +136,38 @@ def build(base_path, out_path, family):
     fea += f"lookup chkPlus {{ sub {plusg} by {plusg}.chk; }} chkPlus;\n"
     fea += f"lookup chkHash {{ sub {hashg} by {hashg}.chk; }} chkHash;\n"
     O, hy = glyph_for(f, "O"), glyph_for(f, "-")
+    guard = [glyph_for(f, c) for c in
+             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    fea = "@guard = [" + " ".join(sorted({g for g in guard if g})) + "];\n" + fea
+    composite(f, f"{O}.cont", [(O, 0, 0)], f["hmtx"][O][0])
+    fea += f"lookup toCont {{ sub {O} by {O}.cont; }} toCont;\n"
     fea += "feature calt {\n"
+    # O-O-O-O is not castling: inert O twins break the ligature match
+    for i in (0, 2, 4, 6):
+        seq = [O, hy, O, hy, O, hy, O]
+        pat = " ".join(
+            f"{g}' lookup toCont" if j == i
+            else (f"[{O} {O}.cont]" if g == O else g)
+            for j, g in enumerate(seq))
+        fea += f"  lookup ChessProtect{i} {{ sub {pat}; }} ChessProtect{i};\n"
+        fea += f"  lookup ChessProtect{i};\n"
+    fea += f"  ignore sub @guard {O}' {hy}' {O}' {hy}' {O}';\n"
+    fea += f"  ignore sub {O}' {hy}' {O}' {hy}' {O}' {hy};\n"
+    fea += f"  ignore sub @guard {O}' {hy}' {O}';\n"
+    fea += f"  ignore sub {O}' {hy}' {O}' {hy};\n"
     fea += f"  sub {O} {hy} {O} {hy} {O} by chess.castlelong;\n"
     fea += f"  sub {O} {hy} {O} by chess.castle;\n"
     for letter in kinds:
         g = glyph_for(f, letter)
         # Qxh7, Nf3, Nbd7 (disambiguation file), R1e2 (disambiguation rank)
-        fea += f"  sub {g}' lookup piece{letter} {xg} @files @ranks;\n"
-        fea += f"  sub {g}' lookup piece{letter} @files {xg} @files @ranks;\n"
-        fea += f"  sub {g}' lookup piece{letter} @files @files @ranks;\n"
-        fea += f"  sub {g}' lookup piece{letter} @ranks @files @ranks;\n"
-        fea += f"  sub {g}' lookup piece{letter} @files @ranks;\n"
+        tails = [f"{xg} @files @ranks", f"@files {xg} @files @ranks",
+                 "@files @files @ranks", "@ranks @files @ranks",
+                 "@files @ranks"]
+        for tail in tails:
+            fea += f"  ignore sub @guard {g}' {tail};\n"
+            fea += f"  ignore sub {g}' {tail} @guard;\n"
+        for tail in tails:
+            fea += f"  sub {g}' lookup piece{letter} {tail};\n"
     # capture x: after a figurine (piece already substituted), after
     # figurine+disambiguation file, or pawn capture exd5
     pieces_cls = " ".join(sorted(set(piece_of.values())))
@@ -158,6 +179,13 @@ def build(base_path, out_path, family):
     fea += f"  sub @ranks {hashg}' lookup chkHash;\n"
     fea += f"  sub chess.castle {plusg}' lookup chkPlus;\n"
     fea += f"  sub chess.castlelong {plusg}' lookup chkPlus;\n"
+    fea += f"  sub chess.castle {hashg}' lookup chkHash;\n"
+    fea += f"  sub chess.castlelong {hashg}' lookup chkHash;\n"
+    # promotion: e8=Q, e8=Q+
+    eq = glyph_for(f, "=")
+    for letter in kinds:
+        g = glyph_for(f, letter)
+        fea += f"  sub @ranks {eq} {g}' lookup piece{letter};\n"
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, [INK, RED, ORANGE, WHITE])

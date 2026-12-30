@@ -29,6 +29,9 @@ def build_temp(base_path,out_path,family):
         name=f"{minus}.t{b}"
         composite(f,name,[(minus,0,0)],f["hmtx"][minus][0]); layers[name]=[(name,b)]
     C=glyph_for(f,"C"); F=glyph_for(f,"F")
+    for d in range(10):
+        composite(f,f"{digits[d]}.cont",[(digits[d],0,0)],f["hmtx"][digits[d]][0])
+    comma=glyph_for(f,","); period=glyph_for(f,".")
     def bucket_c(tens,ones,neg):
         if neg: return 0
         v=(tens or 0)*10+ones if tens is not None else ones
@@ -37,7 +40,22 @@ def build_temp(base_path,out_path,family):
         if neg: return 0
         v=(tens or 0)*10+ones if tens is not None else ones
         return 0 if v<=32 else 1 if v<=50 else 2 if v<=68 else 3 if v<=86 else 4
+    digclass="["+" ".join(digits)+"]"
+    contclass="["+" ".join(f"{digits[d]}.cont" for d in range(10))+"]"
     fea="feature calt {\n"
+    # Protect: digits inside a 3+ digit run (100°C) or after a decimal
+    # separator (36,6°C) become inert .cont twins, so only true 1-2 digit
+    # values colour -- no misleading cold-blue tail on 100°C.
+    fea+="  lookup TempProtect {\n"
+    for d in range(10):
+        fea+=f"    sub {digclass} {digclass} {digits[d]}' by {digits[d]}.cont;\n"
+        fea+=f"    sub {digclass} {digclass} {digits[d]}' {digclass} by {digits[d]}.cont;\n"
+        fea+=f"    sub {digclass} [{comma} {period}] {digits[d]}' by {digits[d]}.cont;\n"
+    fea+="  } TempProtect;\n  lookup TempProtect2 {\n"
+    for d in range(10):
+        fea+=f"    sub {contclass} {digits[d]}' by {digits[d]}.cont;\n"
+        fea+=f"    sub {digclass} {contclass} {digits[d]}' by {digits[d]}.cont;\n"
+    fea+="  } TempProtect2;\n  lookup TempColour {\n"
     for unit,bucket in ((C,bucket_c),(F,bucket_f)):
         # negative: -D°C and -DD°C
         for d in range(10):
@@ -59,7 +77,7 @@ def build_temp(base_path,out_path,family):
         for d in range(10):
             b=bucket(None,d,False)
             fea+=f"  sub {digits[d]}' {deg} {unit} by {twins[(d,b)]};\n"
-    fea+="} calt;\n"
+    fea+="  } TempColour;\n} calt;\n"
     addOpenTypeFeaturesFromString(f,fea)
     set_colr(f,layers,COLOURS)
     rename(f,family); f.save(out_path); return out_path

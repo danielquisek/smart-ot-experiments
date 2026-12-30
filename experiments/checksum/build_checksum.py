@@ -83,14 +83,22 @@ def build_checksum(base_path, out_path, family):
            "lookup toRed {\n" + "".join(
                f"  sub {glyph[c]} by {glyph[c]}.red;\n"
                for c in "0123456789CZ") + "} toRed;\n"
-           "@csD = [" + " ".join(glyph[str(d)] for d in range(10)) + "];\n")
+           "@csD = [" + " ".join(glyph[str(d)] for d in range(10)) + "];\n"
+           "@csGuard = [" + " ".join(sorted(
+               {glyph_for(f, c) for c in
+                "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                if glyph_for(f, c)})) + "];\n")
 
     def rule(text, mark_positions, lookup):
-        parts = []
+        parts, plain = [], []
         for i, ch in enumerate(text):
             parts.append(f"{glyph[ch]}' lookup {lookup}"
                          if i in mark_positions else glyph[ch])
-        return "  sub " + " ".join(parts) + ";\n"
+            plain.append(f"{glyph[ch]}'" if i in mark_positions else glyph[ch])
+        pat = " ".join(plain)
+        return (f"  ignore sub @csGuard {pat};\n"
+                f"  ignore sub {pat} @csGuard;\n"
+                "  sub " + " ".join(parts) + ";\n")
 
     valid, invalid = [], []
     for card in CARDS:
@@ -100,7 +108,10 @@ def build_checksum(base_path, out_path, family):
             # any wrong check digit: prefix exact, last digit any digit
             # (the valid one is already green by then, so it cannot match)
             parts = [glyph[ch] for ch in form[:-1]]
-            invalid.append("  sub " + " ".join(parts) +
+            pat = " ".join(parts) + " @csD'"
+            invalid.append(f"  ignore sub @csGuard {pat};\n"
+                           f"  ignore sub {pat} @csGuard;\n"
+                           "  sub " + " ".join(parts) +
                            " @csD' lookup toRed;\n")
         # one-digit typos anywhere else in the spaced form -> check red
         for i, ch in enumerate(card):
@@ -118,7 +129,10 @@ def build_checksum(base_path, out_path, family):
                  f"{glyph['Z']}' lookup toRed",
                  "@csD' lookup toRed", "@csD' lookup toRed"]
         parts += [glyph[ch] for ch in form[4:]]
-        invalid.append("  sub " + " ".join(parts) + ";\n")
+        pat = " ".join(x.split(" lookup")[0] for x in parts)
+        invalid.append(f"  ignore sub @csGuard {pat};\n"
+                       f"  ignore sub {pat} @csGuard;\n"
+                       "  sub " + " ".join(parts) + ";\n")
     # one-digit typos in the spaced IBAN body -> head red
     for i, ch in enumerate(IBAN):
         if not ch.isdigit() or i < 4:

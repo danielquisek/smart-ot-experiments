@@ -15,8 +15,8 @@ optionally with a colon) to tell them apart; g/l and mg/l are
 unambiguous in this panel, so haemoglobin and CRP colour from the unit
 alone. An unlabelled mmol/l value stays ink rather than guessing.
 
-Limits: classification reads at most one decimal place (5,55 mmol/l
-glucose colours in, second decimal ignored); ranges are fixed, no
+Limits: classification reads at most two decimal places (5,51 mmol/l
+glucose colours out); ranges are fixed, no
 age/sex/fasting adjustment; labels other than the listed spellings and
 values without a unit are not coloured; a g/l or mg/l value for some
 other analyte would be judged by the haemoglobin/CRP range.
@@ -129,9 +129,11 @@ def build_medical(base_path, out_path, family):
         ["Glukóza", "glukóza", "Glucose", "glucose"], "mmol/l",
         in_patterns=[["4"], ["5"], ["3", SEP, "9"], ["4", SEP, D],
                      ["5", SEP, "012345"], ["3", SEP, "9", D],
-                     ["4", SEP, D, D], ["5", SEP, "012345", D]],
+                     ["4", SEP, D, D], ["5", SEP, "01234", D],
+                     ["5", SEP, "5", "0"]],
         out_patterns=[["012"], ["3"], ["6789"], ["012", SEP, D],
                       ["3", SEP, "012345678"], ["5", SEP, "6789"],
+                      ["5", SEP, "5", "123456789"],
                       ["6789", SEP, D], ["123456789", D],
                       ["123456789", D, SEP, D], ["123456789", D, D]])
     # cholesterol <5.0 mmol/l (label required, unit shared)
@@ -152,7 +154,7 @@ def build_medical(base_path, out_path, family):
     # CRP <10 mg/l (unit-triggered)
     rules += classify(
         [None], "mg/l",
-        in_patterns=[[D], [D, SEP, D]],
+        in_patterns=[[D], [D, SEP, D], [D, SEP, D, D]],
         out_patterns=[["123456789", D], ["123456789", D, SEP, D],
                       ["123456789", D, D]])
 

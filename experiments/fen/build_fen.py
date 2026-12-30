@@ -149,11 +149,18 @@ def build_fen(base_path, out_path, family):
         return twins[key]
 
     boundary = " ".join(g for g in (glyph_for(f, c) for c in " .,;:!?)]") if g)
+    guard = " ".join(sorted({glyph_for(f, c) for c in
+        "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        if glyph_for(f, c)}))
     fea = "feature calt {\n"
     triggers = [(FULL_START, "start")]
     for code, board in POSITIONS.items():
         triggers.append((f"fen:{code}", code))
         triggers.append((board, code))
+    for text, code in triggers:
+        glyphs = [glyph_for(f, ch) for ch in text]
+        rest = " ".join(glyphs[1:])
+        fea += f"  ignore sub [{guard}] {glyphs[0]}' {rest} [{boundary}];\n"
     for text, code in triggers:
         glyphs = [glyph_for(f, ch) for ch in text]
         name = twin(code, glyphs[0])

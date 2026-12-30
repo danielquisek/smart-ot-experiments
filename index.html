@@ -264,14 +264,14 @@ const EXPERIMENTS = [
   "name": "Capitals",
   "group": "Early readers & writers",
   "desc": "Lowercase sentence start flagged, sentence-end punctuation green, stray capitals pale.",
-  "sample": "šel domů. pak spal! Šel do Prahy.",
+  "sample": "Šel domů. pak spal! Šel do Prahy.",
   "keywords": "capitalisation punctuation children writing"
  },
  {
   "slug": "tracing",
   "name": "Tracing",
   "group": "Early readers & writers",
-  "desc": "Grey letters with dotted stroke paths and green start dots for handwriting practice.",
+  "desc": "Lowercase a–z dotted stroke paths with green start dots; capitals/diacritics grey.",
   "sample": "mama, táta, babička",
   "keywords": "handwriting dotted children"
  },
@@ -327,7 +327,7 @@ const EXPERIMENTS = [
   "slug": "gender",
   "name": "Gender",
   "group": "Language learners",
-  "desc": "German articles coloured by gender: der blue, die red, das green.",
+  "desc": "German articles coloured by gender: der blue, die red, das green (fixed per form).",
   "sample": "Der Mann und die Frau sehen das Kind.",
   "keywords": "german articles der die das"
  },
@@ -367,8 +367,8 @@ const EXPERIMENTS = [
   "slug": "verbs",
   "name": "Verbs",
   "group": "Language learners",
-  "desc": "Irregular verb forms orange; regular -ed coloured by sound.",
-  "sample": "walked, played, wanted, needed.",
+  "desc": "Listed irregular verb forms orange; listed regular -ed coloured by sound.",
+  "sample": "went, saw, walked, wanted.",
   "keywords": "english irregular past tense"
  },
  {
@@ -391,23 +391,23 @@ const EXPERIMENTS = [
   "slug": "math",
   "name": "Math",
   "group": "Numbers & maths",
-  "desc": "Result after = is red, green when correct.",
-  "sample": "7 + 5 = 12    7 + 5 = 13",
+  "desc": "Guess the result after =: red while wrong, green when correct.",
+  "sample": "7 + 5 = \n1508 + 2 = \n9 x 8 = ",
   "keywords": "arithmetic sums correct"
  },
  {
   "slug": "rounder",
   "name": "Rounder",
   "group": "Numbers & maths",
-  "desc": "Second decimal coloured by rounding direction, later digits pale.",
-  "sample": "3.14159  2.71828  1.005",
+  "desc": "Decimals display rounded to 2 places; extra digits vanish, copy keeps full precision.",
+  "sample": "3.14159  2.71828  1.995 ",
   "keywords": "rounding decimals"
  },
  {
   "slug": "magnitude",
   "name": "Magnitude",
   "group": "Numbers & maths",
-  "desc": "Numbers coloured by magnitude: thousands blue, millions purple, billions red.",
+  "desc": "Numbers coloured by digit count: thousands blue, millions purple, billions red.",
   "sample": "42  12500  12500000  3400000000",
   "keywords": "thousands millions scale"
  },
@@ -423,7 +423,7 @@ const EXPERIMENTS = [
   "slug": "sigfigs",
   "name": "SigFigs",
   "group": "Numbers & maths",
-  "desc": "Only three significant figures stay ink; the rest go pale.",
+  "desc": "First three significant figures stay ink; the rest, incl. trailing zeros, go pale.",
   "sample": "12345  0.0042  1.2300",
   "keywords": "significant figures precision"
  },
@@ -432,7 +432,7 @@ const EXPERIMENTS = [
   "name": "Scientific",
   "group": "Numbers & maths",
   "desc": "Scientific notation appears above small decimals and long round numbers.",
-  "sample": "0.00042  4200000  299792458 ",
+  "sample": "0.00042  4200000 ",
   "keywords": "exponent notation"
  },
  {
@@ -440,7 +440,7 @@ const EXPERIMENTS = [
   "name": "Prefix",
   "group": "Numbers & maths",
   "desc": "SI-scaled value above: 1500 m shows 1.5 km.",
-  "sample": "1500 m  500 ml  12000  1500000 ",
+  "sample": "1500 m  500 ml  12000 ",
   "keywords": "si units kilo mega"
  },
  {
@@ -583,7 +583,7 @@ const EXPERIMENTS = [
   "slug": "legal",
   "name": "Legal",
   "group": "Writing & proofing",
-  "desc": "Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks.",
+  "desc": "Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten).",
   "sample": "1.1 „Supplier“ shall deliver five (6) copies.",
   "keywords": "contract clauses shall"
  },
@@ -599,7 +599,7 @@ const EXPERIMENTS = [
   "slug": "iban",
   "name": "IBAN",
   "group": "Writing & proofing",
-  "desc": "Long sequences group in fours; IBAN head and bank code blue, stray letters red.",
+  "desc": "Czech IBANs group in fours, head and bank code blue; no checksum validation.",
   "sample": "CZ6508000000192000145399",
   "keywords": "bank account grouping"
  },
@@ -663,7 +663,7 @@ const EXPERIMENTS = [
   "slug": "colourconv",
   "name": "Colour",
   "group": "Colour",
-  "desc": "Type rgb/#hex/cmyk or a colour name: the value recolours itself, conversions and swatch above.",
+  "desc": "Web-safe rgb/#hex/cmyk or a lowercase colour name recolours itself, conversions above.",
   "sample": "rgb(255,0,153) #336699 orange ",
   "keywords": "rgb hex cmyk convert swatch"
  },
@@ -695,7 +695,7 @@ const EXPERIMENTS = [
   "slug": "diff",
   "name": "Diff",
   "group": "Code & dev",
-  "desc": "Unified-diff colouring: added green, removed red, @@ hunks purple, file headers bold.",
+  "desc": "Diff colouring: +/− lines (marker + space) green/red, @@ hunks purple, file headers bold.",
   "sample": "@@ -1,2 +1,2 @@ - old line + new line",
   "keywords": "diff git patch review changes"
  },
@@ -1089,10 +1089,13 @@ function renderHome(){
     const sampleWrap = document.createElement("span"); sampleWrap.className = "home-sample-wrap";
     const sample = document.createElement("span"); sample.className = "home-sample";
     sample.textContent = e.sample.trim(); sample.dataset.font = "SmartOT-" + e.name;
+    if (e.sample.length > 34) sample.style.fontSize = "20px";
+    else if (e.sample.length > 22) sample.style.fontSize = "24px";
     const toggle = document.createElement("label"); toggle.className = "switch home-toggle";
     const input = document.createElement("input"); input.type = "checkbox"; input.checked = true;
     input.setAttribute("aria-label", "Smart layer on or off for " + e.name);
-    input.onchange = () => { sample.style.fontFeatureSettings = input.checked ? '"calt" 1' : '"calt" 0'; };
+    input.onchange = () => { sample.dataset.calt = input.checked ? "1" : "0";
+      sample.style.fontFeatureSettings = input.checked ? '"calt" 1' : '"calt" 0'; };
     toggle.appendChild(input);
     toggle.onclick = ev => ev.stopPropagation();
     sampleWrap.append(sample, toggle);
@@ -1103,7 +1106,7 @@ function renderHome(){
   const io = new IntersectionObserver(entries => {
     for (const en of entries) if (en.isIntersecting){
       en.target.style.fontFamily = '"' + en.target.dataset.font + '", sans-serif';
-      en.target.style.fontFeatureSettings = '"calt" 1';
+      en.target.style.fontFeatureSettings = en.target.dataset.calt === "0" ? '"calt" 0' : '"calt" 1';
       io.unobserve(en.target);
     }
   }, {rootMargin: "600px"});
@@ -1117,7 +1120,7 @@ function select(e){
   $("pagerName").textContent = e.name;
   $("expDesc").textContent = e.desc;
   $("editor").value = e.sample;
-  $("editor").style.fontSize = e.sample.length > 34 ? "clamp(20px,2.6vw,30px)" : e.sample.length > 24 ? "clamp(24px,3.1vw,36px)" : "";
+  $("editor").style.fontSize = e.sample.length > 34 ? "clamp(17px,2.2vw,26px)" : e.sample.length > 20 ? "clamp(20px,2.6vw,30px)" : "";
   $("proof").src = `experiments/${e.slug}/proof.png`;
   $("codePath").textContent = `experiments/${e.slug}/build_${e.slug}.py`;
   $("code").textContent = "Open to load…";
@@ -1162,7 +1165,9 @@ function tableOffset(view, tag){
   return null;
 }
 const hex2 = n => n.toString(16).padStart(2, "0");
+let paletteLoadToken = 0;
 async function loadPalette(){
+  const token = ++paletteLoadToken, forExp = current;
   const note = $("paletteNote"), pickers = $("pickers");
   pickers.innerHTML = ""; note.textContent = "Loading palette…";
   let buf;
@@ -1170,7 +1175,9 @@ async function loadPalette(){
     const r = await fetch(`fonts-ttf/SmartOT-${current.name}.ttf`);
     if (!r.ok) throw new Error(r.status);
     buf = await r.arrayBuffer();
+    if (token !== paletteLoadToken || current !== forExp) return; // superseded by a newer select()
   } catch (err) {
+    if (token !== paletteLoadToken || current !== forExp) return;
     note.textContent = "Palette changer needs the folder served over HTTP (fetch is blocked on file://). The specimen itself works from file.";
     return;
   }
@@ -1224,7 +1231,7 @@ function recolouredBytes(){
     view.setUint8(off, parseInt(hex.slice(5, 7), 16));     // B
     view.setUint8(off + 1, parseInt(hex.slice(3, 5), 16)); // G
     view.setUint8(off + 2, parseInt(hex.slice(1, 3), 16)); // R
-    view.setUint8(off + 3, 255);                           // A
+    // A (off + 3) left untouched: some palettes use translucent entries (Area)
   });
   const cpal = tableOffset(view, "CPAL");
   view.setUint32(cpal.record + 4, checksum(view, cpal.offset, cpal.length));
@@ -1287,7 +1294,8 @@ $("downloadFont").onclick = () => {
 };
 
 function step(d){
-  const list = visible().length ? visible() : EXPERIMENTS;
+  const vis = visible();
+  const list = vis.length && vis.includes(current) ? vis : EXPERIMENTS;
   const i = list.indexOf(current);
   select(list[(i + d + list.length) % list.length]);
   document.querySelector("main").scrollIntoView({behavior:"smooth",block:"start"});

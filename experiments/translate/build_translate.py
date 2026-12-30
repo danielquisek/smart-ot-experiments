@@ -78,7 +78,13 @@ def build_translate(base_path,out_path,family):
     boundary=[glyph_for(f,c) for c in " .,!?;:)]"]
     boundary=[b for b in boundary if b]
     bclass=" ".join(boundary)
-    fea="feature calt {\n"
+    guard = [glyph_for(f, c) for c in
+             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    fea="@guard = [" + " ".join(sorted({g for g in guard if g})) + "];\n"
+    fea+="feature calt {\n"
+    for form,name in variants.items():
+        rest=" ".join(glyph_for(f,ch) for ch in form[1:])
+        fea+=f"  ignore sub @guard {glyph_for(f,form[0])}' {rest} [{bclass}];\n"
     for form,name in variants.items():
         rest=" ".join(glyph_for(f,ch) for ch in form[1:])
         fea+=f"  sub {glyph_for(f,form[0])}' {rest} [{bclass}] by {name};\n"

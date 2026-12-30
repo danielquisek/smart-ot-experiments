@@ -122,13 +122,19 @@ def build_moon(base_path, out_path, family):
     spaces = [g for g in (glyph_for(f, " "), glyph_for(f, " ")) if g]
     boundary = spaces + [g for g in (glyph_for(f, c) for c in
                          ".,!?;:)]}\"-–/”’") if g]
+    guard = [glyph_for(f, c) for c in
+             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
     fea = f"@bnd = [{' '.join(boundary)}];\n"
+    fea += f"@guard = [{' '.join(sorted({g for g in guard if g}))}];\n"
     items = list(variants.items())
     lookups = []
     for start in range(0, len(items), 12):   # chunk the big table
         lname = f"Moon{start // 12}"
         lookups.append(lname)
         fea += f"lookup {lname} {{\n"
+        for iso, (glyphs, name) in items[start:start + 12]:
+            rest = " ".join(glyphs[1:])
+            fea += f"  ignore sub @guard {glyphs[0]}' {rest} @bnd;\n"
         for iso, (glyphs, name) in items[start:start + 12]:
             rest = " ".join(glyphs[1:])
             fea += f"  sub {glyphs[0]}' {rest} @bnd by {name};\n"

@@ -131,8 +131,14 @@ def build_qr(base_path, out_path, family):
     spaces = [g for g in (glyph_for(f, " "), glyph_for(f, " ")) if g]
     boundary = spaces + [glyph_for(f, c) for c in ".,!?;:)]}\"/”’"
                          if glyph_for(f, c)]
+    guard = [glyph_for(f, c) for c in
+             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
     fea = f"@bnd = [{' '.join(boundary)}];\n"
+    fea += f"@guard = [{' '.join(sorted({g for g in guard if g}))}];\n"
     fea += "lookup QrAbove {\n"
+    for word, name in variants.items():
+        rest = " ".join(glyph_for(f, ch) for ch in word[1:])
+        fea += f"  ignore sub @guard {glyph_for(f, word[0])}' {rest} @bnd;\n"
     for word, name in variants.items():
         rest = " ".join(glyph_for(f, ch) for ch in word[1:])
         fea += f"  sub {glyph_for(f, word[0])}' {rest} @bnd by {name};\n"

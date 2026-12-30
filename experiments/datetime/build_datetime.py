@@ -11,6 +11,7 @@ so no weekday is shown."""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 import math
+import re
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from smartot_helpers import load, glyph_for, composite, add_glyph, set_colr, rename
@@ -102,6 +103,14 @@ def build_datetime(base_path, out_path, family):
     fea += "@digits = [" + " ".join(digits) + "];\n"
     fea += "@minTens = [" + " ".join(digits[:6]) + "];\n"      # 0-5
     fea += "@minBad = [" + " ".join(digits[6:]) + "];\n"       # 6-9
+    guard = [glyph_for(f, c) for c in
+             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    fea += "@guard = [" + " ".join(sorted({g for g in guard if g} | {colon, period})) + "];\n"
+
+    def ignores(rule):
+        plain = re.sub(r" lookup \w+", "", rule.strip().removeprefix("sub ").removesuffix(";"))
+        return (f"  ignore sub @guard {plain};\n"
+                f"  ignore sub {plain} @guard;\n")
     fea += "lookup toBad {\n" + "".join(
         f"  sub {g} by {g}.bad;\n" for g in digits + [colon]) + "} toBad;\n"
     fea += "lookup toDate {\n" + "".join(
@@ -115,20 +124,22 @@ def build_datetime(base_path, out_path, family):
         return " ".join(f"{g}' lookup toBad" for g in seq)
 
     # 1. invalid times first: hour 24-99, or minute 60-99
-    fea += "lookup badTime {\n"
-    fea += f"  sub {bad([digits[2], '[' + ' '.join(digits[4:]) + ']'])} {colon}' lookup toBad @digits' lookup toBad @digits' lookup toBad;\n"
-    fea += f"  sub {'[' + ' '.join(digits[3:]) + ']' }' lookup toBad @digits' lookup toBad {colon}' lookup toBad @digits' lookup toBad @digits' lookup toBad;\n"
-    fea += f"  sub @digits' lookup toBad @digits' lookup toBad {colon}' lookup toBad @minBad' lookup toBad @digits' lookup toBad;\n"
-    fea += f"  sub @digits' lookup toBad {colon}' lookup toBad @minBad' lookup toBad @digits' lookup toBad;\n"
-    fea += "} badTime;\n"
+    bad_rules = [
+        f"  sub {bad([digits[2], '[' + ' '.join(digits[4:]) + ']'])} {colon}' lookup toBad @digits' lookup toBad @digits' lookup toBad;\n",
+        f"  sub {'[' + ' '.join(digits[3:]) + ']' }' lookup toBad @digits' lookup toBad {colon}' lookup toBad @digits' lookup toBad @digits' lookup toBad;\n",
+        f"  sub @digits' lookup toBad @digits' lookup toBad {colon}' lookup toBad @minBad' lookup toBad @digits' lookup toBad;\n",
+        f"  sub @digits' lookup toBad {colon}' lookup toBad @minBad' lookup toBad @digits' lookup toBad;\n",
+    ]
+    fea += "lookup badTime {\n" + "".join(ignores(r) for r in bad_rules) \
+        + "".join(bad_rules) + "} badTime;\n"
 
     # 2. valid times: sun 06-18, moon 19-05 (single + double digit hours)
     def hour_rules(hours, lookup):
-        out = ""
+        rules = []
         for h in hours:
             hg = " ".join(digits[int(c)] for c in h)
-            out += f"  sub {hg} {colon} @minTens @digits' lookup {lookup};\n"
-        return out
+            rules.append(f"  sub {hg} {colon} @minTens @digits' lookup {lookup};\n")
+        return "".join(ignores(r) for r in rules) + "".join(rules)
 
     # double-digit hours in an earlier pass than single-digit, so 19:30
     # cannot suffix-match as 9:30 (sun) and 10:30 not as 0:30 (moon)
@@ -142,21 +153,32 @@ def build_datetime(base_path, out_path, family):
             + hour_rules(moon_h, "toMoon") + "} timeH;\n")
 
     # 3. dates: D.M.YYYY first (longest), then D.M. with trailing period
-    def date_rule(day, month, year):
-        seq = (["@digits"] * day + [period] + ["@digits"] * month
-               + ([period] + ["@digits"] * 4 if year else [period]))
-        return "  sub " + " ".join(f"{g}' lookup toDate" for g in seq) + ";\n"
+    def date_rules(day, month, year):
+        # day 01-31 / month 01-12 (shape only, no per-month day counts)
+        if day == 2:
+            day_seqs = [["[" + " ".join(digits[:3]) + "]", "@digits"],
+                        [digits[3], "[" + " ".join(digits[:2]) + "]"]]
+        else:
+            day_seqs = [["[" + " ".join(digits[1:]) + "]"]]
+        if month == 2:
+            mon_seqs = [[digits[0], "[" + " ".join(digits[1:]) + "]"],
+                        [digits[1], "[" + " ".join(digits[:3]) + "]"]]
+        else:
+            mon_seqs = [["[" + " ".join(digits[1:]) + "]"]]
+        out = []
+        for day_seq in day_seqs:
+            for mon_seq in mon_seqs:
+                seq = (day_seq + [period] + mon_seq
+                       + ([period] + ["@digits"] * 4 if year else [period]))
+                out.append("  sub " + " ".join(
+                    f"{g}' lookup toDate" for g in seq) + ";\n")
+        return out
 
-    fea += "lookup dateYear {\n"
-    for day in (2, 1):
-        for month in (2, 1):
-            fea += date_rule(day, month, True)
-    fea += "} dateYear;\n"
-    fea += "lookup dateShort {\n"
-    for day in (2, 1):
-        for month in (2, 1):
-            fea += date_rule(day, month, False)
-    fea += "} dateShort;\n"
+    for lname, year in (("dateYear", True), ("dateShort", False)):
+        rules = [r for day in (2, 1) for month in (2, 1)
+                 for r in date_rules(day, month, year)]
+        fea += f"lookup {lname} {{\n" + "".join(ignores(r) for r in rules) \
+            + "".join(rules) + f"}} {lname};\n"
 
     fea += ("feature calt {\n"
             "  lookup badTime;\n"

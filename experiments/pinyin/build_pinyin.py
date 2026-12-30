@@ -13,7 +13,8 @@ SmartOT-Base (Inter), including the u-umlaut tone series
 (U+01D5-U+01DC) -- nothing is missing, so no glyph is synthesised.
 
 Limits: precomposed characters only -- a vowel typed as base letter +
-combining macron/acute/caron/grave stays ink/grey; colouring is by
+combining macron/acute/caron/grave may or may not colour depending on
+whether the shaper normalises to precomposed forms; colouring is by
 letter, not by syllable, so unmarked vowels in ordinary English or
 Czech text also go grey (that is the neutral-tone colour), and a
 tone-marked vowel in e.g. Czech (a-acute, e-caron) colours as if it

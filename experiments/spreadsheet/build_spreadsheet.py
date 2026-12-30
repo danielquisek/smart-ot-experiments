@@ -105,13 +105,19 @@ def build_spreadsheet(base_path, out_path, family):
     spaces = [g for g in (glyph_for(f, " "), glyph_for(f, " ")) if g]
     boundary = spaces + [glyph_for(f, c) for c in ".,!?;:)]}\"-–/”’"
                          if glyph_for(f, c)]
+    guard = [glyph_for(f, c) for c in
+             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
     fea = f"@bnd = [{' '.join(boundary)}];\n"
+    fea += f"@guard = [{' '.join(sorted({g for g in guard if g}))}];\n"
     items = list(variants.items())
     lookups = []
     for start in range(0, len(items), 25):   # chunk the big table
         lname = f"Sheet{start // 25}"
         lookups.append(lname)
         fea += f"lookup {lname} {{\n"
+        for expr, name in items[start:start + 25]:
+            rest = " ".join(glyph_for(f, ch) for ch in expr[1:])
+            fea += f"  ignore sub @guard {glyph_for(f, expr[0])}' {rest} @bnd;\n"
         for expr, name in items[start:start + 25]:
             rest = " ".join(glyph_for(f, ch) for ch in expr[1:])
             fea += f"  sub {glyph_for(f, expr[0])}' {rest} @bnd by {name};\n"

@@ -138,6 +138,13 @@ def build_dimensions(base_path, out_path, family):
     for ch in "gtshlL":
         g = glyph_for(f, ch)
         fea += f"  sub {g}' lookup toSafe @letters;\n"
+    # unit glued to a digit is not a unit (5 m2, 5 kg2)
+    for seq, dim, gs in unit_seqs:
+        rest = " ".join(gs[1:])
+        fea += f"  sub {gs[0]}' lookup toSafe {rest} @digits;\n".replace("  ", " ")
+    # digit runs longer than the 6-digit templates: inert from digit 7,
+    # and Numbers ignores below stop the tail colouring on its own
+    fea += "  sub " + " ".join(["@digits"] * 6) + " @digits' lookup toDigitSafe;\n"
     fea += "  sub @letters @digits' lookup toDigitSafe;\n"
     fea += "  sub @safeDigits @digits' lookup toDigitSafe;\n"
     fea += "  sub @safeDigits @seps @digits' lookup toDigitSafe;\n"
@@ -166,6 +173,11 @@ def build_dimensions(base_path, out_path, family):
             "G": "[" + " ".join(signs) + "]", "_": "@spaces"}
     fea += "lookup Numbers {\n"
     for d in range(5):
+        for t in templates:
+            marked = " ".join(f"{slot[c]}' lookup toN{d}" for c in t)
+            plain = " ".join(f"{slot[c]}'" for c in t)
+            fea += f"  ignore sub @digits {plain} @spaces @unitFirst{d};\n"
+            fea += f"  ignore sub @digits {plain} @unitFirst{d};\n"
         for t in templates:
             marked = " ".join(f"{slot[c]}' lookup toN{d}" for c in t)
             fea += f"  sub {marked} @spaces @unitFirst{d};\n"

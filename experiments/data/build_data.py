@@ -29,6 +29,7 @@ def build_data(base_path, out_path, family):
     upm = f["head"].unitsPerEm
     digits = [glyph_for(f, c) for c in "0123456789"]
     minus = glyph_for(f, "-")
+    uminus = glyph_for(f, "\u2212")  # proper minus sign
     endash = glyph_for(f, "–")
     percent = glyph_for(f, "%")
     comma = glyph_for(f, ",")
@@ -38,7 +39,7 @@ def build_data(base_path, out_path, family):
 
     layers = {}
     # red twins for minus + digits + separators (negative numbers)
-    neg_sources = [g for g in [minus, endash] + digits + [comma, period] if g]
+    neg_sources = [g for g in [minus, uminus, endash] + digits + [comma, period] if g]
     for g in neg_sources:
         adv = f["hmtx"][g][0]
         composite(f, f"{g}.neg", [(g, 0, 0)], adv)
@@ -56,9 +57,10 @@ def build_data(base_path, out_path, family):
         layers["percent.data"] = [(percent, 1), (bar, 1)]
         composite(f, "percent.neg", [(percent, 0, 0), (bar, 0, 0)], adv)
         layers["percent.neg"] = [(percent, 0), (bar, 0)]
-    # protected hyphen (ranges 3-5, compounds) renders normally
-    if minus:
-        composite(f, f"{minus}.safe", [(minus, 0, 0)], f["hmtx"][minus][0])
+    # protected dash (ranges 3-5 / 3–5, compounds) renders normally
+    for g in (minus, uminus, endash):
+        if g:
+            composite(f, f"{g}.safe", [(g, 0, 0)], f["hmtx"][g][0])
     # currency + unit glyphs get green/red twins (Kč, €, $, £, CZK, EUR,
     # USD, ks, kg, km) so the unit colours with its amount
     unit_seqs = []
@@ -88,13 +90,16 @@ def build_data(base_path, out_path, family):
         fea += f"lookup pctBar {{ sub {percent} by percent.data; }} pctBar;\n"
         fea += f"lookup pctNeg {{ sub {percent} by percent.neg; }} pctNeg;\n"
         fea += f"lookup keepSpace {{ sub {space} by {space}; }} keepSpace;\n"
-    minus_cls = " ".join(g for g in [minus, endash] if g)
+    minus_cls = " ".join(g for g in [minus, uminus, endash] if g)
     fea += "feature calt {\n"
     # protect hyphens after a digit/letter first (3-5 range, e-mail), so only
     # a free-standing minus before a digit counts as a negative sign
-    if minus:
-        fea += f"lookup protectHyphen {{ sub @digits {minus}' by {minus}.safe; sub @letters {minus}' by {minus}.safe; }} protectHyphen;\n"
-        fea += "  lookup protectHyphen;\n"
+    fea += "lookup protectHyphen {\n"
+    for g in (minus, uminus, endash):
+        if g:
+            fea += f"  sub @digits {g}' by {g}.safe;\n"
+            fea += f"  sub @letters {g}' by {g}.safe;\n"
+    fea += "} protectHyphen;\n  lookup protectHyphen;\n"
     # negative: minus (not preceded by digit/letter, so 3-5 ranges stay black) + digit,
     # then propagate red through following digits/separators
     fea += f"  sub [{minus_cls}]' lookup toNeg @digits;\n"

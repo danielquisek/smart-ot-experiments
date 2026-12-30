@@ -59,7 +59,12 @@ def build_units(base_path, out_path, family):
                 small[ch] = small_twin(f, glyphset, ch)
                 layers[small[ch]] = [(small[ch], 0)]
 
-    fea = ""
+    guard = [glyph_for(f, c) for c in
+             "0123456789.,-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    letters = [glyph_for(f, c) for c in
+               "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    fea = "@guard = [" + " ".join(sorted({g for g in guard if g})) + "];\n"
+    fea += "@letters = [" + " ".join(sorted({g for g in letters if g})) + "];\n"
     rules_long, rules_short = [], []
     for i, (value, unit, metric) in enumerate(TABLE):
         unit_glyphs = [glyph_for(f, c) for c in unit]
@@ -74,10 +79,13 @@ def build_units(base_path, out_path, family):
         # multi-digit values in an earlier pass, so 12 ft cannot
         # suffix-match as 2 ft
         rules = rules_long if len(value) > 1 else rules_short
-        rules.append(f"  sub {digits} {space} {head} {last}' lookup conv{i};\n"
-                     .replace("  ", " "))
-        rules.append(f"  sub {digits} {head} {last}' lookup conv{i};\n"
-                     .replace("  ", " "))
+        for mid in (f"{space} ", ""):
+            pat = f"{digits} {mid}{head} {last}'".replace("  ", " ")
+            # no suffix-matching inside longer numbers (13 ft is not 3 ft),
+            # decimals (6.5 ft), or glued words (5 min, 6 ftx)
+            rules.append(f"  ignore sub @guard {pat};\n")
+            rules.append(f"  ignore sub {pat} @letters;\n")
+            rules.append(f"  sub {pat} lookup conv{i};\n")
     fea += "lookup convertLong {\n" + "".join(rules_long) + "} convertLong;\n"
     fea += "lookup convertShort {\n" + "".join(rules_short) + "} convertShort;\n"
     fea += ("feature calt {\n  lookup convertLong;\n"

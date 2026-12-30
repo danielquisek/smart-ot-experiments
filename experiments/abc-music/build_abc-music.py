@@ -142,8 +142,34 @@ def build_abc_music(base_path, out_path, family):
             twin(ch, step, variant)
     twin_class = " ".join(sorted(set(all_twins)))
 
+    conts = {}
+    for ch in note_chars:
+        g = glyph_for(f, ch)
+        conts[ch] = f"{g}.cont"
+        composite(f, conts[ch], [(g, 0, 0)], f["hmtx"][g][0])
+    letters = [glyph_for(f, c) for c in
+               "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    digits = [glyph_for(f, c) for c in "0123456789"]
     fea = f"@notes = [{note_class}];\n@notetwins = [{twin_class}];\n"
-    fea += "feature calt {\n  lookup ABCDigit {\n"
+    fea += "@letters = [" + " ".join(sorted({g for g in letters if g})) + "];\n"
+    fea += "@digits = [" + " ".join(digits) + "];\n"
+    fea += "@notecont = [" + " ".join(conts.values()) + "];\n"
+    # Protect: accidentals (Eb, F#) and glued letters (xC, CD) stay plain
+    # instead of rendering as wrong/extra notes.
+    hash_g = glyph_for(f, "#"); b_g = glyph_for(f, "b")
+    fea += "feature calt {\n  lookup ABCProtect {\n"
+    for ch in note_chars:
+        g = glyph_for(f, ch)
+        fea += f"    sub {g}' [{hash_g} {b_g}] by {conts[ch]};\n"
+        fea += f"    sub {g}' @letters by {conts[ch]};\n"
+        fea += f"    sub [@letters @digits @notecont] {g}' by {conts[ch]};\n"
+    fea += "  } ABCProtect;\n  lookup ABCDigit {\n"
+    for ch, step, digit in forms:
+        if not digit:
+            continue
+        g, dg = glyph_for(f, ch), glyph_for(f, digit)
+        fea += f"    ignore sub {g}' {dg} @letters;\n"
+        fea += f"    ignore sub @letters {g}' {dg};\n"
     for ch, step, digit in forms:
         if not digit:
             continue

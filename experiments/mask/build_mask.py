@@ -47,10 +47,11 @@ def build_mask(base_path, out_path, family):
     add_glyph(f, "mask.dot", pen.glyph(), adv, lsb=cx - r)
     # space keeps its own (blank) glyph so word gaps survive; everything else -> dot.
     space = glyph_for(f, " ")
+    nbsp = glyph_for(f, "\u00a0")
     fea = "feature calt {\n"
     dot_by_adv = {}
     for g in targets:
-        if g == space:
+        if g in (space, nbsp):
             continue
         g_adv = f["hmtx"][g][0]
         if g_adv not in dot_by_adv:

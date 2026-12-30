@@ -110,11 +110,23 @@ def build_percentbar(base_path, out_path, family):
         cont[d] = f"{digits[d]}.cont"
         composite(f, cont[d], [(digits[d], 0, 0)], adv[digits[d]])
     seps = [glyph_for(f, ","), glyph_for(f, ".")]
+    hyphen = glyph_for(f, "-"); uminus = glyph_for(f, "\u2212")
     fea += "lookup pbGuard {\n"
+    # leading zero (025% is not 25%) -- but not the middle zero of 100%
+    fea += f"  ignore sub @pbD {digits[0]}' @pbD;\n"
+    fea += f"  sub {digits[0]}' @pbD by {cont[0]};\n"
     for sep in seps:
         for d in range(10):
             fea += f"  sub @pbD {sep} {digits[d]}' by {cont[d]};\n"
-            fea += f"  sub @pbCont {digits[d]}' by {cont[d]};\n"
+    for sign in (hyphen, uminus):
+        if sign:
+            for d in range(10):
+                fea += f"  sub {sign} {digits[d]}' by {cont[d]};\n"
+    # 7+-digit percents: inert from the 7th digit on
+    for d in range(10):
+        fea += "  sub " + " ".join(["@pbD"] * 6) + f" {digits[d]}' by {cont[d]};\n"
+    for d in range(10):
+        fea += f"  sub @pbCont {digits[d]}' by {cont[d]};\n"
     fea += "} pbGuard;\n"
     fea = ("@pbD = [" + " ".join(digits) + "];\n"
            "@pbCont = [" + " ".join(cont[d] for d in range(10)) + "];\n") + fea

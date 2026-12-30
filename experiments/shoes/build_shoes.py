@@ -92,7 +92,14 @@ def build_shoes(base_path, out_path, family):
     spaces = [g for g in (glyph_for(f, " "), glyph_for(f, " ")) if g]
     boundary = spaces + [g for g in (glyph_for(f, c) for c in
                          ".,!?;:)]}\"-–/”’") if g]
+    guard = [glyph_for(f, c) for c in
+             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    digits = [glyph_for(f, c) for c in "0123456789"]
+    seps = [glyph_for(f, c) for c in ".,"]
     fea = f"@bnd = [{' '.join(boundary)}];\n"
+    fea += f"@guard = [{' '.join(sorted({g for g in guard if g}))}];\n"
+    fea += f"@digits = [{' '.join(digits)}];\n"
+    fea += f"@seps = [{' '.join(g for g in seps if g)}];\n"
     lookups = []
     for key in ("half", "whole"):
         items = forms[key]
@@ -100,6 +107,11 @@ def build_shoes(base_path, out_path, family):
             lname = f"Shoes{key.capitalize()}{start // 10}"
             lookups.append(lname)
             fea += f"lookup {lname} {{\n"
+            for typed, name in items[start:start + 10]:
+                rest = " ".join(glyph_for(f, ch) for ch in typed[1:])
+                fea += f"  ignore sub @guard {glyph_for(f, typed[0])}' {rest} @bnd;\n"
+                # EU42.5 / EU42,5 must not show whole-size EU42 equivalents
+                fea += f"  ignore sub {glyph_for(f, typed[0])}' {rest} @seps @digits;\n"
             for typed, name in items[start:start + 10]:
                 rest = " ".join(glyph_for(f, ch) for ch in typed[1:])
                 fea += f"  sub {glyph_for(f, typed[0])}' {rest} @bnd by {name};\n"

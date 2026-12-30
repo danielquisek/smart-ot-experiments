@@ -45,7 +45,7 @@ def build(base_path, out_path, family):
             layers[name] = [(g, idx), (bar, idx)]
         return name
 
-    word_glyphs = letters + digits + [under]
+    word_glyphs = letters + digits + [under, glyph_for(f, "-")]
     for g in word_glyphs + [bl, br, pct, dollar, period]:
         twin(g, "blue", 0, "highlight")
         twin(g, "red", 2)
@@ -90,7 +90,7 @@ def build(base_path, out_path, family):
     # 2. placeholders
     fea += "lookup placeholders {\n"
     fea += f"  sub {bl}' lookup toBlue @word;\n"
-    fea += f"  sub {bl}' lookup toBlue {br}' lookup toBlueClose;\n"
+    fea += f"  sub {bl}' lookup toRed {br}' lookup toRed;\n"  # {} is empty, not valid
     fea += "  sub @blue @word' lookup toBlue;\n"
     fea += f"  sub @blue {br}' lookup toBlueClose;\n"
     conv = [glyph_for(f, c) for c in "sdfiucxXoeEgG"]
