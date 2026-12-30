@@ -19,8 +19,7 @@ Honest limits: **double asterisks** are not special -- the inner
 pair forms the span, the outer asterisks stay regular; multiplication
 "2 *3* 4" reads as emphasis (edges must be non-space, so "a * b"
 does not trigger); a 3+ capital run inside a mixed word (abcDEF)
-bolds too; characters outside the twin set (Latin letters incl.
-Czech diacritics, digits, basic punctuation) break a span.
+bolds too; characters outside the twin set (mapped Latin letters including precomposed accents, digits, basic punctuation) break a span.
 Size cost: 244 KB TTF / 85 KB WOFF2, +179 twin glyphs (net smaller than base: feature tables are rebuilt) (base 336 KB).
 """
 
@@ -34,6 +33,8 @@ from smartot_helpers import add_axis_twins, composite, glyph_for, load, rename, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PALE = (0xBE, 0xBE, 0xC9, 0xFF)
+from smartot_repertoire import cased_letters
+
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýžàâäèêëìîïòôöùûüÿñçßæøå'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ'
 LETTERS = LOWER + UPPER
@@ -81,6 +82,10 @@ CAP = 24
 
 def build_emphasis(base_path, out_path, family):
     f = load(base_path)
+    LOWER = cased_letters(f, scripts=("LATIN",), case="lower")
+    UPPER = cased_letters(f, scripts=("LATIN",), case="upper")
+    LETTERS = LOWER + UPPER
+    CHARSET = LETTERS + DIGITS + PUNCT + " "
     twins = add_axis_twins(f, base_path, "w800", wght=800, chars=CHARSET, styled_kerning=True, here=HERE)
     layers = {}
     dim_twin(f, "*", layers)

@@ -74,7 +74,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Equation** | Inline scripts, radicals with extending rules and genuinely stacked, GPOS-anchored fractions. | `x^2 + a_1; sqrt(x^2+y^2); frac(a+b,c+d)` |
 | **FracDec** | Fraction and decimal shown above each other, both ways, negatives included. | `1/2  -1/3  0.5  -0.125` |
 | **Ratio** | Simplifiable ratios orange with simplified form above; simplest green. A leading minus is kept: -6:9 shows -2:3. | `-6:9 and 10:15 and -2:3` |
-| **BaseConv** | Hex and binary literals show their decimal value above, negatives included: -0xFF shows =-255. | `-0xFF 0x10 -0b1010 0b1111` |
+| **BaseConv** | Hex, binary and octal literals show exact decimal values above. | `-0xFF 0b1010 0o377.` |
 | **Variables** | Formula variables keep consistent colours, Greek included; words stay ink. | `α + β = γ;  θ = 2λ` |
 | **Spreadsheet** | Two-cell spreadsheet: A1=5 B1=3 SUM(A1:B1) evaluates in a pill above. | `A1=5 B1=3 SUM(A1:B1)` |
 | **Life** | A row of 10 Game of Life cells evolves above itself, three generations stacked, green blocks and faint dead frames. Needs a space or punctuation after the row. | `...###....!` |
@@ -103,7 +103,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 
 | Experiment | What it does | Try typing |
 |---|---|---|
-| **Kern** | Kerning-problem pairs (AV, To, Ly, r.) turn orange with a tick at the gap. | `AV VA AW WA To Ta Ly Yo r.` |
+| **Kern** | Highlight 3,775 meaningful actual Inter kerning pairs across Latin-1/Extended-A and common punctuation; original positioning remains unchanged. | `AV VA AW WA To Ta Ly Yo r.` |
 | **Ligature** | fi, fl, ff, ffi and ffl sequences glow green as units. | `office waffle cliff fluffy` |
 | **Guides** | Baseline, x-height, cap, ascender and descender lines through every glyph. | `Hamburgefonstiv Agjpqy 123` |
 | **SelfSpecimen** | A feature list that demonstrates itself: ligature, kerning, tabular, fractions, smallcaps, colour, smart. | `ligature kerning tabular fractions smallcaps colour smart` |
@@ -124,7 +124,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **FEN** | Chess board drawn above a FEN string or fen: code (8 table positions). | `fen:start` |
 | **Sudoku** | 9-digit rows in grid cells; duplicate digits in the row flag red. | `530070000 / 112233445` |
 | **Wordle** | Any five-letter ASCII GUESS/ANSWER pair scores green/yellow/grey with exact duplicate accounting. | `CRANE/SLATE SPEED/ERASE` |
-| **Maze** | Type a seed (1–20, maze, labyrinth) with a boundary each side, a solvable 9×9 maze appears above it. | ` 7  13  maze ` |
+| **Maze** | 121 seed forms, including maze:1–99 and the original 1–20, maze and labyrinth, generate verified solvable 9×9 mazes. | ` 7  13  maze ` |
 | **TicTacToe** | Play tic-tac-toe against the font: type your moves as digits 1–9 and it replies as O with perfect play — it never loses. | `529` |
 | **Snake** | A playable Snake game in the font: steer with w a s d, every letter carries the 8×8 board after that move, eat apples, do not crash. | `ddwwaass` |
 | **Mastermind** | Crack the font’s secret four-colour code: seed digit 1–6, guess with colour letters R G B Y O P, pegs score every guess. | `3RGBY / 3RRGB` |
@@ -214,7 +214,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 |---|---|---|
 | **DateTime** | Valid times get a sun/moon marker, invalid times red, dates blue. | `Schůzka 9:30, film 20:45, chyba 25:70` |
 | **Moon** | 792 official primary lunar-phase UTC dates from USNO, 2020–2035, draw the phase disc. | `2026-01-03, 2026-01-18, 2026-01-26` |
-| **Timezone** | Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored. | `Call at 14:00 CET sharp.` |
+| **Timezone** | Quarter-hour clock conversions from six explicit fixed-offset source zones, including India/Nepal, with ±1-day rollover markers. | `Call at 14:00 CET sharp.` |
 | **Expiry** | Expiry dates colour by distance from 30 Dec 2026 (the baked reference date): past red, within 30 days amber, later green. Rebuild with `--reference YYYY-MM-DD` on the Expiry builder to move the reference. | `Best before 12.11.2026, 15.1.2027, 2027-06-20.` |
 | **Calendar** | Mini month grid above exact year-month, 2020–2035 (192 months); weekends tinted. | `2026-01` |
 | **WorldMap** | Type a city and a dotted world map appears above it, red dot where the city is. | `Praha, London, New York, Tokyo` |
@@ -261,7 +261,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Homophones** | Confusable words coloured by set with a meaning hint above: their/there/they're, its/it's, to/too/two. | `Their house is over there; they're home.` |
 | **Pinyin** | Mandarin vowels coloured by tone: 1 blue, 2 green, 3 orange, 4 red, neutral grey. | `mā má mǎ mà ma — Nǐ hǎo!` |
 | **Phrasebook** | 119 known English travel phrases get a Czech gloss above every word, interlinear-style. | `where is the station.` |
-| **LanguageID** | A flag chip — EN, CZ, DE, FR or ES — marks the first characteristic word from a 40,000-spelling discriminative vocabulary. | `Bonjour, merci beaucoup. Děkuji, dnes jsem velmi rád.` |
+| **LanguageID** | A flag chip — EN, CZ, DE, FR, ES, PL, IT, PT or NL — marks the first characteristic word from a 72,000-spelling discriminative vocabulary. | `Bonjour, merci beaucoup. Děkuji, dnes jsem velmi rád.` |
 
 ## Building
 

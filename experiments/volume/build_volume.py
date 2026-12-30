@@ -27,7 +27,7 @@ references to one lookup, which would collapse the passes).
 
 Honest limits: marks must be glued to the word ("yes !" and a lone
 "!!!" stay regular) and a normal sentence-final "!" still lifts its
-word to 600; only ASCII + Czech letters get twins, so a word with
+word to 600; mapped common European and Vietnamese Latin letters get twins, so a word with
 ä or ß breaks at that letter; the triple must be the same letter in
 the same case ("nOoO" stays regular) and natural triples fire too
 ("brrr", "shhh"); propagation caps at about 24 letters left of the
@@ -47,6 +47,8 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from smartot_helpers import add_axis_twins, glyph_for, load, rename
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+from smartot_repertoire import practical_latin
+
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ'
 LETTERS = LOWER + UPPER
@@ -78,6 +80,9 @@ def simple_lookup(name, pairs):
 
 def build_volume(base_path, out_path, family):
     f = load(base_path)
+    LETTERS = practical_latin(f)
+    WORDCHARS = LETTERS + DIGITS + "'’-"
+    CHARSET = WORDCHARS + "!"
     twins = {suffix: add_axis_twins(f, base_path, suffix, wght=wght,
                                     xscale=xscale, chars=CHARSET,
                                     styled_kerning=True, here=HERE)

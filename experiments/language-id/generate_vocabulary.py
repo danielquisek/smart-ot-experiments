@@ -17,8 +17,8 @@ import importlib.util
 
 HERE=Path(__file__).resolve().parent
 RECORD=re.compile(r" word=(.*?),f=(\d+),flags=([^,]*),originalFreq=(\d+)")
-FILES={"EN":("en_US","en_GB"),"CZ":("cs",),"DE":("de",),"FR":("fr",),"ES":("es",)}
-SOURCE_SHA256 = {'en_US_wordlist.combined.gz': '0f78dd455b532be169a23f233227b811fabced4b5bd7fc9c40cc05839793bcbd', 'en_GB_wordlist.combined.gz': '2d8555b0f1e256be9953a4575595f2fc76d559bffdf3fa4c9bd7f263185d9b58', 'cs_wordlist.combined.gz': 'd9974c28a0535f68de55fbc6c914248e82382e52a79184f54883463e67e89c5d', 'de_wordlist.combined.gz': '07ae553cd55f9901412065bad7617379908ed5f2a701d226ffde85a9b8ffd5c0', 'fr_wordlist.combined.gz': 'cc917a0a81acab0ea12089c2fb06b5c6be98c75f23a7605bfdbbeb698abfd65e', 'es_wordlist.combined.gz': '889ad52bce2933e2a30a0560b8d5a76f5334500e776a7db7c7cb3e9e79fc2652'}
+FILES={"EN":("en_US","en_GB"),"CZ":("cs",),"DE":("de",),"FR":("fr",),"ES":("es",),"PL":("pl",),"IT":("it",),"PT":("pt_PT","pt_BR"),"NL":("nl",)}
+SOURCE_SHA256 = {'en_US_wordlist.combined.gz': '0f78dd455b532be169a23f233227b811fabced4b5bd7fc9c40cc05839793bcbd', 'en_GB_wordlist.combined.gz': '2d8555b0f1e256be9953a4575595f2fc76d559bffdf3fa4c9bd7f263185d9b58', 'cs_wordlist.combined.gz': 'd9974c28a0535f68de55fbc6c914248e82382e52a79184f54883463e67e89c5d', 'de_wordlist.combined.gz': '07ae553cd55f9901412065bad7617379908ed5f2a701d226ffde85a9b8ffd5c0', 'fr_wordlist.combined.gz': 'cc917a0a81acab0ea12089c2fb06b5c6be98c75f23a7605bfdbbeb698abfd65e', 'es_wordlist.combined.gz': '889ad52bce2933e2a30a0560b8d5a76f5334500e776a7db7c7cb3e9e79fc2652', 'pl_wordlist.combined.gz': '75a7a488e014ec3b9dbdb2527f09bca6bb28c250232d9ba50cb0ee1f8738ea45', 'it_wordlist.combined.gz': '4ac1fa3b112130416843f5abc2a61fdbd2395a41fb6a719790cd7c45934218ec', 'pt_PT_wordlist.combined.gz': '5f95bd4c2b1ada44069e9551e9eff9f1dd572f42a9edac1b23a9d7bf0445971b', 'pt_BR_wordlist.combined.gz': 'f9b7c2f610eacebc782c7d24e64d8ad2620b449defbac326507dfb5702c6c48b', 'nl_wordlist.combined.gz': 'a647ed5fdd846d3240572c9cb10fb8c30880df2ebefea6184a378adb713cd0cd'}
 CAP=8000
 MIN_WORD_LENGTH=3
 MAX_WORD_LENGTH=24
@@ -26,7 +26,7 @@ MAX_WORD_LENGTH=24
 # spellings appear as uncommon borrowings in another language's keyboard.
 # Do not generalize this exception to unrelated words with different meanings
 # (e.g. gift, kind, die, was, hier, aller, comment, con, es, tu, ano).
-REVIEWED_LOANWORDS={"EN":("hello",),"FR":("bonjour","merci","beaucoup","bonsoir"),"ES":("hola","gracias")}
+REVIEWED_LOANWORDS={"EN":("hello",),"FR":("bonjour","merci","beaucoup","bonsoir"),"ES":("hola","gracias"),"PL":("dziękuję",),"IT":("buongiorno",),"PT":("obrigado",),"NL":("goedemorgen",)}
 EXCLUDE={"london","paris","berlin","praha","prague","google","facebook","youtube",
          "microsoft","amazon","wikipedia","twitter","instagram","whatsapp",
          "iphone","android","internet","email","online","ok","okay"}
@@ -74,7 +74,7 @@ def generate(source,cap=CAP):
     for lang in FILES:
         # Keep legacy evidence that is genuinely unshared, plus reviewed
         # greetings needed by the original UI's examples.
-        original=set(base.LEGACY_WORDS[lang])
+        original=set(base.LEGACY_WORDS.get(lang,()))
         reviewed=set(REVIEWED_LOANWORDS.get(lang,()))
         core={w for w in original if unique(w,lang)}|reviewed
         core={w for w in core if all(c in letters for c in w) and w not in EXCLUDE}

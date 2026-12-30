@@ -20,8 +20,7 @@ the single-# form works ("## " does not); a heading longer than 40
 chars, or body text in the same shaping run after a short heading,
 is styled for the first 40 chars after "# " and then stops; line
 height does not grow with the 1.15x glyphs, so tight leading can
-clip; characters outside the twin set (Latin letters incl. Czech
-diacritics, digits, basic punctuation) end the heading early.
+clip; characters outside the twin set (mapped Latin letters including precomposed accents, digits, basic punctuation) end the heading early.
 Size cost: 247 KB TTF / 85 KB WOFF2, +179 twin glyphs (net smaller than base: feature tables are rebuilt) (base 336 KB).
 """
 
@@ -35,6 +34,8 @@ from smartot_helpers import add_axis_twins, composite, glyph_for, load, rename, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PALE = (0xBE, 0xBE, 0xC9, 0xFF)
+from smartot_repertoire import cased_letters
+
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýžàâäèêëìîïòôöùûüÿñçßæøå'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ'
 LETTERS = LOWER + UPPER
@@ -82,6 +83,10 @@ CAP = 40
 
 def build_heading_optical(base_path, out_path, family):
     f = load(base_path)
+    LOWER = cased_letters(f, scripts=("LATIN",), case="lower")
+    UPPER = cased_letters(f, scripts=("LATIN",), case="upper")
+    LETTERS = LOWER + UPPER
+    CHARSET = LETTERS + DIGITS + PUNCT + " "
     twins = add_axis_twins(f, base_path, "head", wght=700, opsz=32,
                            scale=1.15, chars=CHARSET, styled_kerning=True, here=HERE)
     layers = {}

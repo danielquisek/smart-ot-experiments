@@ -1,39 +1,19 @@
 #!/usr/bin/env python3
-"""SmartOT BaseConv: hex/binary literals show decimal above.
+"""SmartOT baseconv: Type a hex, binary or octal literal such as 0xFF, 0b1010 or 0o377, followed by a space. The decimal value appears above it; a leading minus is honoured. All supported values are exact, and the typed source stays untouched.
 
-Type 0xFF, 0xA5, 0b1010 or 0b10101010 followed by a boundary (space or
-punctuation) and "=255" / "=165" / "=10" / "=170" appears in small blue
-digits centred above the literal. The
-annotation appears once the boundary is typed, so a literal at the very
-end of the text shows nothing until you type past it. Text untouched.
-A leading minus at a boundary (hyphen or U+2212) is included:
--0xFF -> =-255, -0b1010 -> =-10 (but -0x0 still shows =0). After a
-digit/letter (3-0xFF) the minus is a range/subtraction and the literal
-annotates positive, exactly as before.
-
-Coverage is a generated pattern table, not computation: every hex value
-0x0-0xFF (1-2 hex digits, x/X prefix, a-f/A-F digits, leading zero
-allowed, e.g. 0x0F =15) and every binary value of 1-8 bits
-(0b0-0b11111111, b/B prefix). That is ~2,000 contextual rules; the twin
-of the leading 0 carries the baked annotation, centred using the real
-advances of the glyphs typed.
-
-Limits: 3+ hex digits (0x1FF) and 9+ bits get no annotation at all --
-the required boundary stops a shorter pattern matching inside them, so
-they fail clean rather than showing a wrong value. No octal (0o), no
-suffix (0xFFu shows nothing: u is not a boundary), no underscores.
-A literal glued to a preceding letter still annotates (x0xFF ) -- the
-font cannot see word boundaries on the left.
+Limits: Hex 1–2 digits, binary 1–8 bits and octal 1–3 digits up to 0o377 (all 0–255). Upper/lowercase prefixes, leading zeroes, minus signs at a boundary supported; no suffixes, underscores, attached word prefix, larger values or decimal input.
+Text layer untouched.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 import itertools
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from smartot_numeric_geometry import fix_annotation_lsbs
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, word_guard
 
 BLUE = (0x00, 0x57, 0xB8, 0xFF)
 MINUS = "\u2212"      # true minus: annotation sign, also accepted as input
@@ -59,7 +39,7 @@ def build_baseconv(base_path, out_path, family):
     minus = glyph_for(f, MINUS)
     layers = {}
     baked = {}
-    for g in (hyphen, minus):  # protected twins, identical rendering
+    for g in (hyphen, minus, zero):  # protected twins, identical rendering
         composite(f, g + ".prot", [(g, 0, 0)], f["hmtx"][g][0])
 
     def annotation_twin(token_glyphs, value, negative=False, nominal_w=None):
@@ -103,17 +83,22 @@ def build_baseconv(base_path, out_path, family):
 
     # token patterns: (glyph sequence after leading 0, value), longest first
     patterns = []
-    hex_chars = "0123456789abcdefABCDEF"
-    for prefix in "xX":
+    hex_chars = "0123456789abcdef"
+    for prefix in "x":
         for length in (2, 1):
             for combo in itertools.product(hex_chars, repeat=length):
                 s = "".join(combo)
                 patterns.append((prefix + s, int(s, 16)))
-    for prefix in "bB":
+    for prefix in "b":
         for length in range(8, 0, -1):
             for combo in itertools.product("01", repeat=length):
                 s = "".join(combo)
                 patterns.append((prefix + s, int(s, 2)))
+    for prefix in "o":
+        for length in range(3,0,-1):
+            for combo in itertools.product("01234567",repeat=length):
+                octal="".join(combo)
+                if int(octal,8)<=255:patterns.append((prefix+octal,int(octal,8)))
     # longest token first so a shorter pattern never wins at a position
     patterns.sort(key=lambda p: -len(p[0]))
 
@@ -133,6 +118,8 @@ def build_baseconv(base_path, out_path, family):
         [hyphen, minus, hyphen + ".prot", minus + ".prot"]
     minus_glue = [g for g in minus_glue if g]
     fea = "@minusglue = [" + " ".join(minus_glue) + "];\n"
+    for c in "xb oabcdef".replace(" ",""):
+        fea+=f"@bc{c} = [{glyph_for(f,c)} {glyph_for(f,c.upper())}];\n"
     fea += "feature calt {\n"
     fea += "  lookup ProtectMinus {\n"
     fea += f"    sub @minusglue {hyphen}' by {hyphen}.prot;\n"
@@ -142,25 +129,38 @@ def build_baseconv(base_path, out_path, family):
     from collections import defaultdict
     group_w = defaultdict(list)
     for suffix, value in patterns:
-        cat = ("hex" if suffix[0] in "xX" else "bin") + str(len(suffix) - 1)
+        cat = ("hex" if suffix[0] in "xX" else "oct" if suffix[0] in "oO" else "bin") + str(len(suffix) - 1)
         group_w[(value, cat)].append(
             f["hmtx"][zero][0] + sum(f["hmtx"][glyph_for(f, ch)][0]
                                      for ch in suffix))
     nominal = {k: round(sum(v) / len(v) / 100) * 100
                for k, v in group_w.items()}
-    fea += "  lookup Annotate {\n"
+    fea += "  lookup GuardLeft {\n"
+    guard=" ".join(word_guard(f)+[zero+".prot"])
+    fea += f"    sub [{guard}] {zero}' by {zero}.prot;\n"
+    fea += "  } GuardLeft;\n"
+    separators=[glyph_for(f,c) for c in ".:"]
+    for g in separators:composite(f,g+".numeric",[(g,0,0)],f["hmtx"][g][0])
+    fea += "  lookup NumericBoundary {\n"
+    dc=" ".join(digits+[zero+".prot"])
+    for g in separators:fea += f"    sub {g}' [{dc}] by {g}.numeric;\n"
+    fea += "  } NumericBoundary;\n"
+
     neg_twins = {}   # negative twin -> {positive twins}
-    for suffix, value in patterns:
-        glyphs = [zero] + [glyph_for(f, ch) for ch in suffix]
+    for i,(suffix,value) in enumerate(patterns):
+        if i%100==0:
+            if i:fea += f"  }} Annotate{i-100};\n"
+            fea += f"  lookup Annotate{i} {{\n"
+        glyphs = [zero] + [glyph_for(f,ch)+(".prot" if ch=="0" else "") for ch in suffix]
         twin = annotation_twin(glyphs, value)
         if value:
-            cat = ("hex" if suffix[0] in "xX" else "bin") + str(len(suffix) - 1)
+            cat = ("hex" if suffix[0] in "xX" else "oct" if suffix[0] in "oO" else "bin") + str(len(suffix) - 1)
             neg = annotation_twin(glyphs, value, negative=True,
                                   nominal_w=nominal[(value, cat)])
             neg_twins.setdefault(neg, set()).add(twin)
-        rest = " ".join(glyphs[1:])
+        rest = " ".join(("@bc"+ch) if ch.isalpha() else glyph_for(f,ch)+(".prot" if ch=="0" else "") for ch in suffix)
         fea += f"    sub {zero}' {rest} {bclass} by {twin};\n"
-    fea += "  } Annotate;\n"
+    fea += f"  }} Annotate{(len(patterns)-1)//100*100};\n"
     fea += "  lookup Negate {\n"
     # one short rule per positive twin (glyph-based chaining compiles
     # far smaller than class-input rules here)
@@ -173,6 +173,7 @@ def build_baseconv(base_path, out_path, family):
     print("baseconv rules", len(patterns), "twins", len(layers))
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, [BLUE])
+    fix_annotation_lsbs(f)
     rename(f, family)
     f.save(out_path)
     return out_path

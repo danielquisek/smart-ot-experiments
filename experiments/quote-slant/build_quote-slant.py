@@ -41,8 +41,8 @@ from smartot_helpers import add_axis_twins, composite, glyph_for, load, rename, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PALE = (0xBE, 0xBE, 0xC9, 0xFF)
-LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýžàâäèêëìîïòôöùûüÿñçßæøå'
-UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ'
+LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýžàâäèêëìîïòôöùûüÿñçßæøåąćęłńśźżőűășțğışðþ'
+UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅĄĆĘŁŃŚŹŻŐŰĂȘȚĞİŞÐÞ'
 LETTERS = LOWER + UPPER
 DIGITS = "0123456789"
 PUNCT = '.,;:!?()[]{}-–—/&%@#*+=<>|~^_$€£\'’‘‚“”„«»`"'

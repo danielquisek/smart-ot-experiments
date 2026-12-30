@@ -1,7 +1,7 @@
 # LanguageID vocabulary and provenance
 
-The font contains **40,000 recognised spellings** (8,000 each for English,
-Czech, German, French and Spanish), with lowercase and title-case matching.
+The font contains **72,000 recognised spellings** (8,000 each for English,
+Czech, German, French, Spanish, Polish, Italian, Portuguese and Dutch), with lowercase and title-case matching.
 It does not contain a running language model, copied example sentences,
 translations or a frequency API.
 
@@ -22,10 +22,12 @@ vocabulary source's attribution and notice are retained separately and
 identified in the font description. The derived list is not a copy of
 the original dictionaries or an original frequency table.
 
-The six source files are `en_US_wordlist.combined.gz`,
+The eleven source files are `en_US_wordlist.combined.gz`,
 `en_GB_wordlist.combined.gz`, `cs_wordlist.combined.gz`,
-`de_wordlist.combined.gz`, `fr_wordlist.combined.gz`, and
-`es_wordlist.combined.gz`; SHA-256 fingerprints of their exact bytes are
+`de_wordlist.combined.gz`, `fr_wordlist.combined.gz`,
+`es_wordlist.combined.gz`, `pl_wordlist.combined.gz`, `it_wordlist.combined.gz`,
+`pt_PT_wordlist.combined.gz`, `pt_BR_wordlist.combined.gz`, and
+`nl_wordlist.combined.gz`; SHA-256 fingerprints of their exact bytes are
 in `vocabulary.json`.
 
 ## Selection method
@@ -33,20 +35,21 @@ in `vocabulary.json`.
 - Normalize NFC and lowercase. Preserve accents and ß; do not strip marks
   or synthesize accent-free forms.
 - Use the original LatinIME 0–255 frequency ranking (input-method scores,
-  not measured corpus token counts); merge US and UK English.
+  not measured corpus token counts); merge US and UK English and European and Brazilian Portuguese.
 - Exclude non-alphabetic words, unsupported glyphs, abbreviations,
   flagged nonwords/offensive forms, capitalized-only entries outside German
   (German nouns conventionally begin with capitals), selected international
   brand/place spellings, and new words shorter than three or longer than
   24 characters.
 - Reject any newly selected spelling attested in any one of the other
-  four full input dictionaries, **even at low rank**. Shared forms such as
-  die, was, je, ne, tu, es, con, hier, aller, gift, kind, comment, piano,
+  eight language groups' full input dictionaries, **even at low rank**. Shared forms such as
+  die, was, je, ne, tu, es, con, hier, aller, gift, kind, comment, casa, come, mano, uno, piano,
   hotel and restaurant are not evidence.
 - Retain unshared characteristic words from the former SmartOT list.
   A deliberately small reviewed exception retains the familiar greetings
-  hello, bonjour, merci, beaucoup, bonsoir, hola and gracias, which are
-  occasionally borrowed across languages. This preserves the original
+  hello, bonjour, merci, beaucoup, bonsoir, hola, gracias, dziękuję,
+  buongiorno, obrigado and goedemorgen, which may appear as borrowings
+  across languages. This preserves the original
   specimen and does not permit automatic exceptions for overlapping words.
 - Take the top 8,000 per language by rank, break ties alphabetically,
   and sort the output spellings to obtain deterministic rules.
@@ -74,3 +77,16 @@ or unlisted inflections, and evaluates the first evidence word rather than
 the whole sentence. A borrowed/foreign term, unusual spelling or another
 language can produce a false label. Words joined by apostrophes/hyphens
 are not matched as prefixes. Multiple shaping runs may reset context.
+
+The nine-language extension deliberately re-screens every old spelling against
+all nine dictionaries. More overlaps are suppressed, so coverage on some
+previously supported short phrases can fall while avoiding false evidence.
+The experiment codes are EN, CZ, DE, FR, ES, PL, IT, PT and NL. The PT flag
+is a simplified Portugal flag (both European and Brazilian Portuguese vocabulary).
+
+Native validation: every 72,000 spelling in lowercase and title case was
+shaped (144,000 probes), zero mismatches. The prior five-language validation
+set scored 72/75 with 0 wrong labels, prior independent holdout 44/50 with
+0 wrong labels; a fresh four-new-language holdout scored 55/60 with 0 wrong
+labels. The remaining sentences were left unlabelled. These authored
+examples are not a population-wide accuracy estimate.

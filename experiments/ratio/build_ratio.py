@@ -1,20 +1,8 @@
 #!/usr/bin/env python3
-"""SmartOT Ratio: ratios a:b with a, b <= 20
-(the brief said 12 but its own example 10:15 needs 15, so 20). A simplifiable ratio
-is flagged orange with its simplified form above (6:9 -> 2:3,
-12:8 -> 3:2); an already-simplest ratio is green with no annotation
-(2:3, 5:7). A leading minus at a boundary (hyphen or U+2212) belongs
-to the ratio and is coloured with it: -6:9 -> -2:3 (orange), -2:3
-stays green; a minus before the second part (6:-9) shows nothing,
-and after a digit/letter (3-6:9) it is a range, so 6:9 annotates
-positive. Table generated programmatically (all 400 pairs), calt
-only, text untouched.
+"""SmartOT ratio: Type a ratio like 24:30 and the simplest ratio 4:5 appears above in orange; an already simplified ratio is green. Every pair of parts from 1 to 30 is precomputed.
 
-Limits: parts above 20 (22:33) or zero, spaces around the colon
-(6 : 9) and decimals show nothing; colour/annotation appear once a
-following space/punctuation boundary is typed. Times like 6:09 are
-not ratios here (09 is not a table entry), but a clock time that
-happens to be a:b with both parts <= 20, e.g. 9:12, will be flagged.
+Limits: Parts 1–30, no spaces around the colon; a leading minus belongs to the first number only. Clock times such as 9:12 still match; a following space or punctuation activates it.
+Text layer untouched.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -51,9 +39,10 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 
 # glyph, centred over the whole source; COLR paints it, the composite is
 # the mono fallback. Superscript parts use a smaller, raised twin.
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from smartot_numeric_geometry import fix_annotation_lsbs
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, word_guard
 
 SMALL = 0.42          # annotation scale
 SUP = 0.30            # superscript scale
@@ -82,6 +71,7 @@ def pattern_glyphs(f, source):
         g = glyph_for(f, ch)
         if ch.isdigit() and i > 0 and (source[i-1].isalnum() or source[i-1] in ".,/:"):
             g = g + ".prot"
+        if ch==":":g += ".numeric"
         out.append(g)
     return out
 
@@ -93,6 +83,8 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     digits = [glyph_for(f, str(d)) for d in range(10)]
     for g in digits:  # protected twins, identical rendering
         composite(f, g + ".prot", [(g, 0, 0)], f["hmtx"][g][0])
+    separators=[glyph_for(f,c) for c in ".,/:"]
+    for g in separators:composite(f,g+".numeric",[(g,0,0)],f["hmtx"][g][0])
     baked = {}
     variants = {}   # source -> (variant_name, glyph_seq, base_idx)
     neg_twins = {}   # source -> (hyphen_twin, minus_twin) carrying the ink
@@ -177,7 +169,7 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     if colour_rest:
         for src, (name, seq, base_idx) in variants.items():
             for g in seq[1:]:
-                base_g = g[:-5] if g.endswith(".prot") else g
+                base_g = g[:-5] if g.endswith(".prot") else g[:-8] if g.endswith(".numeric") else g
                 tname = f"{g}.c{base_idx}"
                 if tname not in rest_twins:
                     composite(f, tname, [(base_g, 0, 0)], f["hmtx"][base_g][0])
@@ -194,12 +186,12 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     import unicodedata
     letters = [g for cp, g in sorted(f.getBestCmap().items())
                if unicodedata.category(chr(cp)).startswith("L")]
-    glue = digits + [g + ".prot" for g in digits] + letters + \
-        [glyph_for(f, c) for c in ".,/:"]
+    glue = digits + [g + ".prot" for g in digits] + word_guard(f) + \
+        [glyph_for(f, c) for c in ".,/:_"]
     glue = [g for g in glue if g]
     # a minus after any of these is a range/subtraction, not a sign;
     # after space/bracket/=/:/,/ it is a sign, so those are absent here
-    minus_glue = digits + [g + ".prot" for g in digits] + letters + \
+    minus_glue = digits + [g + ".prot" for g in digits] + word_guard(f) + \
         [glyph_for(f, c) for c in ".%_)]}”’"] + \
         [hyphen, minus, hyphen + ".prot", minus + ".prot"]
     minus_glue = [g for g in minus_glue if g]
@@ -207,10 +199,14 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     fea += "@minusglue = [" + " ".join(minus_glue) + "];\n"
     boundary = [glyph_for(f, c) for c in BOUNDARY]
     bclass = "[" + " ".join(b for b in boundary if b) + "]"
+    number_cont = "[" + " ".join(digits + [g + ".prot" for g in digits]) + "]"
+
     fea += "feature calt {\n  lookup ProtectDigits {\n"
     for g in digits:
         fea += f"    sub @glue {g}' by {g}.prot;\n"
-    fea += "  } ProtectDigits;\n"
+    fea += "  } ProtectDigits;\n  lookup ProtectSeparator {\n"
+    for g in separators:fea += f"    sub {g}' {number_cont} by {g}.numeric;\n"
+    fea += "  } ProtectSeparator;\n"
     fea += "  lookup ProtectMinus {\n"
     fea += f"    sub @minusglue {hyphen}' by {hyphen}.prot;\n"
     fea += f"    sub @minusglue {minus}' by {minus}.prot;\n"
@@ -219,21 +215,28 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     for src, (spec, ann_idx, base_idx) in items:
         by_len.setdefault(len(src), []).append(src)
     for length in sorted(by_len, reverse=True):
-        fea += f"  lookup Annotate{length} {{\n"
-        for src in by_len[length]:
-            name, seq, _ = variants[src]
-            rest = " ".join(seq[1:])
-            fea += f"    sub {seq[0]}' {rest} {bclass} by {name};\n"
-        fea += f"  }} Annotate{length};\n"
+        values=by_len[length]
+        for offset in range(0,len(values),100):
+            batch=values[offset:offset+100]
+            lookup=f"Annotate{length}_{offset}"
+            fea += f"  lookup {lookup} {{\n"
+            for src in batch:
+                name, seq, _ = variants[src]
+                rest = " ".join(seq[1:])
+                fea += f"    sub {seq[0]}' {rest} {bclass} by {name};\n"
+            fea += f"  }} {lookup};\n"
     if colour_rest:
-        fea += "  lookup ColourRest {\n"
-        for src, (name, seq, base_idx) in variants.items():
-            done = [name]
-            for g in seq[1:]:
-                tname = f"{g}.c{base_idx}"
-                fea += f"    sub {' '.join(done)} {g}' by {tname};\n"
-                done.append(tname)
-        fea += "  } ColourRest;\n"
+        values=list(variants.items())
+        for offset in range(0,len(values),100):
+            lookup=f"ColourRest{offset}"
+            fea += f"  lookup {lookup} {{\n"
+            for src, (name, seq, base_idx) in values[offset:offset+100]:
+                done = [name]
+                for g in seq[1:]:
+                    tname = f"{g}.c{base_idx}"
+                    fea += f"    sub {' '.join(done)} {g}' by {tname};\n"
+                    done.append(tname)
+            fea += f"  }} {lookup};\n"
     fea += "  lookup Negate {\n"
     # grouped by twin with a lookahead class: one rule per twin instead
     # of one per pattern, which keeps GSUB compact
@@ -258,6 +261,7 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, palette)
+    fix_annotation_lsbs(f)
     rename(f, family)
     f.save(out_path)
     print(out_path, "patterns:", len(items))
@@ -270,8 +274,8 @@ GREEN = (0x0E, 0x7A, 0x3D, 0xFF)
 def patterns():
     from math import gcd
     out = []
-    for a in range(1, 21):
-        for b in range(1, 21):
+    for a in range(1, 31):
+        for b in range(1, 31):
             g = gcd(a, b)
             if g > 1:
                 out.append((f"{a}:{b}", ann(f"{a // g}:{b // g}"), 0, 0))

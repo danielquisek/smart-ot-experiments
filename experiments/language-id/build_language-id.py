@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SmartOT LanguageID: five languages, one flag chip per sentence.
+"""SmartOT LanguageID: nine languages, one flag chip per sentence.
 
 The first recognised whole word followed by a boundary labels the sentence.
 An audited, frequency-ranked discriminative vocabulary is shipped as a
@@ -68,21 +68,26 @@ LANG_COLOUR = {
     "DE": (0x9C, 0x6B, 0x00, 0xFF),   # dark gold (readable)
     "FR": (0x00, 0x7A, 0x7A, 0xFF),   # teal
     "ES": (0xE8, 0x6E, 0x00, 0xFF),   # orange
+    "PL": (0xA1, 0x25, 0x48, 0xFF),   # burgundy
+    "IT": (0x16, 0x70, 0x38, 0xFF),   # green
+    "PT": (0x78, 0x3D, 0x87, 0xFF),   # purple
+    "NL": (0x38, 0x4B, 0x95, 0xFF),   # indigo
 }
 WHITE = (0xFF, 0xFF, 0xFF, 0xFF)
 BLACK = (0x1B, 0x1B, 0x2F, 0xFF)
 RED = (0xD9, 0x2B, 0x2B, 0xFF)
 GOLD = (0xF2, 0xC2, 0x00, 0xFF)
 BLUE = (0x00, 0x57, 0xB8, 0xFF)
+GREEN = (0x16, 0x80, 0x3C, 0xFF)
 FRAME = (0x8A, 0x8F, 0x98, 0xFF)
-PALETTE = [LANG_COLOUR[k] for k in ("EN", "CZ", "DE", "FR", "ES")] + \
-          [WHITE, BLACK, RED, GOLD, BLUE, FRAME]
-I_LANG = {k: i for i, k in enumerate(("EN", "CZ", "DE", "FR", "ES"))}
-I_WHITE, I_BLACK, I_RED, I_GOLD, I_BLUE, I_FRAME = range(5, 11)
+PALETTE = list(LANG_COLOUR.values()) + [WHITE, BLACK, RED, GOLD, BLUE, FRAME, GREEN]
+I_LANG = {k:i for i,k in enumerate(LANG_COLOUR)}
+I_WHITE, I_BLACK, I_RED, I_GOLD, I_BLUE, I_FRAME, I_GREEN = range(len(I_LANG),len(I_LANG)+7)
 
 LETTERS = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
            "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
-           "àâäèêëìîïòôöùûüÿñçßæœøåÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆŒØÅ")
+           "àâäèêëìîïòôöùûüÿñçßæœøåÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆŒØÅ"
+           "ąćęłńóśźżĄĆĘŁŃÓŚŹŻãõÃÕĳĲ")
 # glyphs the done-state propagates through (not .!? -- those reset)
 CARRY = LETTERS + "“”‘’„‚\u00a0\u202f" + "0123456789 ,;:()[]{}\"'«»-–—/#$%^*+=<>@~`|\\€£¥©®°•…"
 
@@ -145,6 +150,23 @@ def flag_layers(f, code):
         rect(x0, y1 - h // 4, x1, y1, I_RED)
         rect(x0, y0 + h // 4, x1, y1 - h // 4, I_GOLD)
         rect(x0, y0, x1, y0 + h // 4, I_RED)
+    elif code == "PL":
+        rect(x0, y0, x1, y0+h//2, I_RED)
+    elif code == "IT":
+        rect(x0, y0, x0+w//3, y1, I_GREEN)
+        rect(x0+2*w//3, y0, x1, y1, I_RED)
+    elif code == "PT":
+        rect(x0,y0,x0+w*2//5,y1,I_GREEN)
+        rect(x0+w*2//5,y0,x1,y1,I_RED)
+        # Simplified armillary sphere, legible at the tiny chip size.
+        import math
+        cx=x0+w*2/5;cy=y0+h/2;r=h*0.23
+        circ=poly_glyph(f,"lid.PT.sphere",[(round(cx+r*math.cos(2*math.pi*i/24)),round(cy+r*math.sin(2*math.pi*i/24))) for i in range(24)])
+        layers.append((circ,I_GOLD))
+        rect(cx-r/3,cy-r/2,cx+r/3,cy+r/2,I_WHITE)
+    elif code == "NL":
+        rect(x0,y1-h//3,x1,y1,I_RED)
+        rect(x0,y0,x1,y0+h//3,I_BLUE)
     frame = frame_glyph(f, f"lid.{code}.flagframe", x0, y0, x1, y1, 10, 0)
     layers.append((frame, I_FRAME))
     # language code letters right of the flag, baked at final
@@ -293,18 +315,22 @@ def make_proof(font_path, proof_path):
     draw=ImageDraw.Draw(img)
     title=ImageFont.truetype(font_path,40)
     caption=ImageFont.truetype(font_path,20)
-    text=ImageFont.truetype(font_path,35)
+    text=ImageFont.truetype(font_path,29)
     draw.text((64,45),"SmartOT LanguageID",font=title,fill="#161616",features=["-calt"])
     count=sum(map(len,word_lists().values()))
-    draw.text((65,103),f"{count:,} discriminative words across five languages · first evidence wins",
+    draw.text((65,103),f"{count:,} discriminative words across {len(word_lists())} languages · first evidence wins",
               font=caption,fill="#666666",features=["-calt"])
     draw.line((64,143,1216,143),fill="#d7d7d7")
-    for i,line in enumerate(LINES):
-        y=206+i*94
-        draw.text((64,y),line,font=text,fill="#1b1b2f",anchor="ls",
+    samples=("Fresh vegetables grow in the garden.","Děkuji, dnes jsem velmi rád.",
+             "Ich bin heute sehr glücklich.","Bonjour, merci beaucoup.",
+             "Hola, muchas gracias.","Dziękuję za piękne kwiaty.",
+             "Buongiorno, come stai?","Obrigado pela sua ajuda.",
+             "Goedemorgen, hoe gaat het?","Xyzzy plover quux wibble.")
+    for i,line in enumerate(samples):
+        x=64+(i//5)*590;y=216+(i%5)*104
+        draw.text((x,y),line,font=text,fill="#1b1b2f",anchor="ls",
                   embedded_color=True)
-        if i<len(LINES)-1:
-            draw.line((64,y+20,1216,y+20),fill="#eeeeee")
+        if i%5!=4:draw.line((x,y+20,x+562,y+20),fill="#eeeeee")
     img.save(proof_path)
     return proof_path
 

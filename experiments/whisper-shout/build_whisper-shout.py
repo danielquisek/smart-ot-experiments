@@ -35,6 +35,8 @@ from smartot_helpers import add_axis_twins, composite, glyph_for, load, rename, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PALE = (0xBE, 0xBE, 0xC9, 0xFF)
+from smartot_repertoire import cased_letters
+
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýžàâäèêëìîïòôöùûüÿñçßæøå'
 UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ'
 LETTERS = LOWER + UPPER
@@ -79,6 +81,10 @@ def span_content(n, twin_lookup):
 
 def build_whisper_shout(base_path, out_path, family):
     f = load(base_path)
+    LOWER = cased_letters(f, scripts=("LATIN",), case="lower")
+    UPPER = cased_letters(f, scripts=("LATIN",), case="upper")
+    LETTERS = LOWER + UPPER
+    CHARSET = LETTERS + DIGITS + PUNCT + " "
     light = add_axis_twins(f, base_path, "w300", wght=300, chars=LOWER, styled_kerning=True, here=HERE)
     black = add_axis_twins(f, base_path, "w900", wght=900, chars=UPPER, styled_kerning=True, here=HERE)
     mix = {}

@@ -109,4 +109,56 @@ class NumericExpansions(unittest.TestCase):
                          "Aspect":["1234x777 ","1920x10801 ","1920 x1080 "]}[name]
                 for raw in invalid:self.assertIsNone(annotation(tt,f,raw),(slug,raw))
 
+    def test_ratio_all_pairs_and_numeric_boundary(self):
+        import math
+        with Shaper(font("Ratio")) as f,TTFont(font("Ratio")) as tt:
+            for a in range(1,31):
+                for b in range(1,31):
+                    s=f"{a}:{b} ";g=math.gcd(a,b)
+                    self.assertEqual(annotation(tt,f,s),f"{a//g}:{b//g}" if g>1 else "",s)
+                    self.assertTrue(any(x.endswith(".c0" if g>1 else ".c1") for x in f.shape(s)))
+            for s in ("30:31 ","0:4 ","6:9.5 ","6:9:4 ","x6:9 ","ω6:9 "):self.assertIsNone(annotation(tt,f,s),s)
+            self.assertTrue(any(".neg" in n for n in f.shape("-24:30 ")))
+    def test_units_all_values_spaces_and_guards(self):
+        m=builder("units")
+        with Shaper(font("Units")) as f,TTFont(font("Units")) as tt:
+            rev={g:chr(c) for c,g in tt.getBestCmap().items()}
+            for v,u,metric in m.TABLE:
+                for gap in (""," ","\u00a0","\u202f"):
+                    s=v+gap+u
+                    self.assertEqual("".join(rev[g[:-6]] for g in f.shape(s) if g.endswith(".small")),metric,s)
+                    for prefix in ("x","ω","_"):
+                        self.assertFalse(any(g.endswith(".conv") for g in f.shape(prefix+s)),(prefix,s))
+                    for suffix in ("x","é","_","1"):
+                        self.assertFalse(any(g.endswith(".conv") for g in f.shape(s+suffix)),(s,suffix))
+            for s in ("61 ft","201°F","-41°F","8.5 in","−5 lb","160 ft"):
+                self.assertFalse(any(g.endswith(".conv") for g in f.shape(s)),s)
+
+    def test_scientific_all_forms_and_decimal_continuations(self):
+        mod=builder("scientific")
+        with Shaper(font("Scientific")) as f,TTFont(font("Scientific")) as tt:
+            for raw,spec,_,_ in mod.patterns():
+                self.assertEqual(annotation(tt,f,raw+" "),"".join(ch for ch,_ in spec),raw)
+            for raw in ["4200000.5 ","4200000,5 ","4200000:5 ","0.000423 ","x4200000 ","ω4200000 "]:
+                self.assertIsNone(annotation(tt,f,raw),raw)
+
+    def test_baseconv_all_formats_and_signed_values(self):
+        import itertools
+        with Shaper(font("BaseConv")) as f,TTFont(font("BaseConv")) as tt:
+            rev={g:chr(c) for c,g in tt.getBestCmap().items()}
+            def ann(text):
+                name=next((x for x in f.shape(text) if ".bc" in x),None)
+                return None if name is None else "".join(rev[c.glyphName.split(".")[0]] for c in tt["glyf"][name].components[1:])
+            for pref,alphabet,maxlen,base in (("x","0123456789abcdefABCDEF",2,16),("b","01",8,2),("o","01234567",3,8)):
+                for n in range(1,maxlen+1):
+                    for chars in itertools.product(alphabet,repeat=n):
+                        payload="".join(chars);v=int(payload,base)
+                        for case in (pref,pref.upper()):
+                            for sign in ("","-","−"):
+                                raw=sign+"0"+case+payload+" "
+                                expected=("="+("−" if sign and v else "")+str(v)) if v<=255 else None
+                                self.assertEqual(ann(raw),expected,raw)
+            for raw in ("abc0xFF ","ω0xFF ","0x100 ","0b100000000 ","0o400 ","0xFF.1 ","0xFF:1 ","0xFFu ","0o377_ "):
+                self.assertIsNone(ann(raw),raw)
+
 if __name__=="__main__":unittest.main()

@@ -1,20 +1,8 @@
 #!/usr/bin/env python3
-"""SmartOT Scientific: small decimals and long round numbers show
-scientific notation above, e.g. 0.00042 -> 4.2x10^-4 (superscript
-exponent), 4200000 -> 4.2x10^6. A leading minus at a boundary (hyphen
-or U+2212) is included: -4200000 -> -4.2x10^6, -0.00042 ->
--4.2x10^-4; after a digit/letter (3-4200000) it is a range and the
-number annotates positive. Pattern table, calt only, text untouched.
+"""SmartOT scientific: Type a small decimal or long round number followed by space or punctuation. The scientific notation appears above with a raised exponent. One- or two-significant-digit decimals from exponent −9 to −2 accept dot or comma; two-significant-digit round integers from exponent 3 to 12 are precomputed. A leading minus is included at a boundary.
 
-Table (a font cannot compute, so entries are enumerated):
-  small: 0.00X / 0.00XY (x10^-3), 0.000X(Y) (x10^-4), 0.0000X(Y) (x10^-5),
-         0.00000X(Y) (x10^-6)   -- 1-2 significant digits, X != 0
-  large: XY followed by 4-7 zeros (x10^5 .. x10^8, 2 significant digits,
-         so 150000 -> 1.5x10^5 and 100000 -> 1.0x10^5)
-  plus the one famous non-round value 299792458 -> approx 3.0x10^8.
-Limits: arbitrary values (0.000423, 4212345, 0.07, 1.5e-4 input, comma
-decimals) are not in the table and show nothing; the annotation appears
-once a following space/punctuation boundary is typed.
+Limits: 2485 exact source patterns for decimal exponents −9…−2 and round integer exponents 3…12, plus the explicitly approximate 299792458 example. Arbitrary precision and other exponential spellings do not trigger. A numeric continuation (e.g. 4200000.5) prevents a partial annotation.
+Text layer untouched.
 """
 # --- above-number annotation engine (pattern table + calt, text untouched) ---
 # Stage 1 (ProtectDigits): a digit preceded by a digit/letter/./,/:/ is
@@ -51,9 +39,10 @@ once a following space/punctuation boundary is typed.
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from smartot_numeric_geometry import fix_annotation_lsbs
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, word_guard
 
 SMALL = 0.42          # annotation scale
 SUP = 0.30            # superscript scale
@@ -82,6 +71,7 @@ def pattern_glyphs(f, source):
         g = glyph_for(f, ch)
         if ch.isdigit() and i > 0 and (source[i-1].isalnum() or source[i-1] in ".,/:"):
             g = g + ".prot"
+        if ch in ".,":g += ".numeric"
         out.append(g)
     return out
 
@@ -93,6 +83,8 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     digits = [glyph_for(f, str(d)) for d in range(10)]
     for g in digits:  # protected twins, identical rendering
         composite(f, g + ".prot", [(g, 0, 0)], f["hmtx"][g][0])
+    separators=[glyph_for(f,c) for c in ".,/:"]
+    for g in separators:composite(f,g+".numeric",[(g,0,0)],f["hmtx"][g][0])
     baked = {}
     variants = {}   # source -> (variant_name, glyph_seq, base_idx)
     neg_twins = {}   # source -> (hyphen_twin, minus_twin) carrying the ink
@@ -194,12 +186,12 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     import unicodedata
     letters = [g for cp, g in sorted(f.getBestCmap().items())
                if unicodedata.category(chr(cp)).startswith("L")]
-    glue = digits + [g + ".prot" for g in digits] + letters + \
+    glue = digits + [g + ".prot" for g in digits] + word_guard(f) + \
         [glyph_for(f, c) for c in ".,/:"]
     glue = [g for g in glue if g]
     # a minus after any of these is a range/subtraction, not a sign;
     # after space/bracket/=/:/,/ it is a sign, so those are absent here
-    minus_glue = digits + [g + ".prot" for g in digits] + letters + \
+    minus_glue = digits + [g + ".prot" for g in digits] + word_guard(f) + \
         [glyph_for(f, c) for c in ".%_)]}”’"] + \
         [hyphen, minus, hyphen + ".prot", minus + ".prot"]
     minus_glue = [g for g in minus_glue if g]
@@ -210,7 +202,10 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     fea += "feature calt {\n  lookup ProtectDigits {\n"
     for g in digits:
         fea += f"    sub @glue {g}' by {g}.prot;\n"
-    fea += "  } ProtectDigits;\n"
+    fea += "  } ProtectDigits;\n  lookup ProtectSeparator {\n"
+    number_cont="["+" ".join(digits+[g+".prot" for g in digits])+"]"
+    for g in separators:fea += f"    sub {g}' {number_cont} by {g}.numeric;\n"
+    fea += "  } ProtectSeparator;\n"
     fea += "  lookup ProtectMinus {\n"
     fea += f"    sub @minusglue {hyphen}' by {hyphen}.prot;\n"
     fea += f"    sub @minusglue {minus}' by {minus}.prot;\n"
@@ -219,12 +214,15 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     for src, (spec, ann_idx, base_idx) in items:
         by_len.setdefault(len(src), []).append(src)
     for length in sorted(by_len, reverse=True):
-        fea += f"  lookup Annotate{length} {{\n"
-        for src in by_len[length]:
-            name, seq, _ = variants[src]
-            rest = " ".join(seq[1:])
-            fea += f"    sub {seq[0]}' {rest} {bclass} by {name};\n"
-        fea += f"  }} Annotate{length};\n"
+        values=by_len[length]
+        for offset in range(0,len(values),70):
+            lookup=f"Annotate{length}_{offset}"
+            fea += f"  lookup {lookup} {{\n"
+            for src in values[offset:offset+70]:
+                name,seq,_=variants[src]
+                rest=" ".join(seq[1:])
+                fea+=f"    sub {seq[0]}' {rest} {bclass} by {name};\n"
+            fea+=f"  }} {lookup};\n"
     if colour_rest:
         fea += "  lookup ColourRest {\n"
         for src, (name, seq, base_idx) in variants.items():
@@ -258,6 +256,7 @@ def build_font(base_path, out_path, family, patterns, palette, colour_rest=False
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, palette)
+    fix_annotation_lsbs(f)
     rename(f, family)
     f.save(out_path)
     print(out_path, "patterns:", len(items))
@@ -270,17 +269,19 @@ def sci(mantissa, exp):
     return ann(mantissa + "\u00d710", ("-" if exp < 0 else "") + str(abs(exp)))
 
 def patterns():
-    out = []
-    for zeros, exp in [(2, -3), (3, -4), (4, -5), (5, -6)]:
-        for x in range(1, 10):
-            out.append((f"0.{'0' * zeros}{x}", sci(str(x), exp), 0, None))
+    out=[]
+    for exp in range(-9,-1):
+        for sep in (".",","):
+            for x in range(1,10):
+                src=f"0{sep}{'0'*(-exp-1)}{x}"
+                out.append((src,sci(str(x),exp),0,None))
+                for y in range(10):
+                    out.append((src+str(y),sci(f"{x}.{y}",exp),0,None))
+    for exp in range(3,13):
+        for x in range(1,10):
             for y in range(10):
-                out.append((f"0.{'0' * zeros}{x}{y}", sci(f"{x}.{y}", exp), 0, None))
-    for exp in range(5, 9):
-        for x in range(1, 10):
-            for y in range(10):
-                out.append((f"{x}{y}{'0' * (exp - 1)}", sci(f"{x}.{y}", exp), 0, None))
-    out.append(("299792458", sci("\u22483.0", 8), 0, None))
+                out.append((f"{x}{y}{'0'*(exp-1)}",sci(f"{x}.{y}",exp),0,None))
+    out.append(("299792458",sci("≈3.0",8),0,None))
     return out
 
 

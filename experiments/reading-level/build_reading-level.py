@@ -46,6 +46,7 @@ import os
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
 from smartot_helpers import add_axis_twins, composite, glyph_for, load, rename
+from smartot_repertoire import cased_letters
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOWER = 'abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýžàâäèêëìîïòôöùûüÿñçßæøå'
@@ -74,6 +75,7 @@ def simple_lookup(name, pairs):
 
 def build_reading_level(base_path, out_path, family):
     f = load(base_path)
+    LETTERS = cased_letters(f, scripts=("LATIN",))
     light = add_axis_twins(f, base_path, "light", wght=300,
                            chars=LETTERS, here=HERE, styled_kerning=True)
     mono = add_axis_twins(f, base_path, "mono", wght=600,
