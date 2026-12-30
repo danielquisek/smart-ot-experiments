@@ -1089,7 +1089,7 @@ function renderHome(){
     const desc = document.createElement("span"); desc.className = "home-desc"; desc.textContent = e.desc;
     const sampleWrap = document.createElement("span"); sampleWrap.className = "home-sample-wrap";
     const sample = document.createElement("span"); sample.className = "home-sample";
-    sample.textContent = e.sample.trim(); sample.dataset.font = "SmartOT-" + e.name;
+    sample.textContent = e.sample.trim() + " "; sample.dataset.font = "SmartOT-" + e.name;
     if (e.sample.length > 34) sample.style.fontSize = "20px";
     else if (e.sample.length > 22) sample.style.fontSize = "24px";
     const toggle = document.createElement("label"); toggle.className = "switch home-toggle";
