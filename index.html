@@ -3262,12 +3262,31 @@ $("themeBtn").onclick = () => {
   });
 };
 $("brandBtn").onclick = showHome;
+// Blink can retain the pre-edit glyph run when calt looks back from a
+// newly typed final character. The verified affected detail specimens
+// (Rounder, Expiry, Wordle, DataPlot) shape correctly on a feature change.
+// Invalidate that layout without changing the editable text, selection,
+// composition or undo history. Other engines/experiments stay unchanged.
+const BLINK_EDIT_RESHAPE = /\b(?:Chrome|Chromium)\/\d/.test(navigator.userAgent) && !caps.ios;
+const BLINK_EDIT_RESHAPE_SLUGS = new Set(["rounder","expiry","wordle","data-plot"]);
+function refreshBlinkCalt(ev){
+  if (!BLINK_EDIT_RESHAPE || ev.isComposing || !current ||
+      !BLINK_EDIT_RESHAPE_SLUGS.has(current.slug) || !$("calt").checked) return;
+  const ed = ev.currentTarget;
+  const settings = ed.style.fontFeatureSettings;
+  ed.style.fontFeatureSettings = '"calt" 0';
+  // Force the intermediate style through layout before restoring calt.
+  // This uses only native font shaping, never substitutes the raw text.
+  void ed.offsetWidth;
+  ed.style.fontFeatureSettings = settings;
+}
 function growEditor(){
   const ed = $("editor");
   ed.style.height = "auto";
   ed.style.height = ed.scrollHeight + "px";
 }
-$("editor").addEventListener("input", growEditor);
+$("editor").addEventListener("input", ev => { refreshBlinkCalt(ev); growEditor(); });
+$("editor").addEventListener("compositionend", ev => { refreshBlinkCalt(ev); growEditor(); });
 function select(e, push = true){
   document.body.classList.add("detail");
   current = e; paletteState = null;
