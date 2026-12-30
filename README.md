@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (108)
+## Experiments (117)
 
 ### Early readers & writers
 
@@ -89,6 +89,22 @@ substitution still happens, colour flagging disappears.
 | **Spark** | Digit sequences render as a sparkline. | `1357924680 1123581321` |
 | **Area** | Digit sequences render as a filled area chart. | `1357924680 1123581321` |
 | **Temp** | Temperature values coloured blue→red by heat. | `-5°C 8°C 18°C 27°C 36°C` |
+
+### Wild
+
+Stretching the technology: interpreters, automata and physics in a font.
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Life** | A row of 10 Game of Life cells evolves above itself, three generations stacked. | `...###....` |
+| **Brainfuck** | Tiny Brainfuck interpreter: + - > < . on a 2-cell tape, output digits above each dot. | `++++.>++.` |
+| **Haiku** | Czech haiku lines count their syllables, green 5✓/7✓ verdicts, red cross on a miss. | `Mlha nad řekou,` |
+| **Stego** | Typed text secretly carries AHOJ in near-identical variants; a question mark makes the font confess its bits. | `lesní ticho voní mechem?` |
+| **Gravity** | Letters of a word fall lower and tip further, accelerating; next word restarts on the baseline. | `Everything falls down eventually.` |
+| **Wave** | Text rides a continuous sine wave; an exclamation mark raises the amplitude. | `Calm sea. Suddenly huge!` |
+| **Erosion** | The word čas wears away each time it returns, lighter and paler until barely there. | `Čas plyne, čas se vrací, čas bolí` |
+| **Maze** | Type a seed (1–20, maze, labyrint, bludiště), a solvable 9×9 maze appears above it. | `7  13  maze` |
+| **Sort** | Digits 1–4 bubble-sort above the numbers, one bar row per swap. | `3142 2413` |
 
 ### Writing & proofing
 

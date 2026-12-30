@@ -1339,6 +1339,96 @@ const EXPERIMENTS = [
   "limits": "Only scales 1:20, 1:25, 1:50, 1:75, 1:100 and 1:200 with whole/half cm (0,5-20) or mm in 5 mm steps to 100, scale first, after a trailing boundary; metres rounded to the centimetre.",
   "sample": "1:50 4 cm  1:20 40 mm \n1:100 7,5 cm ",
   "keywords": "architecture scale plan drawing building metres blueprint měřítko půdorys"
+ },
+ {
+  "slug": "life",
+  "name": "Life",
+  "group": "Wild",
+  "tech": "Annotation",
+  "desc": "A row of 10 Life cells evolves above itself: three generations stacked as green squares over the typed # and . row.",
+  "limits": "Exactly 10 cells with a following space, and the stack shows only the centre row of each generation, so cells born above or below the typed row are hidden.",
+  "sample": "...###.... \n\n ..#####... ",
+  "keywords": "game of life conway cells generations blinker automaton simulation"
+ },
+ {
+  "slug": "brainfuck",
+  "name": "Brainfuck",
+  "group": "Wild",
+  "tech": "Annotation",
+  "desc": "A tiny Brainfuck interpreter in the font: + - > < . on a 2-cell tape, output digits appearing above each dot.",
+  "limits": "Only 2 cells holding wrapping digits 0–9, no loops or input, programs cap at 32 commands and need a following space to run.",
+  "sample": "++++.>++. ++>+++.<. ",
+  "keywords": "brainfuck interpreter esolang tape program code turing"
+ },
+ {
+  "slug": "haiku",
+  "name": "Haiku",
+  "group": "Wild",
+  "tech": "Annotation",
+  "desc": "Czech haiku lines count themselves: syllable count above each word, green 5✓/7✓ verdicts, red cross when a line misses.",
+  "limits": "Only ~200 dictionary words count — an unknown word breaks its line (no counts or verdict after it), lines must end with punctuation or a trailing space, and mid-line punctuation is judged as a line end.",
+  "sample": "Mlha nad řekou,\nslunce vstává pomalu,\nptáci zpívají.\nVítr fouká silně.",
+  "keywords": "haiku poetry syllables czech counting verse"
+ },
+ {
+  "slug": "stego",
+  "name": "Stego",
+  "group": "Wild",
+  "tech": "Glyphs",
+  "desc": "Anything you type secretly carries the word AHOJ in near-identical letter variants; add a question mark and the font confesses its bits.",
+  "limits": "Capitals, digits and other unscoped characters restart the pattern, the reveal only reaches ~24 characters back from the question mark, and the hidden word is fixed in the font.",
+  "sample": "lesní ticho voní mechem?",
+  "keywords": "steganography hidden message secret bits encoding"
+ },
+ {
+  "slug": "gravity",
+  "name": "Gravity",
+  "group": "Wild",
+  "tech": "Glyphs",
+  "desc": "Each successive letter of a word falls lower and tips further, accelerating, then the next word starts back on the baseline.",
+  "limits": "Only ASCII + Czech letters fall (ä/ß restart the fall), apostrophes/hyphens/digits reset it, and the drop caps at the eighth letter so long words level out at the bottom.",
+  "sample": "Everything falls down eventually.",
+  "keywords": "gravity falling drop tumble baseline playful"
+ },
+ {
+  "slug": "wave",
+  "name": "Wave",
+  "group": "Wild",
+  "tech": "Glyphs",
+  "desc": "Text rides a continuous sine wave across spaces, and an exclamation mark raises the amplitude until the sentence ends.",
+  "limits": "Only the 111 listed characters ride the wave (anything else, and line breaks, reset phase and amplitude), and amplitude is a two-step switch — !!! is no higher than !.",
+  "sample": "Calm sea, small waves. Suddenly huge! Ride it home. Calm again.",
+  "keywords": "wave sine baseline undulating exclamation amplitude playful"
+ },
+ {
+  "slug": "erosion",
+  "name": "Erosion",
+  "group": "Wild",
+  "tech": "Axis",
+  "desc": "The word čas wears away each time it returns — lighter, paler, jittering apart — until the fifth is barely there.",
+  "limits": "Only the exact forms čas/Čas are tracked (časy, času, ČAS never count), the word needs a following space or punctuation, and unscoped characters or a forced line break reset the count.",
+  "sample": "Čas plyne, čas se vrací, čas bolí, čas hojí a čas nakonec všechno odnese.",
+  "keywords": "repetition decay time czech weight fading"
+ },
+ {
+  "slug": "maze",
+  "name": "Maze",
+  "group": "Wild",
+  "tech": "Annotation",
+  "desc": "Type a seed (1–20, maze, labyrint, bludiště) and a solvable 9×9 maze appears above it, green entry, red exit.",
+  "limits": "Only the 23 listed seeds draw (21, 007, Maze, mazes stay plain, and a trailing space/punctuation is needed), and the maze is wider than a digit seed so seeds typed close together overlap.",
+  "sample": " 7  13  maze ",
+  "keywords": "maze labyrinth puzzle seed game bludiště"
+ },
+ {
+  "slug": "sort",
+  "name": "Sort",
+  "group": "Wild",
+  "tech": "Annotation",
+  "desc": "Digits 1–4 bubble-sort themselves above the numbers: one bar row per swap, the swapped pair highlighted orange.",
+  "limits": "Only the digits 1, 2, 3, 4 each exactly once with a following space, and reverse order 4321 grows a tall 6-row stack that protrudes above the line.",
+  "sample": "3142 2413 ",
+  "keywords": "bubble sort algorithm bars swaps sorting visualisation numbers"
  }
 ];
 const $ = id => document.getElementById(id);
@@ -1351,7 +1441,7 @@ style.textContent = EXPERIMENTS.map(e =>
   `@font-face{font-family:"SmartOT-${e.name}";src:url("fonts/SmartOT-${e.name}.woff2?v=20261230b") format("woff2");font-display:swap}`).join("\n");
 document.head.appendChild(style);
 
-const GROUP_ORDER = ["Numbers & maths","Codes & scanning","Games & play","Data & tables","Time & place","Colour","Code & dev","Science","Typography","Variable axes","Everyday converters","Writing & proofing","Language learners","Early readers & writers"];
+const GROUP_ORDER = ["Numbers & maths","Wild","Codes & scanning","Games & play","Data & tables","Time & place","Colour","Code & dev","Science","Typography","Variable axes","Everyday converters","Writing & proofing","Language learners","Early readers & writers"];
 function groups(){ return ["All", ...GROUP_ORDER.filter(g => EXPERIMENTS.some(e => e.group === g))]; }
 const TECHS = ["All", "Colour", "Annotation", "Axis", "Glyphs"];
 function renderTechChips(){

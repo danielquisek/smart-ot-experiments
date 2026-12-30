@@ -115,6 +115,15 @@ EXPERIMENTS = [
     ("temperature-weight", "TemperatureWeight"),
     ("price-per-unit", "PricePerUnit"),
     ("scale-bar", "ScaleBar"),
+    ("life", "Life"),
+    ("brainfuck", "Brainfuck"),
+    ("haiku", "Haiku"),
+    ("stego", "Stego"),
+    ("gravity", "Gravity"),
+    ("wave", "Wave"),
+    ("erosion", "Erosion"),
+    ("maze", "Maze"),
+    ("sort", "Sort"),
 ]
 
 def main():
