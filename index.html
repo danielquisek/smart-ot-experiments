@@ -42,7 +42,15 @@ body{margin:0;color:var(--ink);font-family:var(--font-ui);font-size:15px;line-he
 a{color:var(--blue)}
 code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);padding:.08em .4em;border-radius:8px}
 
-header{max-width:1280px;margin:auto;padding:72px 24px 28px}
+.topbar{position:sticky;top:16px;z-index:50;max-width:1232px;margin:16px auto 0;padding:12px 14px 12px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:var(--pill);box-shadow:var(--shadow)}
+.brand{font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.brand .dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#ff7a59,#e85d9e);box-shadow:0 0 0 5px var(--accent-soft)}
+.top-links{display:flex;gap:6px}
+.top-links a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 16px;border-radius:var(--pill);transition:background .15s}
+.top-links a:hover{background:var(--surface-2)}
+.top-links a:last-child{background:var(--ink);color:var(--paper)}
+@media(max-width:640px){.topbar{margin:12px 12px 0}.top-links a:first-child{display:none}}
+header{max-width:1280px;margin:auto;padding:56px 24px 20px}
 .eyebrow{display:inline-block;background:var(--pastel-4);color:var(--ink);border-radius:var(--pill);padding:6px 16px;font-size:13px;font-weight:600;margin:0 0 22px;transform:rotate(-1.2deg)}
 h1{margin:0;font-size:clamp(46px,7vw,84px);line-height:.98;letter-spacing:-.035em;font-weight:850}
 h1 .ot{background:linear-gradient(100deg,#ff7a59,#f2a03d 55%,#e85d9e);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -50,7 +58,7 @@ h1 .ot{background:linear-gradient(100deg,#ff7a59,#f2a03d 55%,#e85d9e);-webkit-ba
 
 .layout{display:grid;grid-template-columns:308px minmax(0,1fr);gap:44px;max-width:1280px;margin:auto;padding:16px 24px 72px;align-items:start}
 @media(max-width:860px){.layout{grid-template-columns:1fr;gap:28px}}
-nav{position:sticky;top:20px;background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--radius-l);padding:20px;box-shadow:var(--shadow)}
+nav{position:sticky;top:96px;background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--radius-l);padding:20px;box-shadow:var(--shadow)}
 @media(max-width:860px){nav{position:static}}
 .search{width:100%;padding:13px 20px;border:2px solid transparent;border-radius:var(--pill);background:var(--surface-2);color:var(--ink);font-size:15px;font-family:inherit}
 .search:focus{outline:none;border-color:var(--accent);background:var(--surface)}
@@ -103,6 +111,10 @@ footer{max-width:1280px;margin:auto;padding:28px 24px 44px;color:var(--ink-3);fo
 </style>
 </head>
 <body>
+<div class="topbar">
+<span class="brand"><span class="dot"></span>Smart OT experiments</span>
+<span class="top-links"><a href="#list">97 experiments</a><a href="https://github.com/danielquisek/smart-ot-experiments">GitHub</a></span>
+</div>
 <header>
 <h1>Smart <span class="ot">OT</span><br>experiments</h1>
 </header>
