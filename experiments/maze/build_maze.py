@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """SmartOT Maze: type a seed, get a solvable maze above it.
 
-Typing a seed -- a number from 1 to 20, or the word maze, labyrint
-or bludiště -- followed by a space or punctuation draws a 9x9 maze
+Typing a seed -- a number from 1 to 20, or the word maze or
+labyrinth -- followed by a space or punctuation draws a 9x9 maze
 above the seed, centred over it. Enter at the green dot (gap in the
 top wall), leave at the red dot (gap in the bottom wall). Every
-seed always draws the same maze: the 23 mazes are generated at
+seed always draws the same maze: the 22 mazes are generated at
 build time with a recursive-backtracker (perfect maze: exactly one
 route between any two cells), seeded deterministically per seed,
 and the builder verifies each one with a breadth-first search from
@@ -22,12 +22,15 @@ cell 124, maze 1116x1116 units sitting with its floor 760 units
 above the baseline); COLR paints the entry dot green and the exit
 dot red, the plain composite is the mono fallback.
 
-Honest limits: only the 23 listed seeds draw a maze -- 21, 0, 007,
-Maze and mazes stay plain, and the maze appears only once a
-following space or punctuation is typed; the maze is wider than a
+Honest limits: only the 22 listed seeds draw a maze -- 21, 0, 007,
+Maze and mazes stay plain; the maze appears only once a following
+space or punctuation is typed, and a boundary is needed on the
+left too (start of text, a space, or punctuation other than
+. , / : -- a seed glued to a letter or digit stays plain); the
+maze is wider than a
 one- or two-digit seed, so seeds typed close together overlap
 their mazes; at small text sizes the walls get thin (about 0.9 px
-at 32 px text), so the maze wants display sizes. Size cost: 240 KB TTF / 82 KB WOFF2, +23 maze artworks
+at 32 px text), so the maze wants display sizes. Size cost: 239 KB TTF / 82 KB WOFF2, +22 maze artworks
 (net smaller than the 336 KB base: feature tables are rebuilt).
 """
 
@@ -46,7 +49,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from smartot_helpers import (GREEN, RED, add_glyph, composite, glyph_for,
                              load, rename, set_colr)
 
-SEEDS = [str(n) for n in range(1, 21)] + ["maze", "labyrint", "bludiště"]
+SEEDS = [str(n) for n in range(1, 21)] + ["maze", "labyrinth"]
 GRID = 9          # cells per side
 CELL = 124        # cell size, units (UPM 1000)
 WALL = 28         # wall thickness

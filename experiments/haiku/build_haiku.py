@@ -34,7 +34,7 @@ space or .,!?;: (no verdict at a bare line end, end lines with
 punctuation or a trailing space); mid-line punctuation is treated
 as a line end and judged/reset there; totals cap at "8✗" for
 anything over seven. Czech only.
-Size cost: 351 KB TTF / 110 KB WOFF2 (base 336 KB).
+Size cost: 359 KB TTF / 111 KB WOFF2 (base 336 KB).
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -48,31 +48,35 @@ from smartot_helpers import (BLUE, GREEN, RED, add_glyph, composite,
                              glyph_for, load, rename, set_colr)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# Czech dictionary: word -> syllable count (vowel nuclei, ou/au/eu
-# one nucleus, syllabic r/l counts: vlk 1, vítr 2, mlha 2)
+# English dictionary: word -> syllable count. Common, mostly
+# nature words with unambiguous counts (no fire/hour/poem).
 WORDS = {}
 for _count, _words in [
-    (1, "a i v k s z u o na do po za nad pod před přes pro bez od už "
-        "jen tak jak když až je jsou byl má den noc les strom květ "
-        "list pták mrak stín tma sníh déšť mráz led most vlk čas klid "
-        "dnes teď pak vždy kde kam proč než dál sem tam"),
-    (2, "voda řeka řekou louka nebe země slunce měsíc hvězda světlo "
-        "ticho ráno večer jaro léto zima podzim mlha rosa duha bouře "
-        "vlna kámen skála hora pole cesta okno stromy květy listy "
-        "ptáci vítr tichý tichá klidný jasný dlouhý krásný smutný "
-        "ranní noční plyne svítí padá roste kvete zpívá letí běží "
-        "šumí voní hoří bolí fouká prší sněží taje vstává vrací mizí "
-        "žije život láska radost smutek píseň slovo štěstí krása duše "
-        "srdce oči domov dítě žena člověk matka otec sestra bratr "
-        "přítel zítra včera ještě stále ona oni ale nebo ani aby jako "
-        "mezi kolem blízko doma tiše silně břehy listí hvězdy mraky "
-        "vlny lesy hory louky řeky"),
-    (3, "zahrada údolí myšlenka vzpomínka naděje poledne hodina "
-        "studený veselý večerní hluboký vysoký široký stříbrný zelený "
-        "červený růžový usíná probouzí odchází přichází zůstává umírá "
-        "protože nějaký všechno okolo daleko nahoře poslouchá "
-        "přemýšlí zpívají pomalu"),
-    (4, "objevuje pamatuje pozoruje nekonečno poezie"),
+    (1, "a an the and or here now dawn dusk night day sun moon star "
+        "sky cloud rain snow wind storm mist frost ice sea lake "
+        "stream sand stone rock hill field fields woods tree leaf "
+        "leaves grass pine oak rose bird birds crow owl deer frog "
+        "fish wing song sing at sleep wake wakes dream light dark "
+        "bright soft still calm cold warm long small new green blue "
+        "grey white black red clear fresh sweet wild on in by from "
+        "with through near far down up all heart hand eyes path "
+        "road door home time year spring blows too hard"),
+    (2, "river water sunlight moonlight morning evening winter "
+        "summer autumn shadow silent sleeping falling rising "
+        "drifting floating flowing singing waiting watching hidden "
+        "golden silver purple yellow meadow forest mountain valley "
+        "island ocean window garden flower blossom willow feather "
+        "sparrow robin heron rabbit spider cricket thunder rainbow "
+        "sunset sunrise twilight midnight starlight snowflake "
+        "puddle village cottage lantern candle story music whisper "
+        "echo distant ancient gentle lonely quiet empty over after "
+        "alone asleep awake slowly softly gently sleepy misty"),
+    (3, "butterfly dragonfly waterfall tomorrow yesterday afternoon "
+        "silently suddenly beautiful shimmering wandering listening "
+        "horizon lavender sunflower honeybee evergreen wilderness "
+        "solitude memory melody nightingale"),
+    (4, "caterpillar dandelion magnolia wisteria honeysuckle "
+        "constellation"),
 ]:
     for _w in _words.split():
         WORDS.setdefault(_w, _count)
@@ -278,8 +282,8 @@ def build_haiku(base_path, out_path, family):
     return out_path
 
 
-SAMPLE = ("Mlha nad řekou,\nslunce vstává pomalu,\n"
-          "ptáci zpívají.\nVítr fouká silně.")
+SAMPLE = ("mist on the river,\nsunlight wakes the sleeping fields,\n"
+          "small birds sing at dawn.\nwind blows too hard.")
 LINES = SAMPLE.split("\n")
 
 

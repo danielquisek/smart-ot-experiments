@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (117)
+## Experiments (141)
 
 ### Early readers & writers
 
@@ -92,19 +92,41 @@ substitution still happens, colour flagging disappears.
 
 ### Wild
 
-Stretching the technology: interpreters, automata and physics in a font.
+Stretching the technology: interpreters, automata, physics and materials in a font.
 
 | Experiment | What it does | Try typing |
 |---|---|---|
-| **Life** | A row of 10 Game of Life cells evolves above itself, three generations stacked. | `...###....` |
-| **Brainfuck** | Tiny Brainfuck interpreter: + - > < . on a 2-cell tape, output digits above each dot. | `++++.>++.` |
-| **Haiku** | Czech haiku lines count their syllables, green 5✓/7✓ verdicts, red cross on a miss. | `Mlha nad řekou,` |
-| **Stego** | Typed text secretly carries AHOJ in near-identical variants; a question mark makes the font confess its bits. | `lesní ticho voní mechem?` |
-| **Gravity** | Letters of a word fall lower and tip further, accelerating; next word restarts on the baseline. | `Everything falls down eventually.` |
-| **Wave** | Text rides a continuous sine wave; an exclamation mark raises the amplitude. | `Calm sea. Suddenly huge!` |
-| **Erosion** | The word čas wears away each time it returns, lighter and paler until barely there. | `Čas plyne, čas se vrací, čas bolí` |
-| **Maze** | Type a seed (1–20, maze, labyrint, bludiště), a solvable 9×9 maze appears above it. | `7  13  maze` |
-| **Sort** | Digits 1–4 bubble-sort above the numbers, one bar row per swap. | `3142 2413` |
+| **Life** | A row of 10 Game of Life cells evolves above itself, three generations stacked, green blocks and faint dead frames. Needs a space or punctuation after the row. | `...###....!` |
+| **Brainfuck** | Tiny Brainfuck interpreter: + - > < . on a 2-cell tape, output digits above each dot. Needs a space or punctuation after the program. | `++++.>++.;` |
+| **Haiku** | English haiku lines count their syllables, green 5✓/7✓ verdicts, red cross on a miss. End lines with punctuation for the verdict. | `mist on the river,` |
+| **Stego** | Typed text secretly carries HELLO in near-identical variants; a question mark makes the font confess its bits. | `the forest sleeps?` |
+| **Gravity** | Letters of a word fall lower and tip further, accelerating, glued punctuation included; next word restarts on the baseline. | `Everything falls down eventually.` |
+| **Wave** | Text rides a continuous sine wave; an exclamation mark raises the amplitude, only . and ? calm it. | `Calm sea. Suddenly huge! Ride it home.` |
+| **Erosion** | The word time wears away each time it returns, lighter and paler until barely there. | `Time, time, time, time, time.` |
+| **Maze** | Type a seed (1–20, maze, labyrinth) with a boundary each side, a solvable 9×9 maze appears above it. | ` 7  13  maze ` |
+| **Sort** | Digits 1–4 bubble-sort above the numbers, one bar row per swap; sorted 1234 is a single green row. Needs a space or punctuation after. | `3142, 2413.` |
+| **Melt** | Words sag, squash, warm to ember orange and grow amber drips as they go, vowels melting first; the next word starts solid. | `Warm sunshine slowly melts frozen butter and honey.` |
+| **Freeze** | Words frost over as they go: letters turn paler and bluer and grow crystalline spikes, the next word starting unfrozen. | `Winter frost slowly freezes everything solid and silent.` |
+| **Burn** | Words char from the edges in — ember first and last letters, near-black centres — and the fire dies word by word into ash grey. | `Fire catches dry timber, flames climb higher, then only grey ash remains.` |
+| **Sprout** | Forty-four English spring and nature words turn green and grow shoots and roots; every other word stays plain. | `Spring rain, warm sunshine, seeds sprout, tulips bloom.` |
+| **Wind** | A sentence leans further right with every word as the wind picks up, commas gust, and a full stop calms it back upright. | `A breeze, then gusts bend the trees. Calm again, briefly.` |
+| **Echo** | Every letter carries two smaller, fainter copies of itself stacked above, so each word echoes twice above itself. | `Hello, hello. The canyon answers softly.` |
+| **Buoyancy** | Narrow letters float up, wide letters sink below the baseline — height by letter width, digits included. | `Little fish float, warm mammals sink below.` |
+| **Bounce** | Text rides a bouncing-ball baseline that settles flatter with every bounce, then a full stop drops a fresh ball. | `Boing, boing, lower, lower, still. Again, softer, softer.` |
+| **Highlighter** | ==marked text== gets a translucent, hand-drawn marker band behind it; ==p: ==g: ==b: pick pink, green or blue. | `Read the ==important part== first, ==p:check the date==, ==g:tick it off==.` |
+| **Entities** | Dates, times, money, e-mails, URLs, phone numbers, percentages and capitalised names each get their own highlight band. | `Tuesday 15 January 2027, 9:30, Anna Novak, €1,250, 12.5%` |
+| **Icons** | A small drawn icon appears before recognised entities: envelope for e-mail, handset for phone, pin for an address, person for a name. | `Jane Smith · jane.smith@example.com · +420 777 123 456` |
+| **Gradients** | Real COLR v1 linear-gradient fills: the words chrome, sunset and glass wear their gradients, ==spans== too (==c: ==s: ==g:). | `chrome sunset glass ==c:METAL== ==sunset sky== ==g:ice cold==` |
+| **Anatomy** | A lone a, e, g, R, Q or k grows a labelled anatomy diagram above itself: terminal, counter, stem, bowl, leg… | `a e g R Q k ` |
+| **FeatureExplorer** | Type an OpenType feature tag, then a sample, and the sample demonstrates it: liga, frac, smcp, onum, tnum, ss01. | `liga office waffle \| frac 12/34 \| smcp Hello World` |
+| **AxisDemo** | Type an axis setting like wght=700 or opsz=32 and the next word wears it, the spec itself turning blue. | `wght=100 Thin wght=900 Black opsz=32 Optical` |
+| **ZWJ** | Emoji components joined by a zero-width joiner compose single glyphs: mechanic, artist, rainbow flag, family, badge letters. | `👨‍🔧 👩‍💻 🧑‍🎨 🏳️‍🌈 a‍★` |
+| **AnimatedSVG** | Five words whose letters actually move — wave, spin, pulse, bounce, rainbow — animated by SVG inside the font file. | `wave spin pulse bounce rainbow` |
+| **VariableCOLR** | A true variable font whose blue-violet-red gradient moves with the weight: light reads blue, heavy reads red. | `Gradient` |
+| **HashIdenticon** | Type a username and its deterministic 5×5 mirrored identicon appears above it, GitHub-avatar style. | `daniel daniek alice bob` |
+| **Quine** | Type quine and a panel appears above it showing an excerpt of the font's own builder, plus a mini specimen. | `quine ` |
+| **Rarity** | Word frequency you can see: the commonest English words fade pale, rarer words glow magenta. | `the people of the city have a good house and time, serendipity, zephyr!` |
+| **LanguageID** | Which language is this sentence? A flag chip — EN, CZ, DE, FR or ES — appears above the first characteristic word. | `Bonjour, merci beaucoup. Děkuji, dnes jsem velmi rád.` |
 
 ### Writing & proofing
 
@@ -165,8 +187,8 @@ Stretching the technology: interpreters, automata and physics in a font.
 | **Timezone** | Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored. | `Call at 14:00 CET sharp.` |
 | **PricePerUnit** | Pack quantity and price show the unit price above: 500 g 89 Kč -> 178 Kč/kg. | `500 g 89 Kč, 750 ml 59 Kč` |
 | **ScaleBar** | Architectural scale plus a measurement on the drawing shows the real length above: 1:50 4 cm -> 2 m. | `1:50 4 cm, 1:100 7,5 cm` |
-| **Allergen** | EU 14 allergens in Czech and English ingredient text flag red underlined. | `Složení: pšeničná mouka, mléko, vejce, cukr, sezam, sůl.` |
-| **Expiry** | Expiry dates colour by distance from 30 Dec 2026 (build date): past red, within 30 days amber, later green. | `Spotřeba do 12.11.2026, 15.1.2027, 2027-06-20.` |
+| **Allergen** | EU 14 allergens in Czech and English ingredient text flag red underlined. | `Ingredients: wheat flour, milk, egg, sugar, sesame, salt.` |
+| **Expiry** | Expiry dates colour by distance from 30 Dec 2026 (build date): past red, within 30 days amber, later green. | `Best before 12.11.2026, 15.1.2027, 2027-06-20.` |
 
 ### Typography
 
@@ -183,7 +205,7 @@ Stretching the technology: interpreters, automata and physics in a font.
 |---|---|---|
 | **Emphasis** | *word* spans and ALL-CAPS words render extra-bold (wght 800 twins); asterisks dim. | `This is *really* important, NEBOJ se!` |
 | **MagnitudeWeight** | Numbers get bolder by size: thousands wght 600, millions wght 800. | `42  850  12500  12500000` |
-| **HeadingOptical** | # lines become headings: opsz 32 + wght 700 twins, slightly larger; # dims. | `# Nadpis kapitoly` |
+| **HeadingOptical** | # lines become headings: opsz 32 + wght 700 twins, slightly larger; # dims. | `# Chapter heading` |
 | **QuoteSlant** | Quoted text slants like italic (shear twins); quote marks dim. | `Řekl „ahoj světe“ nahlas.` |
 | **WhisperShout** | Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular. | `ticho prosím POZOR MixedCase klid` |
 | **CodeMono** | `backtick spans` render monospaced (uniform advance, wght 500); backticks dim. | `` Run `npm install` then `x = 42`. `` |
@@ -208,11 +230,13 @@ Stretching the technology: interpreters, automata and physics in a font.
 | **ABCMusic** | Typed notes render on a treble staff above the text; rhythm ignored. | `C D E F G A B c` |
 | **Sudoku** | 9-digit rows in grid cells; duplicate digits in the row flag red. | `530070000 / 112233445` |
 | **Wordle** | GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs). | `CRANE/SLATE SPEED/ERASE` |
+| **TicTacToe** | Play tic-tac-toe against the font: type your moves as digits 1–9 and it replies as O with perfect play — it never loses. | ` 529 ` |
+| **Snake** | A playable Snake game in the font: steer with w a s d on an 8×8 board above your letters, eat apples, do not crash. | ` ddwwaass ` |
 | **CSVChart** | label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens. | `Jan,10 Feb,40 Mar,70 May,100` |
 | **WorldMap** | Type a city and a dotted world map appears above it, red dot where the city is. | `Praha, London, New York, Tokyo` |
 | **Timeline** | Years plot on a shared 1900-2030 axis above the text, marker snapped to five years. | `1969 1989 2004 2026` |
 | **Periodic** | Element symbol summons a mini periodic table above it, its cell highlighted. | `H He Fe Cu Au` |
-| **Phrasebook** | Known English sentences get a Czech gloss above every word, interlinear-style. | `the cat sleeps.` |
+| **Phrasebook** | 119 known English travel phrases get a Czech gloss above every word, interlinear-style. | `where is the station.` |
 | **SelfSpecimen** | A feature list that demonstrates itself: ligature, kerning, tabular, fractions, smallcaps, colour, smart. | `ligature kerning tabular fractions smallcaps colour smart` |
 
 ## Building
@@ -231,7 +255,7 @@ UPM 1000; builder metrics assume UPM 1000. The Variable axes group also needs
 cannot move variation coordinates, so those experiments instance duplicate
 glyph sets at axis values and substitute them in context. The QR builder
 needs `segno` at build time. Shared glyph/COLR helpers live in
-`src/smartot_helpers.py`. The experiment registry (slug, name, group, tech, description, limits,
+`src/smartot_helpers.py`. The experiment registry (slug, name, group, tech, description, how, limits,
 sample, keywords) is `experiments.json`, mirrored into
 `index.html` so the specimen also works from `file://` — adding an experiment
 means one builder folder, one registry entry, one `build_all.py` line.

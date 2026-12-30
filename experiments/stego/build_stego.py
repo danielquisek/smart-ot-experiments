@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """SmartOT Stego: ordinary text secretly carries a hidden word.
 
-Every scoped character (lowercase a-z + Czech diacritics, space and
-.,!?;:) is swapped for a near-identical twin whose subtle variant
-encodes one bit: bit 0 is the plain letter, bit 1 is the same letter
-instanced at wght 460 and raised 14 units -- invisible at reading
-size, visible when zoomed. The bits cycle through a 20-bit pattern,
-the word AHOJ in 5-bit code (A=00001 H=01000 O=01111 J=01010), one
-bit per character, spaces and punctuation included, so any sentence
-you type is quietly carrying "AHOJ AHOJ AHOJ..." in its letterforms.
+Every scoped lowercase letter (a-z + Czech diacritics) is swapped
+for a near-identical twin whose subtle variant encodes one bit:
+bit 0 is the plain letter, bit 1 is the same letter instanced at
+wght 460 and raised 14 units -- invisible at reading size, visible
+when zoomed. The bits cycle through a 25-bit pattern, the word
+HELLO in 5-bit code (H=01000 E=00101 L=01100 L=01100 O=01111), one
+bit per scoped character: spaces and punctuation advance the
+pattern but carry no visible bit, so any sentence you type is
+quietly carrying "HELLO HELLO HELLO..." in its letterforms.
 Add a question mark and the font confesses: the bit above each
-character appears in blue and the decoded word AHOJ floats above
-the question mark. The text layer is untouched throughout (calt
+letter appears in blue (spaces and punctuation show no bit) and
+the decoded word HELLO floats above the question mark. The text layer is untouched throughout (calt
 only); copy the sentence and you get plain text, no hidden payload.
 
 How: the bit position is carried in glyph identity. Scoped glyphs
@@ -24,12 +25,12 @@ calt state can walk backwards) swap each preceding character for a
 twin carrying its bit digit above it.
 
 Honest limits: capitals, digits and anything outside the scoped set
-break the chain and restart the pattern at A; the reveal only
-reaches about 24 characters back from the question mark, and any
+break the chain and restart the pattern at H; the reveal reaches
+exactly 24 glyphs back from the question mark, and any
 question mark triggers it (a genuine question confesses too); the
 hidden word is fixed in the font -- typing a different payload is
 impossible, only the carrier text is yours.
-Size cost: 271 KB TTF / 86 KB WOFF2 (base 336 KB).
+Size cost: 281 KB TTF / 87 KB WOFF2 (base 336 KB).
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -46,7 +47,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LETTERS = "abcdefghijklmnopqrstuvwxyzáčďéěíňóřšťúůýž"
 SEPS = " .,!?;:"
 SCOPED = LETTERS + SEPS
-HIDDEN = "AHOJ"
+HIDDEN = "HELLO"
 BITS = "".join(f"{ord(c) - 64:05b}" for c in HIDDEN)  # 20 bits
 PERIOD = len(BITS)
 REVEAL_PASSES = 24
@@ -98,7 +99,7 @@ def build_stego(base_path, out_path, family):
             return heavy[ch], 14
         return plain[ch], 0
 
-    # position twins .p0-.p19 for every scoped glyph
+    # position twins .p0-.p24 for every scoped glyph
     for ch in scoped:
         for k in range(PERIOD):
             src, dy = carrier(ch, BITS[k])
@@ -190,8 +191,8 @@ def build_stego(base_path, out_path, family):
     return out_path
 
 
-SAMPLE = "lesní ticho voní mechem?"
-LINES = [SAMPLE, "lesní ticho voní mechem."]
+SAMPLE = "the forest sleeps?"
+LINES = [SAMPLE, "the forest sleeps."]
 
 
 if __name__ == "__main__":

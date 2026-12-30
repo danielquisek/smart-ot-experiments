@@ -179,10 +179,10 @@ def build_heading_optical(base_path, out_path, family):
 
 
 LINES = [
-    "# Nadpis kapitoly",
-    "Obyčejný text pod nadpisem.",
-    "# Druhý nadpis 123",
-    "Cena # 5 není nadpis (approx)",
+    "# Chapter heading",
+    "Ordinary text under the heading.",
+    "# Second heading 123",
+    "Price # 5 is not a heading (approx)",
 ]
 
 

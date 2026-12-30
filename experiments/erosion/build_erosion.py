@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""SmartOT Erosion: the word "čas" wears away each time it returns.
+"""SmartOT Erosion: the word "time" wears away each time it returns.
 
-Every occurrence of the Czech word čas (or sentence-initial Čas) in a
+Every occurrence of the word time (or sentence-initial Time) in a
 text renders one step more eroded than the last: wght 400 ink ->
 320 -> 240 -> 170 -> 110, fading through greys, letters jittering
 off the baseline and drifting apart. The fifth and later occurrences
 are barely there. The rest of the text is untouched and the text
 layer never changes (calt substitutions only), so copying the
-paragraph still gives plain "čas čas čas čas čas".
+paragraph still gives plain "time time time time time".
 
 How: calt cannot count, so the count is carried in glyph identity.
 Every scoped glyph (ASCII + Czech letters, digits, space and common
@@ -22,9 +22,10 @@ State twins are plain composites, so the paragraph looks normal
 except for the decaying word itself.
 
 Honest limits: only the one hero word is tracked, in exactly the
-forms čas/Čas -- časy, času, ČAS or "time" never erode and never
-count; the word must be bounded by space/punctuation (a trailing
-space or full stop after the last čas is needed for it to register);
+forms time/Time -- times, timed or TIME never erode and never
+count; the word must be bounded by space/punctuation on both sides
+(start of text counts on the left; a trailing space or full stop
+after the last time is needed for it to register);
 characters outside the scoped set (ä, ß, emoji) reset the count to
 zero, as does a line break in most layout engines; the count caps
 at five, so occurrence six looks like occurrence five.
@@ -45,15 +46,15 @@ UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
 SCOPED = LOWER + UPPER + "0123456789" + " .,!?;:()'’-—–\"„“”«»%"
 # characters that may bound the hero word (before and after)
 BOUNDARY = " .,!?;:()'’-—–\"„“”«»"
-HERO = [("č", "a", "s"), ("Č", "a", "s")]
+HERO = [tuple("time"), tuple("Time")]
 STAGES = 5
 WGHTS = [400, 320, 240, 170, 110]
 # COLR palette: fading greys for stages 2-5 (stage 1 stays ink)
 PALETTE = [(0x55, 0x55, 0x66, 0xFF), (0x88, 0x88, 0x96, 0xFF),
            (0xB4, 0xB4, 0xBE, 0xFF), (0xD2, 0xD2, 0xDA, 0xFF)]
 # per-stage baseline jitter (dy per hero letter) and extra advance
-JITTER = {1: (0, 0, 0), 2: (0, -4, 5), 3: (8, -9, 12),
-          4: (-12, 10, -16), 5: (18, -22, 26)}
+JITTER = {1: (0, 0, 0, 0), 2: (0, -4, 5, -2), 3: (8, -9, 12, -6),
+          4: (-12, 10, -16, 8), 5: (18, -22, 26, -14)}
 DRIFT = {1: 0, 2: 6, 3: 16, 4: 34, 5: 58}
 
 
@@ -93,7 +94,7 @@ def build_erosion(base_path, out_path, family):
         for k in range(STAGES + 1):
             composite(f, f"{plain[ch]}.s{k}", [(plain[ch], 0, 0)], adv[ch])
     # hero initials seed to a distinct twin, so the start-of-text rule
-    # cannot fire inside a longer word (nečas): any preceding scoped
+    # cannot fire inside a longer word (sometimes): any preceding scoped
     # glyph first inherits it into a plain state twin
     seed = {}
     for word in HERO:
@@ -139,29 +140,28 @@ def build_erosion(base_path, out_path, family):
     # then the start-of-text hero (no boundary glyph before it)
     rules = []
     for wi, word in enumerate(HERO):
-        c0, c1, c2 = word
+        rest = " ".join(f"{plain[c]}.s0" for c in word[1:])
         for k in range(STAGES + 1):
             stage = min(k + 1, STAGES)
             rules.append(
-                f"  sub @boundary{k} {seed[c0]}' "
-                f"lookup ToE{stage}p0w{wi} {plain[c1]}.s0 {plain[c2]}.s0 "
-                f"@boundaryS0;\n")
+                f"  sub @boundary{k} {seed[word[0]]}' "
+                f"lookup ToE{stage}p0w{wi} {rest} @boundaryS0;\n")
     for wi, word in enumerate(HERO):
-        c0, c1, c2 = word
         for stage in range(1, STAGES + 1):
-            rules.append(
-                f"  sub {ero[(c0, stage, 0)]} {plain[c1]}.s0' "
-                f"lookup ToE{stage}p1w{wi} {plain[c2]}.s0 @boundaryS0;\n")
-            rules.append(
-                f"  sub {ero[(c1, stage, 1)]} {plain[c2]}.s0' "
-                f"lookup ToE{stage}p2w{wi} @boundaryS0;\n")
+            for pos in range(1, len(word)):
+                tail = " ".join(f"{plain[c]}.s0" for c in word[pos + 1:])
+                tail = (" " + tail) if tail else ""
+                rules.append(
+                    f"  sub {ero[(word[pos - 1], stage, pos - 1)]} "
+                    f"{plain[word[pos]]}.s0' "
+                    f"lookup ToE{stage}p{pos}w{wi}{tail} @boundaryS0;\n")
     for k in range(STAGES + 1):
         rules.append(f"  sub @state{k} @scopedS0' lookup ToS{k};\n")
     for wi, word in enumerate(HERO):
-        c0, c1, c2 = word
+        rest = " ".join(f"{plain[c]}.s0" for c in word[1:])
         rules.append(
-            f"  sub {seed[c0]}' lookup ToE1p0w{wi} "
-            f"{plain[c1]}.s0 {plain[c2]}.s0 @boundaryS0;\n")
+            f"  sub {seed[word[0]]}' lookup ToE1p0w{wi} "
+            f"{rest} @boundaryS0;\n")
     fea += "lookup Scan {\n" + "".join(rules) + "} Scan;\n"
     fea += ("feature calt {\n  lookup Seed;\n  lookup Scan;\n} calt;\n")
     addOpenTypeFeaturesFromString(f, fea)
@@ -172,10 +172,8 @@ def build_erosion(base_path, out_path, family):
     return out_path
 
 
-SAMPLE = ("Čas plyne, čas se vrací, čas bolí, čas hojí "
-          "a čas nakonec všechno odnese.")
-LINES = ["Čas plyne, čas se vrací, čas bolí,",
-         "čas hojí a čas nakonec všechno odnese."]
+SAMPLE = "Time, time, time, time, time."
+LINES = [SAMPLE]
 
 
 if __name__ == "__main__":
