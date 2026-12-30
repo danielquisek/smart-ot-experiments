@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (161)
+## Experiments (166)
 
 Stretching the technology: interpreters, automata, physics and materials in a font.
 
@@ -135,6 +135,10 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **CapitalQuiz** | Type France = Paris and the whole line turns green if the capital is right, red if it is any other word (96 country/capital pairs). | `France = Paris / Spain = Lisbon` |
 | **FlagQuiz** | Type a country name or code (France, france, FR) and its simplified flag flies above the word (41 flags). | `France Germany Japan` |
 | **Hangman** | A playable Hangman game: seed digit picks a secret word, guess letters, gallows draws above. | `9etaoin` |
+| **Nonogram** | A 5 × 5 binary grid calculates each row and column’s run clues through contextual substitutions and two-dimensional GPOS. | `nono[01010/11111/10101/11111/01010]` |
+| **Tennis** | Log A/B point winners for a standard six-game set or shorter practice set. The font computes the game, deuce/advantage, tiebreak and set winner. | `tennis[AAAABBBBAB]` |
+| **Tetris** | Play a 4×4 falling-block game with seven tetrominoes, rotation, collisions, row clears and a six-line goal; entirely native glyph states. | `tetris[HH]` |
+| **WordSearch** | Any two- or three-letter term in a 4×4 grid; matches in all four straight directions highlighted using contextual comparisons. | `find[CAT]:CATX/ABCT/TAXA/XCAT` |
 
 ### Numbers & conversions
 
@@ -218,6 +222,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **AirportCodes** | Type an IATA code and its city and country appear above it (60 codes). | `PRG LHR JFK` |
 | **Distance** | Type Prague-Berlin and the distance and bearing appear above it (20 European cities, all pairs). | `Prague-Berlin / Paris-London` |
 | **Compass** | Type a bearing or a wind and a compass rose appears above it, needle pointing that way. | `45° SW 135° NE` |
+| **Timetable** | Two half-hour appointments on an 08:00–18:00 timeline; conflicting blocks hatch. | `day[08:00-10:30,09:30-11:00]` |
 
 ### Science & reference
 

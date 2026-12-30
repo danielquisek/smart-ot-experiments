@@ -7,7 +7,7 @@
   "desc": "Grapheme teams (sh, ch, ee, oa, dž, ou, ei, äu, ll, rr) coloured as units; silent e pale.",
   "how": "Type a word like sheep, mein or llave and the letter teams sh, ee, ei and ll light up as single units, while a silent final e fades. The font holds a short list of 23 spelling teams — English, Czech, German (ei, ie, äu) and Spanish (ll, rr); its contextual rules spot those exact letter pairs and swap in coloured twin shapes for them. It matches spelling, not sound, so mishap and hello light up too.",
   "limits": "Only 23 spelling teams colour, matched by letters not sound, so mishap, chaos and hello fire too.",
-  "sample": "mein Freund, la llave, el perro.",
+  "sample": "Sheep, cheese, green boat,\nchoose the lake.",
   "keywords": "reading sounds digraph children",
   "technologies": [
    "Contextual (calt)",
@@ -22,7 +22,7 @@
   "desc": "Montessori colouring, pan-Latin: vowels blue, consonants ink.",
   "how": "Type any word and its vowels turn blue while consonants stay in ink, Montessori-style. Each vowel letter simply has a blue twin shape in the font, and a rule swaps it in wherever that letter appears. Czech diacritic vowels are included, but y counts as a consonant and stays dark.",
   "limits": "Only the 80 listed vowels (aeiou, Czech and pan-Latin diacritics) turn blue; macron/breve forms stay ink and plain y counts as a consonant.",
-  "sample": "Schön, niña, façade, Łódź",
+  "sample": "A quiet afternoon at the café,\nnaïve and curious.",
   "keywords": "montessori children czech",
   "technologies": [
    "Contextual (calt)",
@@ -37,7 +37,7 @@
   "desc": "Lowercase sentence start flagged (incl. after Spanish ¡ ¿), sentence-end punctuation green, stray capitals pale.",
   "how": "Type a sentence and the font checks the capitals: a lowercase letter after a full stop — or after a Spanish opening ¡ or ¿ — flags orange with a crown dot, the punctuation itself turns green, and a stray capital mid-sentence goes pale. The rules only look at neighbouring characters, so they cannot know that a capital belongs to a name. Proper nouns and abbreviations therefore flag as if they were mistakes.",
   "limits": "Proper nouns, “I” and abbreviations flag as errors, the first letter of a text run is never checked, and ¡/¿ always demand a capital next.",
-  "sample": "Šel domů. pak spal! Šel do Prahy. ¡hola! ¿qué tal?",
+  "sample": "She went home. then slept!\nShe left London. where now?",
   "keywords": "capitalisation punctuation children writing",
   "technologies": [
    "Contextual (calt)",
@@ -52,7 +52,7 @@
   "desc": "Lowercase a–z dotted stroke paths with green start dots; capitals/diacritics grey.",
   "how": "Type lowercase letters and each one becomes a dotted path to trace, with a green dot showing where the stroke starts. The dotted shapes are drawn into the font as replacement letter shapes, swapped in automatically for a to z. Capitals and accented letters only get the start dot and a grey outline, so the practice set stays the plain alphabet.",
   "limits": "Only lowercase a–z get dotted paths; capitals and Czech diacritics get a start dot only, digits and punctuation stay ink.",
-  "sample": "mama, táta, babička",
+  "sample": "cat, dog, rabbit, Grandma",
   "keywords": "handwriting dotted children",
   "technologies": [
    "Contextual (calt)",
@@ -116,7 +116,7 @@
   "desc": "English, Spanish and Czech syllables alternate ink/blue, incl. diphthongs and syllabic r/l.",
   "how": "Type English, Spanish or Czech and each word’s syllables alternate between ink and blue, so banana, gracias and Babička each read as visible chunks, restarting at every word. Spanish and Czech follow spelling rules the font can check as it goes — diphthongs like ia and ou, hiatus like po-e-ta and rí-o, digraphs ll/ch/rr that never split, syllable-forming r and l in Petr and Brno. English spelling hides its boundaries (silent e, ea/oa/ee/oo, cam-el but ca-ble), so the font carries a dictionary of 1,923 common English words with syllables marked by hand, plus 221 Czech exceptions where ia/ie/io stay separate (Ma-ri-e, his-to-ri-e); English words not in the dictionary fall back to the same rules, which get many right and approximate the rest.",
   "limits": "English is a 1,923-word dictionary (British spellings) plus approximate rules for the rest — unknown ea/oa/ee/oo and silent-e words may split wrongly, dictionary words need a following space or punctuation to match, and lowercase at the very start of a text or ALL-CAPS uses the rules. Homographs follow English (radio = ra-di-o, not Spanish ra-dio; piano = pi-a-no, not pia-no). Czech ia/ie/io words not in the exception list colour Spanish-style; colour resets every word.",
-  "sample": "Banana, syllable,\nBeautiful day.\nMañana, gracias,\nfamilia feliz.\nBabička, Petr\nběží do parku.",
+  "sample": "Banana, syllable,\nBeautiful day.\nPhotography, computer,\nButterfly, elephant.",
   "keywords": "english spanish czech syllables reading",
   "technologies": [
    "Contextual (calt)",
@@ -238,7 +238,7 @@
   "desc": "Minimal pairs: short vowel orange, long vowel blue (ship/sheep, byt/být).",
   "how": "Type ship next to sheep and the short i turns orange while the long ee turns blue, making the sound difference visible; Czech byt/být, dal/dál and pas/pás colour the short vowel orange and the long vowel blue the same way. Only thirteen word pairs are listed (ten English, three Czech), each with its pronunciation fixed in advance. That means words like read and live, which can be said two ways, always show the one listed reading.",
   "limits": "Only 13 word pairs (10 English, 3 Czech), always with the listed pronunciation, so read and live are fixed one way.",
-  "sample": "byt / být    dal / dál\npas / pás    ship / sheep",
+  "sample": "ship / sheep    sit / seat\nlive / leave    fill / feel",
   "keywords": "pronunciation pairs listening",
   "technologies": [
    "Contextual (calt)",
@@ -625,7 +625,7 @@
   "desc": "Czech typographic checks: single-letter prepositions, double spaces, straight quotes and more flag red.",
   "how": "Type Czech text and typographic slips flag red: a single-letter preposition left at a line end, double spaces, straight quotes, a space before a comma and similar. Each check is a pattern of neighbouring characters written into the font's rules, and matching characters swap to red twins. It follows Czech conventions only, so initials, code and web addresses can flag by mistake.",
   "limits": "Czech conventions only and only the listed checks; initials, code and URLs can false-flag.",
-  "sample": "V Praze a v Brně se to řešilo. Řekl \"ahoj\" , šel 3-5 km...",
+  "sample": "I saw a  bird. He said \"hello\" ,\nthen walked 3-5 km...",
   "keywords": "czech typography proofreading nbsp",
   "technologies": [
    "Contextual (calt)",
@@ -640,7 +640,7 @@
   "desc": "Doubled words (CZ/EN/DE/ES/FR), mixed decimal separators and spacing slips flag red.",
   "how": "Type text with a doubled word, mixed decimal separators like 1.234,56, or spacing slips, and the problem spots flag red. The doubled-word check covers 23 common words in Czech, English, German, Spanish and French (der/die/das/und/ist, el/la/de/en, le/la/de/et and the original twelve), matched as whole words by the font’s rules, and the separator check recognises that one number shape. Anything outside those patterns passes silently, so it is a nudge, not a proofreader.",
   "limits": "The doubled-word check covers only 23 words, and a few doubles can be grammatical (German die die, French en en, sung la la); mixed separators only in 1.234,56-style shapes.",
-  "sample": "the the cat, der der Hund",
+  "sample": "the the cat, and and the dog",
   "keywords": "proofreading doubled words",
   "technologies": [
    "Contextual (calt)",
@@ -655,7 +655,7 @@
   "desc": "Every glyph renders as a dot; spaces and text layer survive. Visual only, not security.",
   "how": "Type anything and every character renders as a dot, while spaces keep the word shapes visible. Each letter shape in the font is replaced by a dot twin, so the screen shows dots but the text underneath is untouched. That makes it visual only, not security: copying the text, or turning the smart layer off, reveals everything.",
   "limits": "Visual only, not security: length and word gaps leak, copy/paste and calt-off reveal the text, and glyphs outside the base cmap are not masked.",
-  "sample": "MojeHeslo123!",
+  "sample": "MyPassword123!",
   "keywords": "password privacy dots",
   "technologies": [
    "Contextual (calt)",
@@ -670,7 +670,7 @@
   "desc": "Amounts, currency and units colour with their sign; percents get a bar.",
   "how": "Type amounts like 400 Kč, -12,5 % or 3 kg and they colour with their sign, positive and negative in different colours, with a small bar for percents. The rules recognise thirteen listed currencies and units and walk back over the digits in front of them, colouring the whole amount. Very long grouped amounts can outrun that walk and leave leading digits plain.",
   "limits": "Only 13 listed currencies and units; amount colouring walks back about 16 glyphs, so very long grouped amounts may leave leading digits plain.",
-  "sample": "Tržby -12,5 %, zisk 400 Kč, ztráta -400 Kč.",
+  "sample": "Revenue -12.5 %, profit 400 €, loss -400 €.",
   "keywords": "money currency percent",
   "technologies": [
    "Contextual (calt)",
@@ -686,7 +686,7 @@
   "desc": "Emails, phones, long digit runs and titled names render as black bars. Visual only.",
   "how": "Type an email address, a phone number, a long digit run or a titled name and it renders as a black bar. The rules recognise those shapes from their characters alone and swap every character for a bar twin of matching width. It is visual only: the real text is still there underneath, and shapes like spaced eight-digit numbers slip through.",
   "limits": "Emails need a dot and TLD, names need a title (Mr/Mrs/Ms, Pan/Paní, Herr/Frau, Sr./Sra., M./Mme), and spaced 8-digit numbers are missed while 400 000 000 Kč is barred as phone-like.",
-  "sample": "Kontakt: jan.novak@example.cz, tel +420 777 123 456",
+  "sample": "Contact: jane.smith@example.com, tel +44 7700 900123",
   "keywords": "privacy black bars email phone",
   "technologies": [
    "Contextual (calt)",
@@ -703,7 +703,7 @@
   "desc": "Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten in EN/CZ/DE/ES/FR).",
   "how": "Type a contract clause and defined terms turn blue, shall and will are told apart by colour, clause numbers are marked, and a word-versus-digit mismatch like five (6) flags. The checks are pattern lists in the font: number words one to ten in English, Czech, German, Spanish and French, compared against the digit in brackets. Only shall and will get the modal-verb treatment.",
   "limits": "The word/digit check covers only one–ten in English, Czech, German, Spanish and French, and only shall and will are distinguished.",
-  "sample": "1.1 „Supplier“ shall deliver\nfünf (6), cinco (5), quatre (4).",
+  "sample": "1.1 “Supplier” shall deliver\nfive (6), six (6), four (4).",
   "keywords": "contract clauses shall",
   "technologies": [
    "Contextual (calt)",
@@ -719,7 +719,7 @@
   "desc": "Localisation QA: placeholders blue, unmatched braces red, ALL-CAPS orange.",
   "how": "Type interface text and localisation problems flag themselves: placeholders like {name} turn blue, an unmatched brace turns red, and all-caps strings turn orange. The rules recognise a few placeholder shapes and check braces across spans of up to ten characters. Longer spans and unlisted placeholder styles pass unnoticed.",
   "limits": "Only a few placeholder forms are recognised, the unmatched-brace check spans 1–10 chars, and all-caps flags start at 4 letters.",
-  "sample": "Vítejte, {name}! Máte {count} zpráv. ULOŽIT SOUBOR",
+  "sample": "Welcome, {name}! You have {count} messages. SAVE FILE",
   "keywords": "localization placeholders i18n",
   "technologies": [
    "Contextual (calt)",
@@ -750,7 +750,7 @@
   "desc": "Lab values green in range, red out of range (fixed demo ranges).",
   "how": "Type a lab value like glucose 4,8 mmol/l or CRP 48 mg/l and it colours green when inside the demo range, red when outside. Four substances have fixed ranges baked into the font, and the unit decides which range applies. Glucose and cholesterol labels are recognised in Czech, English, German, Spanish and French (Glukose, glucosa, Cholesterin, colesterol, cholestérol); Hämoglobin colours from its g/l unit like haemoglobin. Any value in g/l or mg/l is judged as haemoglobin or CRP, so this is a demonstration, never a medical tool.",
   "limits": "Only 4 analytes with fixed demo ranges; glucose/cholesterol need a listed label (CZ/EN/DE/ES/FR spellings), and any g/l or mg/l value is judged as haemoglobin or CRP.",
-  "sample": "Glukose 4,8 mmol/l\ncholestérol 6,1 mmol/l\nHämoglobin 145 g/l",
+  "sample": "Glucose 4.8 mmol/l\ncholesterol 6.1 mmol/l\nHaemoglobin 145 g/l",
   "keywords": "lab glucose crp health",
   "technologies": [
    "Contextual (calt)",
@@ -782,7 +782,7 @@
   "desc": "Valid times get a sun/moon marker, invalid times red, dates blue.",
   "how": "Type a time like 9:30 and a small sun or moon marker shows whether it is day or night; an impossible time like 25:70 flags red, and dates turn blue. The rules judge by shape alone, hours and minutes in the right ranges, so a date like 31.2.2026 still blues. ISO dates and seconds are not recognised.",
   "limits": "Only H:MM times and D.M. or D.M.YYYY dates by shape, so 31.2.2026 still blues; no ISO dates or seconds.",
-  "sample": "Schůzka 9:30, film 20:45, chyba 25:70",
+  "sample": "Meeting 9:30, film 20:45, invalid 25:70",
   "keywords": "time date clock",
   "technologies": [
    "Contextual (calt)",
@@ -828,7 +828,7 @@
   "desc": "Password character classes coloured; repeats and common sequences red.",
   "how": "Type a password and its character classes colour separately, letters, digits and symbols each in their own colour, while repeats and common sequences like 123 flag red. The rules spot three-or-more repeats and six well-known sequences. There is no overall strength score, just a picture of what the password is made of.",
   "limits": "Character classes plus 3-or-more repeats and 6 common sequences only; there is no overall strength score.",
-  "sample": "heslo123  Tr0ub4dor&3  aaaBBB111",
+  "sample": "password123  Tr0ub4dor&3  aaaBBB111",
   "keywords": "password strength",
   "technologies": [
    "Contextual (calt)",
@@ -844,7 +844,7 @@
   "desc": "Web-safe rgb/#hex/cmyk or a lowercase colour name — English or Czech — recolours itself, conversions above.",
   "how": "1. Type a colour value like #336699 or rgb(255,0,153), or a lowercase name like orange, then a space.\n2. The text recolours itself in that colour, with the other formats listed above.\n3. Only the 216 web-safe colours, in exact spelling, plus 42 lowercase colour names (28 English, 14 Czech like červená and modrá) are built in.\n4. Near-misses in spelling stay plain.",
   "limits": "Only the 216 web-safe colours (channel steps of 51) in exact rgb(), cmyk() or #hex spelling, plus 42 lowercase named colours (28 English, 14 Czech).",
-  "sample": "#336699 \nrgb(255,0,153) \nčervená ",
+  "sample": "#336699 \nrgb(255,0,153) \nred ",
   "keywords": "rgb hex cmyk convert swatch",
   "technologies": [
    "Contextual (calt)",
@@ -1313,7 +1313,7 @@
   "desc": "*word* spans and ALL-CAPS words render extra-bold (wght 800 twins); asterisks dim.",
   "how": "Wrap a word in single asterisks, or type it in all caps, and it renders extra-bold while the asterisks dim. The bold shapes are heavier twins of each letter, and invisible state carries the bolding across the span. Star spans cap at twenty-four characters, all-caps needs at least three capitals, and double asterisks use the inner pair.",
   "limits": "Star spans cap at 24 chars and all-caps needs 3 or more capitals; double asterisks use the inner pair.",
-  "sample": "This is *really* important, NEBOJ se!",
+  "sample": "This is *really* important, DO NOT worry!",
   "keywords": "markdown bold asterisk caps weight variable",
   "technologies": [
    "Contextual (calt)",
@@ -1363,7 +1363,7 @@
   "desc": "Quoted text slants like italic (shear twins); quote marks dim.",
   "how": "Put text in quotes and the quoted words slant like italic while the quote marks dim. Slanted twin shapes carry the effect across the span, and straight quotes plus Czech, English, French « » (optional space inside the guillemets) and German ‚ ‘ pairs are recognised. Spans cap at thirty-two characters, and straight single quotes never trigger it.",
   "limits": "Straight quotes and Czech, English, French « » or German ‚ ‘ curly pairs, spans 1–32 chars; straight single quotes and English ‘ ’ never trigger, and only a plain space counts inside « ».",
-  "sample": "Řekl „ahoj světe“ nahlas.",
+  "sample": "She said “hello world” out loud.",
   "keywords": "quotes italic oblique slant speech variable",
   "technologies": [
    "Contextual (calt)",
@@ -1380,7 +1380,7 @@
   "desc": "Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular.",
   "how": "Type lowercase words and they whisper in a light weight; type in all caps and the words shout in black, with MixedCase staying regular. Each letter has light and heavy twins, chosen by the case pattern of the word around it. All-caps needs at least three capitals, and a capitalised sentence start stays regular.",
   "limits": "All-caps needs 3 or more capitals, sentence-start Capitalised words stay regular, and very long mixed words can leak.",
-  "sample": "ticho prosím POZOR MixedCase klid",
+  "sample": "quiet please LOOKOUT MixedCase calm",
   "keywords": "case caps lowercase weight light black variable",
   "technologies": [
    "Contextual (calt)",
@@ -1460,7 +1460,7 @@
   "desc": "Prices get heavier as they get bigger: under 100 light, hundreds semibold, thousands bold, ten-thousands black.",
   "how": "Type a price with its currency, like 50 Kč or 5000 €, and it gets heavier as the amount grows, from light under a hundred to black in the ten-thousands. The rules read the amount in front of a recognised currency symbol and swap in twins of the matching weight. Plain numbers without a currency stay regular.",
   "limits": "Only Kč/€/$/£ count (not CZK or korun), grouped and decimal amounts included; plain numbers stay regular.",
-  "sample": "50 Kč  500 Kč\n5000 Kč  50000 Kč",
+  "sample": "50 €  500 €\n5000 €  50000 €",
   "keywords": "price money currency amount koruna euro weight variable",
   "technologies": [
    "Contextual (calt)",
@@ -1475,7 +1475,7 @@
   "desc": "Doubt words (maybe, perhaps, asi, možná…) and every ? lean light and slanted (wght 300, shear); other words stay upright.",
   "how": "Type doubt words like maybe, perhaps or possibly, and they lean light and slanted, question marks included, while other words stand upright. Nine listed words in lower, capitalised or all-caps forms get slanted light twins. The slant is a simple shear, a lean, rather than a true italic design.",
   "limits": "Only the nine listed doubt words in lower/Capitalised/ALL-CAPS forms; shear is an oblique, not a true italic.",
-  "sample": "maybe perhaps possibly? asi možná?",
+  "sample": "maybe perhaps possibly? surely?",
   "keywords": "doubt question slant italic oblique light uncertainty czech variable",
   "technologies": [
    "Contextual (calt)",
@@ -1490,7 +1490,7 @@
   "desc": "Formal words stand wide and semibold (wght 600, opsz 32, expanded); slang squeezes in light and condensed.",
   "how": "Type formal words like therefore or sincerely and they stand wide and semibold; slang like yeah, gonna and lol squeezes in light and narrow. Seventeen listed words drive the effect, matched as whole words, with the width faked by horizontal scaling rather than a true width axis. Short words like jo and cool fire in any sense.",
   "limits": "Only the 17 listed formal/slang words; width is horizontal scaling, not a true width axis, and “jo”/“cool” fire in any sense.",
-  "sample": "therefore sincerely vážený / yeah gonna lol jo hele fakt",
+  "sample": "therefore sincerely however / yeah gonna lol cool hey",
   "keywords": "formality register formal slang width condensed expanded optical variable czech",
   "technologies": [
    "Contextual (calt)",
@@ -1634,9 +1634,9 @@
   "group": "Games & puzzles",
   "tech": "Glyphs",
   "desc": "9-digit rows in grid cells; duplicate digits in the row flag red.",
-  "how": "1. Type a nine-digit Sudoku row with a space before and after it; a row at the start of the text needs a leading space.\n2. The digits sit in grid cells.\n3. Duplicate digits in the row flag red, compared against the others in that row.\n4. Columns and boxes are never checked, so a clean row can still break the puzzle.",
-  "limits": "Rows only, columns and boxes unchecked: exactly 9 digits with a boundary before and after, so a row at text start needs a leading space.",
-  "sample": " 530070000 \n 112233445 ",
+  "how": "1. Type nine digits between two slashes, e.g. /112233445/. A semicolon or space can also delimit the row in supporting renderers.\n2. The digits sit in grid cells.\n3. Duplicate digits in the row flag red, compared against the others in that row.\n4. Columns and boxes are never checked, so a clean row can still break the puzzle.",
+  "limits": "Rows only, columns and boxes unchecked: exactly 9 digits with a boundary before and after. Space-delimited rows may not shape in Chromium editable text fields; use slashes or semicolons instead.",
+  "sample": "/530070000/\n/112233445/",
   "keywords": "sudoku grid duplicate row puzzle",
   "technologies": [
    "Contextual (calt)",
@@ -1716,7 +1716,7 @@
   "desc": "Type a city and a dotted world map appears above it, red dot where the city is.",
   "how": "1. Type a city name like London, New York or Tokyo, then a space.\n2. A dotted world map appears above it, with a red dot where the city is.\n3. Twenty-three exact capitalised name forms for 21 cities are built in, each map pre-drawn.\n4. Unlisted cities show nothing.",
   "limits": "Only 23 exact capitalised name forms for 21 cities, after a trailing boundary.",
-  "sample": "Praha, London, New York, Tokyo ",
+  "sample": "London, Paris, New York, Tokyo ",
   "keywords": "map city geography world travel",
   "technologies": [
    "Contextual (calt)",
@@ -1798,7 +1798,7 @@
   "desc": "Pack quantity and price show the unit price above: 500 g 89 Kč -> 178 Kč/kg, 750 ml 59 Kč -> 78,7 Kč/l.",
   "how": "1. Type a pack quantity and price like 500 g 89 Kč or 750 ml 59 Kč, then a space.\n2. The unit price appears above: 178 Kč per kilo, 78,7 Kč per litre.\n3. Seventeen quantities with listed koruna prices, or whole-euro prices, are precomputed and rounded to a tenth.\n4. The exact spaced form is required.",
   "limits": "Only 17 quantities (100-750 g, 1-2 kg, 250-750 ml, 1-2 l) with 38 listed Kč prices (9-499) or whole-euro prices (1-20, 25, 30 €), exact spaced form with decimal comma, after a trailing boundary; unit price rounded to 0,1.",
-  "sample": "500 g 89 Kč  250 g 45 Kč \n750 ml 59 Kč ",
+  "sample": "500 g 9 €  250 g 4 € \n750 ml 5 € ",
   "keywords": "price per kilo unit price grocery shopping koruna euro kg litre cena srovnání",
   "technologies": [
    "Contextual (calt)",
@@ -2067,7 +2067,7 @@
   "desc": "Seventy-four English and Czech spring and nature words turn green and grow shoots and roots; every other word stays plain.",
   "how": "Type an ordinary sentence and only the spring words sprout: listed words like spring, rain, seed, tulip, bee, jaro, semínko, květ and včela turn green, grow a shoot with two leaves from the top of every letter, taller towards the end of the word, and branch brown roots below the baseline. The font carries a fixed list of seventy-four words — forty-four English, thirty Czech — in lowercase, Capitalised and UPPER forms, matched as whole words. Everything unlisted stays plain ink.",
   "limits": "The list is the whole intelligence: unlisted nature (oak, pond, April, dub, rybník) stays plain, listed words sprout in any context (spring the coil, list the paper sheet included), and mixed case like SpRiNg or JaRo does not match; a hyphen counts as a boundary but a glued digit blocks it (spring2, les2); roots hang below the baseline, so tight line spacing can clip them.",
-  "sample": "Spring rain, seeds sprout; jaro, semínko, květ, včela.",
+  "sample": "Spring rain, seeds sprout;\nflowers bloom, bees fly.",
   "keywords": "spring sprout nature green leaves roots garden",
   "technologies": [
    "Contextual (calt)",
@@ -2604,6 +2604,92 @@
    "Contextual (calt)",
    "State machines",
    "Annotation",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "timetable",
+  "name": "Timetable",
+  "group": "Time & place",
+  "tech": "Glyphs",
+  "desc": "Two typed appointments become proportional timeline blocks; overlaps hatch both rows.",
+  "how": "1. Type day[08:00-10:30,09:30-11:00] in a single text run.\n2. The font draws two appointment blocks on a shared 08–18 hour grid.\n3. Contextual substitutions compare both start and end slots; conflicting appointments become hatched and get a cross. Touching endpoints are not conflicts.\n4. Disable the smart layer to see the original times.",
+  "limits": "Exactly two ascending HH:00 or HH:30 intervals, 08:00–18:00 inclusive; lowercase day[], comma and ASCII hyphen, no spaces. The whole conflicting appointments are highlighted, not just their intersection. Unfinished or invalid expressions remain literal. Not a calendar or timezone calculator.",
+  "sample": "day[08:00-10:30,09:30-11:00]",
+  "keywords": "calendar schedule timeline appointments conflict overlap time half hour gantt",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "Positioning"
+  ]
+ },
+ {
+  "slug": "nonogram",
+  "name": "Nonogram",
+  "group": "Games & puzzles",
+  "tech": "Glyphs",
+  "desc": "Type a 5 × 5 binary grid and the font calculates every row and column's consecutive-run clues.",
+  "how": "1. Enter nono[01010/11111/10101/11111/01010]. A 1 is a filled cell and a 0 is an empty cell.\n2. The numbers at the left count each row's consecutive filled runs; the numbers above do the same for each column. For example, 11011 becomes 2 2, and 00000 becomes 0.\n3. Turn the smart layer off to edit the binary cells, then turn it back on. Copying returns the original text.\n4. OpenType contextual substitutions compute each local run-length clue; real GPOS positions the rows and clues into the grid. No JavaScript or pre-drawn whole-image catalog is used.",
+  "limits": "Exactly five rows of five binary digits (0–1) in lowercase nono[…], separated by slashes. No spaces inside, and adjacent letters, digits or underscore prevent activation. Malformed tokens stay literal. This generates clues from a supplied solution, not a puzzle solver or uniqueness checker. Shape the token in one horizontal left-to-right run with ordinary kerning enabled (GPOS positions the grid). COLRv0 paints the board and monochrome outlines preserve the filled/empty distinction.",
+  "sample": "nono[01010/11111/10101/11111/01010]",
+  "keywords": "nonogram picross puzzle grid pixel run length row column logic",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "tennis",
+  "name": "Tennis",
+  "group": "Games & puzzles",
+  "tech": "Annotation",
+  "desc": "Keep a tennis set score from a point log: points, games, deuce, advantage, tiebreak and set winner drawn by the font.",
+  "how": "Type tennis[AAAABBBBAB] to log each point: A wins the first game, B the next, then each wins a point. The appended scoreboard shows games 1–1 and points 15–15. tennis[AAABBBA] gives advantage to A after deuce. A reverse-chaining lookup validates the delimited point log, then contextual glyph states carry the point and game scores forward one point at a time; the final bracket draws the current score. Copying returns the exact point log. Try tennis4[...] for a shorter practice set.",
+  "limits": "Use literal lowercase tennis[...] (standard 6-game set) or tennis4[...] (short 4-game practice set, not official Fast4), with uppercase A/B for the winner of each point, no internal whitespace or other characters. Empty logs show the initial score. Games use 0/15/30/40, deuce and advantage; first to 6 (or 4) games wins by two, tiebreak at 6–6 (or 4–4), first to 7 points by two. Exact tiebreak totals display through 15–15 and 16–15/15–16; from 16–16 on, TB+ shows equality or one-point advantage rather than exact totals. Once a set is won, later points are ignored until a new token. The complete token must remain in one left-to-right shaping run with calt on; no match/multi-set, service order or official scoring certification.",
+  "sample": "tennis[AAAABBBBAB]\ntennis[AAABBBA]\ntennis4[AAAAAAAAAAAAAAAA]",
+  "keywords": "tennis sports scorekeeper finite state scoreboard games set tiebreak deuce advantage GSUB",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "tetris",
+  "name": "Tetris",
+  "group": "Games & puzzles",
+  "tech": "Annotation",
+  "desc": "A miniature falling-tetromino game: seven pieces, a 4×4 board, real collisions and row clears, entirely in glyph substitutions.",
+  "how": "1. Type tetris[] to start. Add commands before ]: L/R move sideways, T rotates clockwise, D steps down (locks when blocked below), H hard-drops and locks.\n2. Outline blocks are the falling piece, solid blocks are settled, and NEXT shows the following shape.\n3. Try tetris[HH] to clear and stack; full rows disappear and increase the line count.\n4. Reach six cleared lines to win. A blocked spawn ends the game; backspace or edit the commands to undo.",
+  "limits": "4×4 miniature board, all seven tetrominoes in fixed I/J/L/S/T/Z/O order. Manual gravity, simplified rotation kicks (not official SRS), no timer, random bag, hold or levels. 0–48 uppercase commands, compact or consistently separated by one space. Invalid syntax stays literal; blocked lateral moves or rotations do nothing. Stop at win or game over. Shape the complete expression in one text run.",
+  "sample": "tetris[HH]",
+  "keywords": "tetris tetromino falling block puzzle game piece rows score finite state",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning"
+  ]
+ },
+ {
+  "slug": "word-search",
+  "name": "WordSearch",
+  "group": "Games & puzzles",
+  "tech": "Colour",
+  "desc": "Choose any two or three uppercase letters and a 4×4 letter grid. The font highlights every horizontal and vertical match, in both directions.",
+  "how": "Type find[CAT]:CATX/ABCT/TAXA/XCAT. The text becomes a stacked 4×4 puzzle with the chosen term alongside it. Teal marks horizontal matches, amber marks vertical matches, and violet marks cells that participate in both. Change the term or any letter in the grid and the matches update. The font checks each cell against actual term characters using contextual GSUB, then checks the relative cell positions; arbitrary A–Z terms work without a word dictionary.",
+  "limits": "Exact syntax: lowercase find[ followed by two or three uppercase A–Z letters, ]:, and four rows of exactly four uppercase A–Z letters separated by forward slashes. No spaces inside the block. Four straight directions: left, right, up and down; no diagonals or wrapping. A puzzle must remain inside one shaping run (no style changes or line break). Malformed grids remain literal. Copying preserves the exact source text; calt off restores the literal text.",
+  "sample": "find[CAT]:CATX/ABCT/TAXA/XCAT",
+  "keywords": "word search puzzle grid arbitrary words letter compare find hidden match games overlaps state",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
    "COLR v0"
   ]
  }
