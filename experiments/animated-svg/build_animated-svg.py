@@ -23,10 +23,17 @@ the animation lives inside the font file.
 
 Renderer support, honestly: Firefox renders and animates
 SVG-in-OpenType glyphs, SMIL included -- that is where this
-experiment actually moves. Safari's OT-SVG support is inconsistent
-and at best static, and Chrome ignores the SVG table, so in both
-the words fall back to the plain outlines and simply read as
-normal text. Print/PDF pipelines likewise use the fallback.
+experiment actually moves. Chrome ignores the SVG table.
+Safari nominally supports OT-SVG, but on Daniel's iPhone the
+glyphs paint nothing at all (WebKit iOS 27 OT-SVG regression),
+and the plain fallback outline is not used. So the twins also
+carry COLR v0 layers in their word colours, and the specimen
+ships a second file (SmartOT-AnimatedSVG-fallback) with the
+COLR v0 layers but no SVG table; CSS font-tech(color-SVG)
+plus an iOS override serve the animated file only where it
+paints, and the coloured static file everywhere else --
+Chrome and iPhone included. Print/PDF pipelines use the
+plain outlines.
 
 Limits: only the five listed lowercase words animate, exactly as
 spelled, standing alone (punctuation next to them is fine, a glued
@@ -47,7 +54,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import newTable
 from fontTools.ttLib.tables.S_V_G_ import SVGDocument
 
-from smartot_helpers import composite, glyph_for, load, rename
+from smartot_helpers import composite, glyph_for, load, rename, set_colr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LETTERS = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -62,6 +69,31 @@ WORDS = {
     "rainbow": ("rainbow", "#d92b2b", 0.20),
 }
 RAINBOW = "#d92b2b;#e67e22;#d9b82b;#0e7a3d;#0057b8;#7a3db8;#d92b2b"
+RAINBOW_LIST = RAINBOW.split(";")[:-1]
+
+
+def _rgba(hex_colour):
+    h = hex_colour.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 0xFF)
+
+
+# COLR v0 palette: every word colour plus the rainbow steps, so
+# the static fallback is coloured exactly like the animation's
+# base fills (rainbow letters take successive rainbow colours).
+PALETTE_HEX = []
+for _kind, _fill, _step in WORDS.values():
+    if _fill not in PALETTE_HEX:
+        PALETTE_HEX.append(_fill)
+for _fill in RAINBOW_LIST:
+    if _fill not in PALETTE_HEX:
+        PALETTE_HEX.append(_fill)
+PALETTE = [_rgba(c) for c in PALETTE_HEX]
+
+
+def twin_colour(word, i):
+    if word == "rainbow":
+        return PALETTE_HEX.index(RAINBOW_LIST[i % len(RAINBOW_LIST)])
+    return PALETTE_HEX.index(WORDS[word][1])
 
 
 def svg_doc(glyph_id, path_d, advance, kind, fill, phase):
@@ -115,7 +147,7 @@ def outline_path(f, glyph_name):
                   d)
 
 
-def build_animated_svg(base_path, out_path, family):
+def build_animated_svg(base_path, out_path, family, fallback=False):
     f = load(base_path)
     twins = {}  # (word, index) -> twin glyph name
     for word in WORDS:
@@ -144,6 +176,23 @@ def build_animated_svg(base_path, out_path, family):
         fea += f"    sub {marked};\n"
     fea += "  } AnimWords;\n} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
+
+    # COLR v0 layers on every twin, in both files: coloured
+    # static rendering wherever the SVG table is ignored
+    # (Chrome) or paints nothing (iOS). Layer glyph is the twin
+    # itself, drawn at the origin, so no offset issues.
+    set_colr(f, {name: [(name, twin_colour(word, i))]
+                 for (word, i), name in twins.items()}, PALETTE)
+
+    if fallback:
+        # No SVG table at all: iOS WebKit routes OT-SVG glyphs
+        # to a path that paints nothing, so the file served
+        # there must not contain one.
+        print(f"animated-svg fallback: {len(twins)} COLR v0 "
+              f"twins, no SVG table")
+        rename(f, family)
+        f.save(out_path)
+        return out_path
 
     # SVG table: one document per twin glyph, sorted by glyph ID
     order = f.getGlyphOrder()
@@ -250,5 +299,10 @@ if __name__ == "__main__":
                     help="also write proof.png next to this builder")
     args = ap.parse_args()
     print(build_animated_svg(args.base, args.out, args.family))
+    # COLRv0-only twin file for iOS/Chrome (see docstring);
+    # src/build_all.py converts it to WOFF2 alongside the main.
+    fallback_out = args.out.replace(".ttf", "-fallback.ttf")
+    print(build_animated_svg(args.base, fallback_out, args.family,
+                             fallback=True))
     if args.proof:
         print(make_proof(args.out, os.path.join(_here, "proof.png")))

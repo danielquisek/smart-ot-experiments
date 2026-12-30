@@ -1402,8 +1402,8 @@
   "group": "Wild",
   "tech": "Colour",
   "desc": "Real COLR v1 linear-gradient fills: the words chrome, sunset and glass wear their gradients, ==spans== too (==c: ==s: ==g:).",
-  "how": "Type chrome, sunset or glass and the word wears its own smooth vertical gradient — metallic chrome with a hard horizon, violet-to-gold sunset, translucent cyan glass — computed by the renderer from a genuine COLR version 1 paint graph, not stacked flat bands. Wrap any text in double equals to gradient it too, with ==c:, ==s: or ==g: choosing the style. The gradient is anchored in glyph space, so the bands line up across a word.",
-  "limits": "Chrome 98+ and Firefox 107+ render the true gradient; Safari/iOS (all versions) renders flat COLRv0 fallback colours, no gradient. Spans cap at 20 glyphs and the == markers stay visible dimmed; trigger words need a following space or punctuation, so one at the very end of a text run stays plain; inner glyphs are printable ASCII plus Czech diacritics; trigger words also match Capitalised, and a nested ==a ==b== restarts the span.",
+  "how": "Type chrome, sunset or glass and the word wears its own smooth vertical gradient — metallic chrome with a hard horizon, violet-to-gold sunset, translucent cyan glass — computed by the renderer from a genuine COLR version 1 paint graph, not stacked flat bands. Wrap any text in double equals to gradient it too, with ==c:, ==s: or ==g: choosing the style. The gradient is anchored in glyph space, so the bands line up across a word. On Safari/iOS the specimen swaps in a flat-colour COLR v0 file instead.",
+  "limits": "Chrome 98+ and Firefox 107+ render the true gradient; Safari/iOS (all versions) gets a COLRv0-only fallback file with flat colours, no gradient — the main font file alone vanishes there. Spans cap at 20 glyphs and the == markers stay visible dimmed; trigger words need a following space or punctuation, so one at the very end of a text run stays plain; inner glyphs are printable ASCII plus Czech diacritics; trigger words also match Capitalised, and a nested ==a ==b== restarts the span.",
   "sample": "chrome sunset glass ==c:METAL== ==sunset sky== ==g:ice cold==",
   "keywords": "gradient colr v1 chrome sunset glass colour fill"
  },
@@ -1412,11 +1412,11 @@
   "name": "Anatomy",
   "group": "Wild",
   "tech": "Annotation",
-  "desc": "A lone a, e, g, R, Q or k grows a labelled anatomy diagram above itself: terminal, counter, stem, bowl, leg…",
-  "how": "1. Type one of the six letters a, e, g, R, Q or k on its own, with space or punctuation either side.\n2. It grows a labelled anatomy diagram above itself.\n3. A larger copy of the letter sits above and to the right, with dashed guides, dots on the named parts, leader lines and small labels.\n4. Inside a word, or for any other lone letter, nothing happens.",
-  "limits": "Only the six letters a e g R Q k, only standing alone — age and Rack stay plain, and a letter at the very end of a text run needs a trailing space or punctuation; the diagram is wide and tall, so it needs generous leading and will overlap the line above in tight text.",
-  "sample": "a e g R Q k ",
-  "keywords": "anatomy letter parts terminal counter stem bowl typography"
+  "desc": "Any lone letter, digit or symbol — a, R, 8, &, ? — grows a labelled anatomy diagram above itself: stem, bowl, counter, terminal, tail, dot…",
+  "how": "1. Type any single letter, digit or common symbol on its own, with space or punctuation either side.\n2. It grows a labelled anatomy diagram above itself.\n3. A larger copy of the character sits above and to the right, with dashed guides, dots on the named parts, leader lines and small labels.\n4. Inside a word or number, or glued to other symbols, nothing happens.",
+  "limits": "Single characters only, standing alone — age, Rack, 12, 50%, a+b and don't stay plain, as do glued symbols like .. and (); a character at the very end of a text run needs a trailing space or punctuation; the diagram is wide and tall, so it needs generous leading and will overlap the line above in tight text; labels describe this font's (Inter's) shapes.",
+  "sample": "a R \n8 & ",
+  "keywords": "anatomy letter digit symbol parts terminal counter stem bowl ampersand percent typography"
  },
  {
   "slug": "feature-explorer",
@@ -1457,8 +1457,8 @@
   "group": "Wild",
   "tech": "Glyphs",
   "desc": "Five words whose letters actually move — wave, spin, pulse, bounce, rainbow — animated by SVG inside the font file.",
-  "how": "Type wave, spin, pulse, bounce or rainbow as a standalone lowercase word and its letters animate: bobbing in a travelling wave, rocking, pulsing, bouncing, or cycling through the rainbow, each letter phase-shifted from its neighbour. The animation lives inside the font file as SVG documents with SMIL timing, one per letter; no JavaScript and no webfont tricks. Everything else, including waving and Wave, stays plain ink.",
-  "limits": "Only the five listed lowercase words animate, exactly as spelled and standing alone. Firefox renders and animates SVG-in-OpenType; Safari is inconsistent and at best static, and Chrome ignores the SVG table, so there the words simply read as normal text — as they do in print and PDF. Timing is fixed in the font and reduced-motion preferences are not visible to it.",
+  "how": "Type wave, spin, pulse, bounce or rainbow as a standalone lowercase word and its letters animate: bobbing in a travelling wave, rocking, pulsing, bouncing, or cycling through the rainbow, each letter phase-shifted from its neighbour. The animation lives inside the font file as SVG documents with SMIL timing, one per letter; no JavaScript and no webfont tricks. Everything else, including waving and Wave, stays plain ink. Where the animation cannot paint, the same words stand still in their colours instead.",
+  "limits": "Only the five listed lowercase words animate, exactly as spelled and standing alone. Firefox renders and animates SVG-in-OpenType. Chrome ignores the SVG table and iPhone/iPad WebKit paints OT-SVG glyphs as nothing, so the specimen serves those browsers a COLRv0 twin file: same words, coloured, standing still. Desktop Safari shows the SVG version static. In print and PDF the words read as plain text. Timing is fixed in the font and reduced-motion preferences are not visible to it.",
   "sample": "wave spin pulse bounce rainbow ",
   "keywords": "animated svg smil motion wave spin pulse rainbow"
  },
@@ -1469,7 +1469,7 @@
   "tech": "Axis",
   "desc": "A true variable font whose blue-violet-red gradient moves with the weight: the colour band shifts as weight changes.",
   "how": "This one is a real variable font — Inter's weight and optical-size axes, outlines and all — whose letters and digits are painted with a vertical blue-violet-red gradient that is itself variable. At weight 100 the violet midpoint sits high and letters read mostly blue; at 900 it drops and heavy letters read mostly red, so dragging the weight slider changes colour and weight together. Set it with CSS font-variation-settings or font-weight; there is no calt trickery and no twin glyphs.",
-  "limits": "Chrome 98+ and Firefox 107+ render the variable gradient. Safari/iOS does not render COLR v1: there the letters are flat violet (COLRv0 fallback), weight still varies, colour does not. Print/PDF mostly monochrome. The gradient is anchored to the baseline and a fixed height, not each glyph’s bounding box, so descenders sit below the blue end and accents reach into the red; punctuation stays ink, only the stop offset and gradient height vary, the three colours are fixed, and the calt toggle has no effect on this experiment.",
+  "limits": "Chrome 98+ and Firefox 107+ render the variable gradient. Safari/iOS does not render COLR v1 and ignores v0 records inside a v1 table, so the specimen serves it a separate COLRv0-only file: letters flat violet, weight still varies, colour does not. Print/PDF mostly monochrome. The gradient is anchored to the baseline and a fixed height, not each glyph’s bounding box, so descenders sit below the blue end and accents reach into the red; punctuation stays ink, only the stop offset and gradient height vary, the three colours are fixed, and the calt toggle has no effect on this experiment.",
   "sample": "Gradient",
   "keywords": "variable colr gradient weight axis colour font-variation-settings"
  },

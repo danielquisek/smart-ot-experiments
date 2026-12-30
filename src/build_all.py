@@ -178,6 +178,14 @@ def main():
         f = TTFont(ttf)
         f.flavor = "woff2"
         f.save(os.path.join(ROOT, "fonts", f"SmartOT-{name}.woff2"))
+        # Some builders also emit a COLRv0-only fallback file
+        # (AnimatedSVG, VariableCOLR, Gradients) for Safari/iOS.
+        fallback_ttf = ttf.replace(".ttf", "-fallback.ttf")
+        if os.path.exists(fallback_ttf):
+            fb = TTFont(fallback_ttf)
+            fb.flavor = "woff2"
+            fb.save(os.path.join(
+                ROOT, "fonts", f"SmartOT-{name}-fallback.woff2"))
     print("done")
 
 if __name__ == "__main__":

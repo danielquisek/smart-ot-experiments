@@ -1,33 +1,31 @@
 #!/usr/bin/env python3
-"""SmartOT Anatomy: a lone a, e, g, R, Q or k grows a labelled
+"""SmartOT Anatomy: a lone letter, digit or symbol grows a labelled
 anatomy diagram above itself (calt + COLR).
 
-Type one of the six letters on its own (space or punctuation either
-side) and it is swapped for a wide twin: the typed letter stays on the
-baseline at the left, and above/right of it sits a 1.1x copy of the
-same letter with dashed ascender / x-height / baseline guides, blue
-dots on the named parts, leader lines and small labels:
-
-    a  terminal, counter, stem, bowl
-    e  counter, bar, bowl, terminal
-    g  ear, bowl, counter, tail
-    R  bowl, counter, stem, leg
-    Q  bowl, counter, tail
-    k  stem, arm, counter, leg
+Type any single character a-z, A-Z, 0-9 or one of the common symbols
+& @ % ? ! \u00a7 \u00b6 \u00a9 \u00ae \u2122 \u20ac $ \u00a3 \u00a5 + = * # / \\ ( ) [ ] { } < > : ; , . ' " - \u2014 \u2026 \u00b0
+on its own (space or punctuation either side) and it is swapped for a
+wide twin: the typed character stays on the baseline at the left, and
+above/right of it sits a 1.1x copy with dashed ascender / x-height /
+baseline guides, blue dots on the named parts, leader lines and small
+labels (stem, bowl, counter, terminal, leg, tail, dot, slash...).
 
 Annotation points are hand-placed for the base font's outlines
 (Inter shapes: double-storey a, single-storey g with an ear), so the
-labels describe this font's letters, not every font's. Guide heights
+labels describe this font's glyphs, not every font's. Guide heights
 are the base metrics at UPM 1000: ascender/cap 728, x-height 546,
-baseline 0. The twin advance is 2840 units and the font's ascent is
-raised to 1750, so a diagram line needs generous leading; in tight
-text the diagram will overlap the line above.
+baseline 0. The twin advance is 3200 units (wide glyphs like W, @
+and the em dash need the room) and the font's ascent is raised to
+1750, so a diagram line needs generous leading; in tight text the
+diagram will overlap the line above.
 
-Scope: only the six letters, only standing alone. "age" and "Rack"
-stay plain, other lone letters (b, x, A) stay plain, and a letter at
-the very end of a text run needs a trailing space or punctuation to
-fire. Text layer untouched; without COLR the diagram still shows in
-monochrome.
+Scope: single characters only, standing alone. "age", "Rack", "12",
+"50%", "a+b", "x.y", "don't" and "3.14" stay plain; brackets and
+quotes around a character and sentence punctuation after it are fine
+((k), (&), k.), but symbols glued to other symbols ("..", "()")
+stay plain, and a character at the very end of a text run needs a
+trailing space or punctuation to fire. Text layer untouched;
+without COLR the diagram still shows in monochrome.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -72,8 +70,8 @@ I_PALE_PURPLE, I_PALE_BLUE, I_PALE_RED = 4, 5, 6
 # scaled 1.1 with its baseline at y=560, labels in a right column
 SCALE = 1.1
 ORIGIN = (820, 560)
-LABEL_X = 1780
-ADVANCE = 2840
+LABEL_X = 2050
+ADVANCE = 3200
 LABEL_SCALE = 0.22
 # (guide name, glyph-space y, pale palette idx, label palette idx)
 GUIDES = [("ascender", 728, I_PALE_PURPLE, I_PURPLE),
@@ -81,22 +79,188 @@ GUIDES = [("ascender", 728, I_PALE_PURPLE, I_PURPLE),
           ("baseline", 0, I_PALE_RED, I_RED)]
 # annotation label baseline slots, top to bottom (guide labels sit at
 # 1325 / 1125 / 524, so the slots thread between them)
-SLOTS = {4: [1520, 950, 770, 360], 3: [1520, 950, 400]}
+SLOTS = {4: [1520, 950, 770, 360], 3: [1520, 950, 400],
+         2: [950, 360], 1: [950]}
 
-# letter -> [(part label, point in glyph coords), ...] top to bottom
+# character -> [(part label, point in glyph coords), ...] top to bottom
 PARTS = {
     "a": [("terminal", (78, 492)), ("counter", (262, 398)),
           ("stem", (438, 262)), ("bowl", (130, 128))],
+    "b": [("ascender", (122, 700)), ("stem", (122, 360)),
+          ("bowl", (500, 270)), ("counter", (320, 270))],
+    "c": [("terminal", (470, 470)), ("counter", (300, 270)),
+          ("arc", (120, 140))],
+    "d": [("ascender", (490, 700)), ("stem", (490, 360)),
+          ("counter", (290, 270)), ("bowl", (120, 140))],
     "e": [("counter", (292, 425)), ("bar", (292, 302)),
           ("bowl", (140, 150)), ("terminal", (492, 118))],
+    "f": [("terminal", (300, 720)), ("crossbar", (180, 470)),
+          ("stem", (150, 200))],
     "g": [("ear", (492, 528)), ("bowl", (150, 385)),
           ("counter", (292, 300)), ("tail", (210, -175))],
-    "R": [("bowl", (455, 575)), ("counter", (330, 560)),
-          ("stem", (142, 360)), ("leg", (478, 150))],
-    "Q": [("bowl", (165, 575)), ("counter", (382, 375)),
-          ("tail", (605, -25))],
+    "h": [("ascender", (122, 700)), ("arch", (430, 470)),
+          ("counter", (300, 270)), ("leg", (470, 80))],
+    "i": [("tittle", (122, 660)), ("stem", (122, 270))],
+    "j": [("tittle", (122, 660)), ("stem", (122, 270)),
+          ("hook", (40, -120))],
     "k": [("stem", (142, 600)), ("arm", (420, 470)),
           ("counter", (300, 300)), ("leg", (430, 140))],
+    "l": [("ascender", (122, 700)), ("stem", (122, 360)),
+          ("terminal", (150, 40))],
+    "m": [("arch", (330, 500)), ("stem", (122, 360)),
+          ("counter", (260, 270)), ("leg", (755, 80))],
+    "n": [("arch", (430, 500)), ("stem", (122, 360)),
+          ("counter", (300, 270)), ("leg", (470, 80))],
+    "o": [("bowl", (120, 400)), ("counter", (300, 270))],
+    "p": [("stem", (122, 360)), ("bowl", (500, 270)),
+          ("counter", (320, 270)), ("descender", (122, -160))],
+    "q": [("bowl", (120, 400)), ("counter", (290, 270)),
+          ("stem", (490, 200)), ("descender", (490, -160))],
+    "r": [("shoulder", (300, 500)), ("stem", (122, 300)),
+          ("terminal", (330, 430))],
+    "s": [("terminal", (430, 470)), ("spine", (265, 280)),
+          ("counter", (265, 140))],
+    "t": [("stem", (150, 600)), ("crossbar", (160, 470)),
+          ("terminal", (280, 60))],
+    "u": [("stem", (122, 360)), ("counter", (300, 300)),
+          ("bowl", (300, 80))],
+    "v": [("terminal", (70, 520)), ("diagonal", (180, 270)),
+          ("vertex", (281, 40))],
+    "w": [("terminal", (80, 520)), ("diagonal", (200, 270)),
+          ("vertex", (200, 40))],
+    "x": [("terminal", (80, 520)), ("crossing", (273, 273)),
+          ("diagonal", (430, 120))],
+    "y": [("terminal", (70, 520)), ("diagonal", (180, 350)),
+          ("vertex", (281, 180)), ("descender", (180, -160))],
+    "z": [("bar", (280, 510)), ("diagonal", (280, 273)),
+          ("terminal", (450, 40))],
+    "A": [("apex", (345, 700)), ("counter", (345, 300)),
+          ("crossbar", (345, 200)), ("leg", (600, 60))],
+    "B": [("stem", (140, 360)), ("bowl", (520, 560)),
+          ("counter", (330, 540))],
+    "C": [("terminal", (610, 600)), ("counter", (370, 360)),
+          ("arc", (130, 200))],
+    "D": [("stem", (140, 360)), ("bowl", (580, 360)),
+          ("counter", (360, 360))],
+    "E": [("arm", (480, 690)), ("bar", (420, 364)),
+          ("stem", (140, 200)), ("terminal", (480, 40))],
+    "F": [("arm", (470, 690)), ("bar", (400, 400)),
+          ("stem", (140, 180))],
+    "G": [("terminal", (620, 600)), ("counter", (370, 360)),
+          ("bar", (560, 300)), ("arc", (130, 200))],
+    "H": [("stem", (140, 500)), ("crossbar", (372, 364)),
+          ("counter", (372, 180)), ("leg", (600, 80))],
+    "I": [("stem", (135, 364))],
+    "J": [("terminal", (430, 690)), ("stem", (430, 360)),
+          ("hook", (150, 40))],
+    "K": [("arm", (520, 620)), ("stem", (140, 360)),
+          ("vertex", (300, 330)), ("leg", (580, 80))],
+    "L": [("stem", (140, 500)), ("foot", (300, 40)),
+          ("terminal", (500, 60))],
+    "M": [("stem", (140, 500)), ("diagonal", (300, 450)),
+          ("vertex", (452, 220)), ("leg", (770, 80))],
+    "N": [("stem", (140, 500)), ("diagonal", (380, 364)),
+          ("leg", (620, 80))],
+    "O": [("bowl", (140, 550)), ("counter", (382, 364))],
+    "P": [("stem", (140, 360)), ("bowl", (510, 560)),
+          ("counter", (330, 540))],
+    "Q": [("bowl", (165, 575)), ("counter", (382, 375)),
+          ("tail", (605, -25))],
+    "R": [("bowl", (455, 575)), ("counter", (330, 560)),
+          ("stem", (142, 360)), ("leg", (478, 150))],
+    "S": [("terminal", (520, 620)), ("spine", (321, 364)),
+          ("counter", (321, 170))],
+    "T": [("bar", (120, 690)), ("stem", (323, 360)),
+          ("terminal", (560, 690))],
+    "U": [("stem", (140, 500)), ("counter", (372, 400)),
+          ("bowl", (372, 90))],
+    "V": [("terminal", (80, 690)), ("diagonal", (220, 360)),
+          ("vertex", (345, 40))],
+    "W": [("terminal", (80, 690)), ("diagonal", (260, 360)),
+          ("vertex", (492, 300))],
+    "X": [("terminal", (90, 690)), ("crossing", (341, 364)),
+          ("diagonal", (560, 120))],
+    "Y": [("diagonal", (200, 550)), ("vertex", (339, 330)),
+          ("stem", (339, 140))],
+    "Z": [("bar", (315, 690)), ("diagonal", (315, 364)),
+          ("terminal", (520, 40))],
+    "0": [("bowl", (140, 550)), ("counter", (315, 364))],
+    "1": [("flag", (140, 620)), ("stem", (240, 360)),
+          ("foot", (240, 40))],
+    "2": [("arc", (430, 580)), ("diagonal", (300, 300)),
+          ("foot", (300, 40))],
+    "3": [("arc", (430, 580)), ("waist", (340, 380)),
+          ("terminal", (430, 120))],
+    "4": [("diagonal", (200, 450)), ("counter", (300, 380)),
+          ("crossbar", (320, 220)), ("stem", (490, 140))],
+    "5": [("bar", (300, 690)), ("bowl", (460, 270)),
+          ("counter", (300, 250)), ("terminal", (140, 120))],
+    "6": [("terminal", (430, 620)), ("arc", (180, 400)),
+          ("bowl", (480, 220)), ("counter", (310, 230))],
+    "7": [("bar", (280, 690)), ("diagonal", (350, 360)),
+          ("terminal", (220, 60))],
+    "8": [("bowl", (460, 580)), ("counter", (310, 540)),
+          ("waist", (310, 364))],
+    "9": [("bowl", (140, 550)), ("counter", (310, 500)),
+          ("tail", (430, 200)), ("terminal", (180, 80))],
+    "&": [("loop", (300, 580)), ("counter", (300, 430)),
+          ("diagonal", (380, 250)), ("tail", (560, 60))],
+    "@": [("ring", (180, 500)), ("bowl", (350, 380)),
+          ("counter", (470, 300)), ("tail", (800, 80))],
+    "%": [("circle", (260, 580)), ("slash", (490, 364)),
+          ("counter", (720, 150))],
+    "?": [("curve", (380, 600)), ("counter", (250, 500)),
+          ("dot", (250, 60))],
+    "!": [("stem", (144, 500)), ("dot", (144, 60))],
+    "\u00a7": [("curve", (380, 600)), ("spine", (285, 300)),
+          ("terminal", (180, -80))],
+    "\u00b6": [("bowl", (380, 560)), ("counter", (330, 540)),
+          ("stem", (200, 250))],
+    "\u00a9": [("ring", (180, 550)), ("arc", (500, 450)),
+          ("counter", (460, 364))],
+    "\u00ae": [("ring", (140, 600)), ("stem", (300, 500)),
+          ("leg", (430, 260))],
+    "\u2122": [("bar", (150, 690)), ("stem", (150, 560)),
+          ("vertex", (420, 560))],
+    "\u20ac": [("terminal", (520, 620)), ("bar", (280, 430)),
+          ("arc", (150, 180))],
+    "$": [("stem", (321, 760)), ("curve", (480, 560)),
+          ("terminal", (180, 40))],
+    "\u00a3": [("arc", (330, 620)), ("crossbar", (280, 300)),
+          ("foot", (300, 40))],
+    "\u00a5": [("diagonal", (180, 600)), ("bar", (275, 300)),
+          ("stem", (275, 120))],
+    "+": [("stem", (330, 470)), ("crossbar", (500, 285))],
+    "=": [("bars", (330, 400)), ("terminal", (520, 170))],
+    "*": [("arm", (360, 640)), ("centre", (250, 520))],
+    "#": [("stem", (220, 550)), ("bar", (320, 480)),
+          ("counter", (320, 300))],
+    "/": [("diagonal", (240, 600)), ("terminal", (80, -60))],
+    "\\": [("diagonal", (120, 600)), ("terminal", (300, -60))],
+    "(": [("terminal", (280, 730)), ("arc", (180, 364))],
+    ")": [("terminal", (90, 730)), ("arc", (190, 364))],
+    "[": [("arm", (210, 730)), ("stem", (160, 364)),
+          ("terminal", (260, -90))],
+    "]": [("arm", (160, 730)), ("stem", (210, 364)),
+          ("terminal", (110, -90))],
+    "{": [("terminal", (330, 730)), ("cusp", (110, 318)),
+          ("arc", (220, 80))],
+    "}": [("terminal", (100, 730)), ("cusp", (320, 318)),
+          ("arc", (210, 80))],
+    "<": [("terminal", (500, 510)), ("diagonal", (300, 400)),
+          ("vertex", (130, 285))],
+    ">": [("terminal", (160, 510)), ("diagonal", (360, 400)),
+          ("vertex", (530, 285))],
+    ":": [("dots", (144, 450))],
+    ";": [("dot", (144, 450)), ("tail", (140, -80))],
+    ",": [("head", (144, 40)), ("tail", (110, -120))],
+    ".": [("dot", (144, 60))],
+    "'": [("terminal", (150, 600))],
+    '"': [("marks", (150, 600))],
+    "-": [("bar", (230, 310))],
+    "\u2014": [("bar", (500, 310))],
+    "\u2026": [("dots", (430, 60))],
+    "\u00b0": [("ring", (160, 620)), ("counter", (228, 569))],
 }
 
 
@@ -155,8 +319,8 @@ def guide_glyph(f, y):
         return name
     pen = TTGlyphPen(None)
     x = 760
-    while x < 1720:
-        x1 = min(x + 46, 1720)
+    while x < 1990:
+        x1 = min(x + 46, 1990)
         pen.moveTo((x, y - 5)); pen.lineTo((x1, y - 5))
         pen.lineTo((x1, y + 5)); pen.lineTo((x, y + 5))
         pen.closePath()
@@ -213,18 +377,18 @@ def build_anatomy(base_path, out_path, family):
                 lay.append(entry)
             else:
                 glyph, idx, lx, ly = entry
-                placed = baked(f, f"{glyph}.at{letter}{ly}", glyph, lx, ly)
+                placed = baked(f, f"{glyph}.at{g}{ly}", glyph, lx, ly)
                 comps.append((placed, 0, 0))
                 lay.append((placed, idx))
-        big_placed = baked(f, f"{big}.at{letter}", big, *ORIGIN)
+        big_placed = baked(f, f"{big}.at{g}", big, *ORIGIN)
         comps.append((big_placed, 0, 0))
         lay.append((big_placed, I_INK))
         for (label, point), slot in zip(parts, slots):
-            leader = leader_glyph(f, letter, label, point, slot)
+            leader = leader_glyph(f, g, label, point, slot)
             comps.append((leader, 0, 0))
             lay.append((leader, I_BLUE))
             text = label_glyph(f, label)
-            placed = baked(f, f"{text}.at{letter}", text, LABEL_X, slot)
+            placed = baked(f, f"{text}.at{g}", text, LABEL_X, slot)
             comps.append((placed, 0, 0))
             lay.append((placed, I_BLUE))
         twin = f"{g}.anatomy"
@@ -236,11 +400,54 @@ def build_anatomy(base_path, out_path, family):
                   + "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
                   + "àâäèêëìîïòôöùûüÿñçßæøåÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ"]
     boundary = [glyph_for(f, c) for c in " .,!?;:)]·|\"'}-–—/"]
+    def glyphs_of(chars):
+        return [g for g in (glyph_for(f, c) for c in chars) if g]
+    symbols = glyphs_of([c for c in PARTS if not c.isalnum()])
+    openers = glyphs_of("([{")
+    closers = glyphs_of(")]}")
+    quotes = glyphs_of("\'" + '"')
+    # punctuation that may legitimately follow a lone character
+    sent = glyphs_of(".,;:!?\u2026") + closers + quotes
+    sent_punct = glyphs_of(".,;:!?\u2026") + quotes
+    sym_no_open_quote = [g for g in symbols
+                         if g not in openers + quotes]
+    # substituted twins must still count as their character for the
+    # guards, or "a!" would fire twice (a, then ! after a.anatomy)
+    twins = {c: glyph_for(f, c) + ".anatomy" for c in PARTS}
+    word_chars = word_chars + list(twins.values())
+    symbols = symbols + [twins[c] for c in PARTS if not c.isalnum()]
+    sym_no_open_quote = (sym_no_open_quote
+                         + [twins[c] for c in PARTS
+                            if c.isalnum() or c not in "([{'\""])
+    sym_no_sent = [g for g in symbols if g not in sent]
     fea = fea_class("wordChars", [g for g in word_chars if g])
     fea += fea_class("boundary", [b for b in boundary if b])
+    fea += fea_class("symbols", symbols)
+    fea += fea_class("quotes", quotes)
+    fea += fea_class("sentPunct", sent_punct)
+    fea += fea_class("symNoOpenQuote", sym_no_open_quote)
+    fea += fea_class("symNoSent", sym_no_sent)
     fea += "feature calt {\n"
     for letter in PARTS:
         g = glyph_for(f, letter)
+        if letter.isalnum():
+            # glued to a symbol (a+b, x.y, don't, 3.14, \u20ac5) is not alone;
+            # brackets/quotes around it and sentence punctuation after
+            # it are fine ((k), 'k', k.)
+            fea += f"  ignore sub @symNoOpenQuote {g}' @boundary;\n"
+            fea += f"  ignore sub @wordChars @quotes {g}' @boundary;\n"
+            fea += f"  ignore sub {g}' @symNoSent;\n"
+            fea += f"  ignore sub {g}' @sentPunct @wordChars;\n"
+        else:
+            if letter in "([{)]}":
+                fea += f"  ignore sub @symbols {g}' @boundary;\n"
+            else:
+                fea += f"  ignore sub @symNoOpenQuote {g}' @boundary;\n"
+            if letter in "([{":
+                fea += f"  ignore sub {g}' @symbols;\n"
+            else:
+                fea += f"  ignore sub {g}' @symNoSent;\n"
+                fea += f"  ignore sub {g}' {g};\n"
         fea += f"  ignore sub @wordChars {g}' @boundary;\n"
         fea += f"  sub {g}' @boundary by {g}.anatomy;\n"
     fea += "} calt;\n"
@@ -258,10 +465,11 @@ def build_anatomy(base_path, out_path, family):
 
 
 SAMPLES = [
-    "a e g R Q k ",
-    "age Rack b stay plain, k alone fires ",
+    "a g R Q ",
+    "8 & ? % ",
+    "age Rack 12 50% stay plain, k alone fires ",
 ]
-VIDEO_LINES = ["a e g ", "R Q k "]
+VIDEO_LINES = ["a g ", "R Q "]
 
 if __name__ == "__main__":
     import argparse

@@ -116,7 +116,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Entities** | Dates, times, money, e-mails, URLs, phone numbers, percentages and capitalised names each get their own highlight band. | `Tuesday 15 January 2027, 9:30, Anna Novak, €1,250, 12.5%` |
 | **Icons** | A small drawn icon appears before recognised entities: envelope for e-mail, handset for phone, pin for an address, person for a name. | `Jane Smith · jane@mail.com · +420 777 123 456` |
 | **Gradients** | Real COLR v1 linear-gradient fills: the words chrome, sunset and glass wear their gradients, ==spans== too (==c: ==s: ==g:). | `chrome sunset glass ==c:METAL== ==sunset sky== ==g:ice cold==` |
-| **Anatomy** | A lone a, e, g, R, Q or k grows a labelled anatomy diagram above itself: terminal, counter, stem, bowl, leg… | `a e g R Q k ` |
+| **Anatomy** | Any lone letter, digit or symbol — a, R, 8, &, ? — grows a labelled anatomy diagram above itself: stem, bowl, counter, terminal, tail, dot… | `a R 8 & ` |
 | **FeatureExplorer** | Type an OpenType feature tag, then a sample, and the sample demonstrates it: liga, frac, smcp, onum, tnum, ss01. | `liga office waffle \| frac 12/34 \| smcp Hello World` |
 | **AxisDemo** | Type an axis setting like wght=700 or opsz=32 and the next word wears it, the spec itself turning blue. | `wght=900 Black / opsz=32 Optical` |
 | **ZWJ** | Emoji components joined by a zero-width joiner compose single glyphs: mechanic, artist, rainbow flag, family, badge letters. | `👨‍🔧 👩‍💻 🧑‍🎨 🏳️‍🌈 a‍★` |

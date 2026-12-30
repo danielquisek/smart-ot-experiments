@@ -33,10 +33,15 @@ Rules, mirroring Highlighter's span conventions:
   the very end of a text run stays plain). Inside a ==span== the span
   style wins, because propagation runs before the trigger lookup.
 - The == markers and style codes stay visible, dimmed grey
-  (PaintSolid). Safari/WebKit does not render COLR v1 (the glyphs
-  can vanish entirely), so the v1 table also carries COLR v0
-  fallback records: one flat layer per twin in a representative
-  colour of its style (steel / pink / deep cyan, markers dim).
+  (PaintSolid). Safari/WebKit does not render COLR v1 and, as
+  Daniel's iPhone showed, also ignores COLR v0 records inside a
+  v1 table, so the glyphs vanish. The specimen therefore ships a
+  second file (SmartOT-Gradients-fallback) whose COLR table is
+  version 0 only -- one flat layer per twin in a representative
+  colour of its style (steel / pink / deep cyan, markers dim) --
+  and CSS font-tech(color-COLRv1) selects the gradient file only
+  where it can actually paint. The v1 file keeps its v0 records
+  for renderers that do honour them.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -46,7 +51,7 @@ from fontTools.colorLib.builder import buildCOLR, buildCPAL, populateCOLRv0
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.ttLib.tables.otTables import PaintFormat as PF
 
-from smartot_helpers import load, glyph_for, composite, rename, fea_class
+from smartot_helpers import load, glyph_for, composite, rename, fea_class, set_colr
 
 DIM = (0x9A, 0xA3, 0xB2, 0xFF)
 
@@ -79,7 +84,7 @@ CZECH = "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
 GRAD = dict(x0=0, y0=780, x1=0, y1=-80, x2=200, y2=780)
 
 
-def build_gradients(base_path, out_path, family):
+def build_gradients(base_path, out_path, family, fallback=False):
     f = load(base_path)
 
     # CPAL palette: dim first, then every stop colour (deduplicated)
@@ -105,11 +110,11 @@ def build_gradients(base_path, out_path, family):
             "Format": PF.PaintSolid, "PaletteIndex": index, "Alpha": 1.0}}
 
     paints = {}
-    # COLR v0 fallback records in the same v1 table: Safari/WebKit
-    # does not render COLR v1 at all (glyphs can vanish, not fall
-    # back to monochrome), but it does render v0 layers. Each twin
-    # gets one flat layer in a representative colour of its style.
-    fallback = {}
+    # Flat fallback layers: each twin gets one layer in a
+    # representative colour of its style. Used as v0 records in
+    # the v1 file, and as the whole COLR table in the fallback
+    # file (Safari ignores v0 records inside a v1 table).
+    flat_layers = {}
     FALLBACK_INDEX = {"C": pal_index[(0x5B, 0x6B, 0x82, 0xFF)],
                       "S": pal_index[(0xDB, 0x27, 0x77, 0xFF)],
                       "G": pal_index[(0x03, 0x69, 0xA1, 0xFF)]}
@@ -119,7 +124,7 @@ def build_gradients(base_path, out_path, family):
         if name not in f["glyf"]:
             composite(f, name, [(g, 0, 0)], f["hmtx"][g][0])
             paints[name] = gradient_paint(g, style)
-            fallback[name] = [(g, FALLBACK_INDEX[style])]
+            flat_layers[name] = [(g, FALLBACK_INDEX[style])]
         return name
 
     def dim_twin(g, suffix):
@@ -127,7 +132,7 @@ def build_gradients(base_path, out_path, family):
         if name not in f["glyf"]:
             composite(f, name, [(g, 0, 0)], f["hmtx"][g][0])
             paints[name] = solid_paint(g, 0)
-            fallback[name] = [(g, 0)]
+            flat_layers[name] = [(g, 0)]
         return name
 
     charset = [glyph_for(f, c) for c in string.printable[:95] + CZECH]
@@ -245,11 +250,21 @@ def build_gradients(base_path, out_path, family):
     fea += "} calt;\n"
 
     addOpenTypeFeaturesFromString(f, fea)
-    f["COLR"] = buildCOLR(paints, version=1,
-                          glyphMap=f.getReverseGlyphMap())
-    populateCOLRv0(f["COLR"].table, fallback,
-                   glyphMap=f.getReverseGlyphMap())
-    f["CPAL"] = buildCPAL([[tuple(v / 255 for v in c) for c in palette]])
+    if fallback:
+        # COLR version 0 ONLY, no v1 paint at all: the file the
+        # specimen serves Safari/iOS. Flat style colours, dim
+        # markers, same calt twins.
+        set_colr(f, flat_layers, palette)
+        print(f"gradients fallback: {len(flat_layers)} flat glyphs, "
+              f"COLR v0 only")
+    else:
+        f["COLR"] = buildCOLR(paints, version=1,
+                              glyphMap=f.getReverseGlyphMap())
+        # v0 records too, for renderers that honour them.
+        populateCOLRv0(f["COLR"].table, flat_layers,
+                       glyphMap=f.getReverseGlyphMap())
+        f["CPAL"] = buildCPAL([[tuple(v / 255 for v in c)
+                                  for c in palette]])
     rename(f, family)
     f.save(out_path)
     return out_path
@@ -271,3 +286,8 @@ if __name__ == "__main__":
     ap.add_argument("--family", default="SmartOT Gradients")
     args = ap.parse_args()
     print(build_gradients(args.base, args.out, args.family))
+    # COLRv0-only twin file for Safari/iOS (see docstring);
+    # src/build_all.py converts it to WOFF2 alongside the main.
+    fallback_out = args.out.replace(".ttf", "-fallback.ttf")
+    print(build_gradients(args.base, fallback_out, args.family,
+                          fallback=True))

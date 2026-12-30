@@ -30,11 +30,16 @@ location.
 Renderer support, honestly: Chrome 98+ and Firefox 107+ render
 COLR v1 gradients and their variation. Safari/WebKit (macOS and
 iOS, all versions at writing) does not render COLR v1 at all --
-without a fallback the glyphs vanish -- so the v1 table also
-carries COLR v0 fallback records: flat violet letters, outlines
-still variable with weight. Most print/PDF pipelines use the
-plain monochrome outlines. Renderers without variable-font
-support get the default instance (wght 400).
+and, as Daniel's iPhone showed, it also ignores the COLR v0
+fallback records inside a version 1 table, so the glyphs vanish.
+The specimen therefore ships a second file
+(SmartOT-VariableCOLR-fallback) whose COLR table is version 0
+only -- flat violet letters, outlines still variable with weight
+-- and CSS font-tech(color-COLRv1) selects the gradient file
+only where it can actually paint. The v1 file keeps its v0
+records for renderers that do honour them. Most print/PDF
+pipelines use the plain monochrome outlines. Renderers without
+variable-font support get the default instance (wght 400).
 
 Limits: gradient applies to letters (incl. Czech diacritics) and
 digits; punctuation and symbols stay ink. The gradient is anchored
@@ -57,7 +62,7 @@ from fontTools.ttLib.tables import otTables as ot
 from fontTools.varLib.builder import (buildVarData, buildVarRegionList,
                                       buildVarStore)
 
-from smartot_helpers import glyph_for, rename, vf_path
+from smartot_helpers import glyph_for, rename, set_colr, vf_path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHARSET = ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
@@ -72,7 +77,7 @@ STOP_DELTA = 4096         # F2Dot14 raw: 0.25 of the ramp
 TOP_DELTA = 300           # font units of gradient stretch
 
 
-def build_variable_colr(base_path, out_path, family):
+def build_variable_colr(base_path, out_path, family, fallback=False):
     # a variable font needs the variable base, not the static one
     f = TTFont(vf_path(base_path, HERE))
     assert "fvar" in f and "glyf" in f
@@ -117,20 +122,27 @@ def build_variable_colr(base_path, out_path, family):
         g = glyph_for(f, ch)
         assert g, ch
         glyphs[g] = paint(g)
-    f["COLR"] = buildCOLR(glyphs, version=1,
-                          glyphMap=f.getReverseGlyphMap(),
-                          varStore=var_store)
-    # COLR v0 fallback records in the same v1 table: Safari/WebKit
-    # does not render COLR v1 at all (the glyphs vanish on iPhone,
-    # they do not fall back to monochrome), but it does render v0
-    # layers and variable outlines. Flat violet (the gradient
-    # midpoint) at whatever weight was requested.
-    populateCOLRv0(f["COLR"].table,
-                   {g: [(g, 1)] for g in glyphs},
-                   glyphMap=f.getReverseGlyphMap())
-    f["CPAL"] = buildCPAL([[tuple(v / 255 for v in c) for c in PALETTE]])
-    print(f"variable-colr: {len(glyphs)} gradient glyphs, "
-          f"axes {axes}, VarStore regions 2, delta rows {len(items)}")
+    if fallback:
+        # COLR version 0 ONLY. Safari/WebKit ignores v0 records
+        # inside a v1 table (glyphs vanish on iPhone), so the
+        # fallback the specimen serves it must not contain any
+        # v1 paint at all. Flat violet, variable outlines.
+        set_colr(f, {g: [(g, 1)] for g in glyphs}, PALETTE)
+        print(f"variable-colr fallback: {len(glyphs)} flat violet "
+              f"glyphs, COLR v0 only, axes {axes}")
+    else:
+        f["COLR"] = buildCOLR(glyphs, version=1,
+                              glyphMap=f.getReverseGlyphMap(),
+                              varStore=var_store)
+        # v0 records too, for renderers that honour them.
+        populateCOLRv0(f["COLR"].table,
+                       {g: [(g, 1)] for g in glyphs},
+                       glyphMap=f.getReverseGlyphMap())
+        f["CPAL"] = buildCPAL([[tuple(v / 255 for v in c)
+                                  for c in PALETTE]])
+        print(f"variable-colr: {len(glyphs)} gradient glyphs, "
+              f"axes {axes}, VarStore regions 2, "
+              f"delta rows {len(items)}")
 
     rename(f, family)
     f.save(out_path)
@@ -207,5 +219,10 @@ if __name__ == "__main__":
                     help="also write proof.png next to this builder")
     args = ap.parse_args()
     print(build_variable_colr(args.base, args.out, args.family))
+    # COLRv0-only twin file for Safari/iOS (see docstring);
+    # src/build_all.py converts it to WOFF2 alongside the main.
+    fallback_out = args.out.replace(".ttf", "-fallback.ttf")
+    print(build_variable_colr(args.base, fallback_out, args.family,
+                              fallback=True))
     if args.proof:
         print(make_proof(args.out, os.path.join(_here, "proof.png")))
