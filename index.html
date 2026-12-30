@@ -6,41 +6,113 @@
 <title>Smart OT experiments — try them</title>
 <meta name="description" content="Fonts that react to what you type: contextual alternates + colour. Editable specimen, code included.">
 <style>
-:root{--bg:#fafafa;--fg:#1b1b2f;--muted:#666;--card:#fff;--border:#ddd;--accent:#0057b8;--chip:#eee}
-@media (prefers-color-scheme:dark){:root{--bg:#14141c;--fg:#eee;--muted:#aaa;--card:#1e1e28;--border:#333;--accent:#6db3f2;--chip:#2a2a38}}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
-header{padding:2rem 1.25rem 1rem;max-width:1200px;margin:auto}
-h1{margin:0 0 .4rem;font-size:2rem}header p{color:var(--muted);max-width:46rem;line-height:1.5}
-.layout{display:grid;grid-template-columns:300px 1fr;gap:1.25rem;max-width:1200px;margin:auto;padding:0 1.25rem 3rem}
-@media(max-width:820px){.layout{grid-template-columns:1fr}}
-nav .search{width:100%;padding:.6rem .8rem;border:1px solid var(--border);border-radius:.6rem;background:var(--card);color:var(--fg);font-size:1rem}
-.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
-.chip{border:1px solid var(--border);background:var(--chip);color:var(--fg);border-radius:999px;padding:.3rem .7rem;cursor:pointer;font-size:.85rem}
-.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
-nav h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:1rem 0 .4rem}
-nav .exp{display:block;width:100%;text-align:left;border:0;background:none;color:var(--fg);padding:.45rem .6rem;border-radius:.5rem;cursor:pointer;font-size:1rem}
-nav .exp:hover{background:var(--chip)}nav .exp[aria-current="true"]{background:var(--accent);color:#fff}
-main{min-width:0}main h2{margin:.2rem 0 .3rem;font-size:1.6rem}
-.group{color:var(--muted);font-size:.9rem}.desc{line-height:1.5;max-width:44rem}
-#editor{width:100%;min-height:9rem;font-size:2.4rem;line-height:1.9;padding:1rem;border:1px solid var(--border);border-radius:.8rem;background:var(--card);color:var(--fg);resize:vertical}
-@media(max-width:820px){#editor{font-size:1.7rem}}
-.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
-button.act,select{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:.6rem;padding:.45rem .8rem;cursor:pointer;font-size:.95rem}
-label{cursor:pointer}.note{color:var(--muted);font-size:.9rem;line-height:1.5}
-details{margin:1.2rem 0;border:1px solid var(--border);border-radius:.8rem;background:var(--card);padding:.8rem 1rem}
-summary{cursor:pointer;font-weight:600}
-pre{overflow:auto;font-size:.8rem;line-height:1.45;max-height:32rem}
-.pickers{display:flex;flex-wrap:wrap;gap:.8rem;margin:.8rem 0}
-.picker{display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.75rem;color:var(--muted)}
-.picker input{width:3rem;height:2.2rem;border:1px solid var(--border);border-radius:.4rem;background:none;cursor:pointer}
-img.proof{max-width:100%;border:1px solid var(--border);border-radius:.8rem;background:#fff}
-footer{max-width:1200px;margin:auto;padding:0 1.25rem 2.5rem;color:var(--muted);font-size:.9rem;line-height:1.6}
+/* ===== Smart OT design system =====
+   Tokens -> components. One accent, ink on paper, mono for labels,
+   4pt spacing scale, type scale 12/13/15/17/22/32/56. */
+:root{
+  --paper:#f7f5f0; --surface:#fffdf8; --surface-2:#efece4;
+  --ink:#17171c; --ink-2:#55565e; --ink-3:#8a8b93;
+  --line:#e2ded2; --line-strong:#c9c4b4;
+  --accent:#e4572e; --accent-ink:#fff; --accent-soft:#fdeee7;
+  --blue:#2057c7; --green:#0d7a4f;
+  --radius-s:8px; --radius-m:14px; --radius-l:20px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:40px; --space-7:64px;
+  --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(23,23,28,.05),0 12px 32px -16px rgba(23,23,28,.18);
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#131318; --surface:#1b1b22; --surface-2:#23232c;
+  --ink:#f2f0e9; --ink-2:#b6b4ac; --ink-3:#7d7c84;
+  --line:#2c2c36; --line-strong:#3d3d4a;
+  --accent:#ff7a4d; --accent-ink:#1b1009; --accent-soft:#332016;
+  --blue:#7aa5f0; --green:#4cc38a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -16px rgba(0,0,0,.6);
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--accent-ink)}
+a{color:var(--blue)}
+code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);padding:.08em .35em;border-radius:5px}
+
+/* header */
+header{max-width:1280px;margin:auto;padding:var(--space-7) var(--space-5) var(--space-5)}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 var(--space-3)}
+h1{margin:0;font-size:clamp(40px,6vw,68px);line-height:1.02;letter-spacing:-.03em;font-weight:800}
+h1 .ot{color:var(--accent)}
+.lede{max-width:44rem;color:var(--ink-2);font-size:17px;line-height:1.6;margin:var(--space-4) 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:var(--space-5);margin-top:var(--space-5);padding-top:var(--space-4);border-top:1px solid var(--line)}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em}
+.stat span{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--space-6);max-width:1280px;margin:auto;padding:var(--space-4) var(--space-5) var(--space-7);align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr;gap:var(--space-5)}}
+nav{position:sticky;top:var(--space-4)}
+@media(max-width:860px){nav{position:static}}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:var(--surface);color:var(--ink);font-size:15px;font-family:inherit}
+.search:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:var(--space-3) 0 var(--space-2)}
+.chip{border:1px solid var(--line-strong);background:transparent;color:var(--ink-2);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:13px;font-family:inherit;transition:all .15s}
+.chip:hover{border-color:var(--ink-3);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#list{max-height:calc(100vh - 240px);overflow:auto;padding-right:4px;scrollbar-width:thin}
+@media(max-width:860px){#list{max-height:320px}}
+nav h3{font-family:var(--font-mono);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-3);margin:var(--space-5) 0 var(--space-2)}
+nav .exp{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:6px 10px;border-radius:var(--radius-s);cursor:pointer;font-size:15px;font-family:inherit}
+nav .exp::before{counter-increment:exp;content:counter(exp,decimal-leading-zero);font-family:var(--font-mono);font-size:11px;color:var(--ink-3);min-width:2ch}
+#list{counter-reset:exp}
+nav .exp:hover{background:var(--surface-2)}
+nav .exp[aria-current="true"]{background:var(--accent-soft);color:var(--ink);font-weight:650;box-shadow:inset 2px 0 0 var(--accent)}
+nav .exp[aria-current="true"]::before{color:var(--accent)}
+
+/* main / experiment */
+main{min-width:0}
+.group{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+main h2{margin:6px 0 var(--space-2);font-size:clamp(30px,4vw,44px);letter-spacing:-.025em;line-height:1.05}
+.desc{color:var(--ink-2);font-size:17px;line-height:1.6;max-width:42rem;margin:0 0 var(--space-5)}
+.editor-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:var(--shadow);padding:var(--space-5)}
+.editor-label{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);display:flex;justify-content:space-between;margin-bottom:var(--space-3)}
+#editor{width:100%;min-height:10rem;font-size:clamp(28px,3.6vw,44px);line-height:1.85;padding:var(--space-3) var(--space-4);border:1px dashed var(--line-strong);border-radius:var(--radius-m);background:
+  repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.85em - 1px),var(--line) calc(1.85em - 1px),var(--line) 1.85em);
+  color:var(--ink);resize:vertical}
+#editor:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin:var(--space-4) 0 0}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.switch input{appearance:none;width:40px;height:22px;border-radius:999px;background:var(--line-strong);position:relative;cursor:pointer;transition:background .15s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{left:21px}
+button.act{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 16px;cursor:pointer;font-size:14px;font-family:inherit;transition:all .15s}
+button.act:hover{border-color:var(--ink-3);transform:translateY(-1px)}
+button.act.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:650}
+.note{color:var(--ink-3);font-size:13px;line-height:1.55}
+details{margin:var(--space-4) 0 0;border:1px solid var(--line);border-radius:var(--radius-l);background:var(--surface);padding:var(--space-4) var(--space-5)}
+summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--font-mono);color:var(--accent);font-size:20px}
+details[open ] summary::after{content:"–"}
+pre{overflow:auto;font-size:12.5px;line-height:1.55;max-height:34rem;background:var(--surface-2);border-radius:var(--radius-m);padding:var(--space-4);font-family:var(--font-mono)}
+pre code{background:none;padding:0}
+.pickers{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-4) 0}
+.picker{display:flex;flex-direction:column;align-items:center;gap:5px;font-family:var(--font-mono);font-size:11px;color:var(--ink-3)}
+.picker input{width:52px;height:36px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:none;cursor:pointer;padding:2px}
+img.proof{max-width:100%;border:1px solid var(--line);border-radius:var(--radius-m);background:#fff}
+footer{max-width:1280px;margin:auto;padding:var(--space-5);border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;line-height:1.7;display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-6);justify-content:space-between}
 </style>
 </head>
 <body>
 <header>
-<h1>Smart OT experiments</h1>
-<p>Fonts that react to what you type — no app, no parser, just OpenType contextual alternates (<code>calt</code>) and colour layers (COLR/CPAL) inside the font. The text underneath never changes: copy it, search it, turn <code>calt</code> off and it is plain text again. Pick an experiment, edit the sample, recolour it, read the code. Experiments, not products: pattern tables, not calculators; no support.</p>
+<p class="eyebrow">OpenType, but make it react</p>
+<h1>Smart <span class="ot">OT</span><br>experiments</h1>
+<p class="lede">Fonts that react to what you type — no app, no parser, just contextual alternates (<code>calt</code>) and colour layers (COLR/CPAL) inside the font. The text underneath never changes: copy it, search it, switch the smart layer off and it is plain text again. Pick an experiment, edit the sample, recolour it, read the code.</p>
+<div class="stats">
+<div class="stat"><b>97</b><span>experiments</span></div>
+<div class="stat"><b>11</b><span>groups</span></div>
+<div class="stat"><b>0</b><span>parsers</span></div>
+<div class="stat"><b>OFL</b><span>fonts · MIT code</span></div>
+</div>
 </header>
 <div class="layout">
 <nav aria-label="Experiments">
@@ -52,11 +124,14 @@ footer{max-width:1200px;margin:auto;padding:0 1.25rem 2.5rem;color:var(--muted);
 <div class="group" id="expGroup"></div>
 <h2 id="expName"></h2>
 <p class="desc" id="expDesc"></p>
+<div class="editor-wrap">
+<div class="editor-label"><span>Try it — edit the text</span><span>calt + COLR</span></div>
 <textarea id="editor" aria-label="Editable sample" spellcheck="false"></textarea>
 <div class="row">
-<label><input type="checkbox" id="calt" checked> Smart layer (calt) on</label>
+<label class="switch"><input type="checkbox" id="calt" checked> Smart layer</label>
 <button class="act" id="resetSample" type="button">Reset sample</button>
-<span class="note">Type your own text — some features appear once a space or punctuation follows.</span>
+<span class="note">Type your own text — some features appear once a space or punctuation follows. Experiments, not products: pattern tables, not calculators; no support.</span>
+</div>
 </div>
 
 <details id="paletteBox" open>
@@ -69,7 +144,7 @@ footer{max-width:1200px;margin:auto;padding:0 1.25rem 2.5rem;color:var(--muted);
 <button class="act" data-preset="contrast" type="button">High contrast</button>
 <button class="act" data-preset="pastel" type="button">Pastel</button>
 <button class="act" data-preset="mono" type="button">Mono + accent</button>
-<button class="act" id="downloadFont" type="button">Download recoloured font (TTF)</button>
+<button class="act primary" id="downloadFont" type="button">Download recoloured font (TTF)</button>
 </div>
 <p class="note">Recolouring rewrites the font's CPAL table in your browser and reloads it — the same trick a brand palette customiser would use. Fonts are OFL, so the download is yours to keep.</p>
 </details>
@@ -87,8 +162,8 @@ footer{max-width:1200px;margin:auto;padding:0 1.25rem 2.5rem;color:var(--muted);
 </main>
 </div>
 <footer>
-Built on <a href="https://github.com/rsms/inter">Inter</a> (SIL Open Font License 1.1, see OFL.txt); code MIT.
-Imagine any of these in your own brand font — that is the custom-edition conversation.
+<span>Built on <a href="https://github.com/rsms/inter">Inter</a> (SIL Open Font License 1.1, see OFL.txt); code MIT.</span>
+<span>Imagine any of these in your own brand font — that is the custom-edition conversation.</span>
 </footer>
 <script>
 "use strict";
