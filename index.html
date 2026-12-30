@@ -80,8 +80,9 @@ main{min-width:0;max-width:100%}
 .group{font-size:13px;font-weight:400;color:var(--accent);letter-spacing:.01em}
 main h2{margin:0 0 8px;font-size:28px;letter-spacing:-.01em;line-height:1.15;font-weight:400}
 .desc{overflow-wrap:break-word;color:var(--ink-2);font-size:16px;line-height:1.65;max-width:42rem;margin:0 0 24px}
-.editor-wrap{padding:0}
-#editor{white-space:pre;overflow-x:auto;width:100%;min-height:10.5rem;font-size:clamp(28px,3.6vw,44px);line-height:1.85;padding:16px 24px;border:2px solid transparent;border-radius:var(--radius-m);background:var(--surface-2);color:var(--ink);resize:vertical;transition:border-color .15s}
+.editor-wrap{padding:0;position:relative}
+.editor-wrap .switch{position:absolute;top:16px;right:16px;z-index:2}
+#editor{white-space:pre-wrap;overflow-wrap:break-word;width:100%;min-height:10.5rem;font-size:clamp(28px,3.6vw,44px);line-height:1.85;padding:56px 24px 24px;border:2px solid transparent;border-radius:var(--radius-m);background:var(--surface-2);color:var(--ink);resize:vertical;transition:border-color .15s}
 #editor:focus{outline:none;border-color:var(--accent);background:var(--surface)}
 .row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:16px 0 0}
 .switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:400}
@@ -134,9 +135,9 @@ img.proof{max-width:100%;border-radius:var(--radius-m);background:#fff}
   nav .exp{padding:8px 16px;font-size:16px;background:var(--surface-2)}
   nav .exp:hover{transform:none}
   main{order:-1}
-  .editor-wrap{padding:0}
-  #editor{font-size:30px;min-height:8.5rem;padding:16px 16px}
-  details{padding:16px 16px;border-radius:16px}
+  .editor-wrap{padding:0;position:relative}
+.editor-wrap .switch{position:absolute;top:16px;right:16px;z-index:2}
+  #editor{font-size:30px;min-height:8.5rem;padding:56px 24px 24px;border-radius:16px}
   .row{gap:8px}
   button.act{padding:8px 16px}
 }
@@ -174,7 +175,7 @@ body:not(.detail) #detail,body:not(.detail) .pager{display:none!important}
 .home-item:hover .home-name{color:var(--accent)}
 .home-name{font-size:28px;line-height:1.15;display:block}
 .home-desc{color:var(--ink-2);font-size:16px;display:block;margin:8px 0 16px;max-width:42rem}
-.home-sample{display:block;font-size:32px;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface-2);border-radius:var(--radius-m);padding:16px 16px}
+.home-sample{display:block;font-size:32px;line-height:1.7;overflow-wrap:break-word;background:var(--surface-2);border-radius:var(--radius-m);padding:16px 16px}
 @media(max-width:860px){#home{padding:24px 16px 72px}.home-sample{font-size:26px}.home-name{font-size:24px}}
 footer{max-width:1280px;margin:auto;padding:32px 24px 48px;color:var(--ink-3);font-size:13px;line-height:1.7;display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
 </style>
@@ -197,10 +198,8 @@ footer{max-width:1280px;margin:auto;padding:32px 24px 48px;color:var(--ink-3);fo
 <h2 id="expName"></h2>
 <p class="desc" id="expDesc"></p>
 <div class="editor-wrap">
-<textarea id="editor" aria-label="Editable sample" spellcheck="false" wrap="off"></textarea>
-<div class="row">
 <label class="switch"><input type="checkbox" id="calt" checked aria-label="Smart layer on or off"></label>
-</div>
+<textarea id="editor" aria-label="Editable sample" spellcheck="false"></textarea>
 </div>
 
 <div class="more-row"><button class="more-btn" data-more="paletteBox" type="button">Palette</button><button class="more-btn" data-more="proofBox" type="button">Proof</button><button class="more-btn" data-more="codeBox" type="button">Code</button></div>
