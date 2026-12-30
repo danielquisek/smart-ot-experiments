@@ -70,8 +70,8 @@ substitution still happens, colour flagging disappears.
 
 | Experiment | What it does | Try typing |
 |---|---|---|
-| **Math** | Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column. | `1508 x 9 = 13572` |
-| **Rounder** | Decimals display rounded to 2 places; extra digits vanish, copy keeps full precision. | `3.14159  2.71828  1.005` |
+| **Math** | Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column. Exact division checks divisors 1–12 and quotients 0–12. | `1508 x 9 = 13572` |
+| **Rounder** | Decimals display rounded to 2 places, including integer overflow; extra digits vanish, copy keeps full precision. | `3.14159  9.996  99.999` |
 | **Magnitude** | Numbers coloured by digit count: thousands blue, millions purple, billions red. | `42  12500  12500000  3400000000` |
 | **Autogroup** | Long digit strings display grouped in threes; text stays raw. | `1234567  123456789012` |
 | **SigFigs** | First three significant figures stay ink; the rest, incl. trailing zeros, go pale. | `12345  0.0042  1.2300` |
@@ -187,7 +187,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **PricePerUnit** | Pack quantity and price show the unit price above: 500 g 89 Kč -> 178 Kč/kg. | `500 g 89 Kč, 750 ml 59 Kč` |
 | **ScaleBar** | Architectural scale plus a measurement on the drawing shows the real length above: 1:50 4 cm -> 2 m. | `1:50 4 cm, 1:100 7,5 cm` |
 | **Allergen** | EU 14 allergens in Czech and English ingredient text flag red underlined. | `Ingredients: wheat flour, milk, egg, sugar, sesame, salt.` |
-| **Expiry** | Expiry dates colour by distance from 30 Dec 2026 (build date): past red, within 30 days amber, later green. | `Best before 12.11.2026, 15.1.2027, 2027-06-20.` |
+| **Expiry** | Expiry dates colour by distance from 30 Dec 2026 (the baked reference date): past red, within 30 days amber, later green. Rebuild with `--reference YYYY-MM-DD` on the Expiry builder to move the reference. | `Best before 12.11.2026, 15.1.2027, 2027-06-20.` |
 
 ### Typography
 

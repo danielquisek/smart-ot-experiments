@@ -11,14 +11,15 @@ plain ink. Uppercase and lowercase pairs both work. Text untouched.
 
 Limits: a font cannot score arbitrary pairs, so only the 20 table
 pairs colour; any other GUESS/ANSWER does nothing. The guess must come
-first. Tiles are square-ish blocks behind the letters, not the game's
+first, with no preceding letter/digit/underscore/slash attached and a
+trailing boundary after the answer. Tiles are square-ish blocks behind the letters, not the game's
 exact grid, and there is no keyboard, share grid or hard mode.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, letters_of
 
 PAIRS = [  # (guess, answer)
     ("CRANE", "SLATE"), ("AUDIO", "ADIEU"), ("SPEED", "ERASE"),
@@ -113,7 +114,16 @@ def build_wordle(base_path, out_path, family):
             g = glyph_for(f, form)
             any_state = " ".join([g] + [twin(form, c) for c in COLOUR_IDX])
             fea += f"@any{g} = [{any_state}];\n"
+    # All letter states and digits count as a glued prefix. Guard each
+    # position, not just the first tile, so a partially uncoloured invalid
+    # guess cannot begin scoring at its second or later letter.
+    left_guard=list(dict.fromkeys(letters_of(f)
+                                 +[glyph_for(f,c) for c in "0123456789_/"]
+                                 +list(twins.values())))
+    fea += "@wordleLeft = [" + " ".join(left_guard) + "];\n"
     fea += "feature calt {\n  lookup WordleTiles {\n"
+    scoring=[]
+    guards=[]
     for guess, answer in PAIRS:
         colours = score(guess, answer)
         for form_guess, form_answer in ((guess, answer),
@@ -127,10 +137,11 @@ def build_wordle(base_path, out_path, family):
                                  + [f"[{boundary}]"])
                 target = glyph_for(f, form_guess[i])
                 ctx = f"{before} " if before else ""
-                fea += (f"    sub {ctx}{target}' {after}"
-                        f" by {twin(form_guess[i], colours[i])};\n")
+                guards.append(f"    ignore sub @wordleLeft {ctx}{target}' {after};\n")
+                scoring.append(f"    sub {ctx}{target}' {after} by {twin(form_guess[i], colours[i])};\n")
+    fea += "".join(guards+scoring)
     fea += "  } WordleTiles;\n} calt;\n"
-    addOpenTypeFeaturesFromString(f, fea)
+    addOpenTypeFeaturesFromString(f, fea, tables={"GSUB"})
     set_colr(f, layers, [GREEN, YELLOW, GREY, WHITE])
     fix_component_flags(f)
     fix_lsbs(f)

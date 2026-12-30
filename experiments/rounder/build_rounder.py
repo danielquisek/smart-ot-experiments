@@ -3,9 +3,12 @@
 3.14159 shows as 3.14, 2.71828 as 2.72, 1.005 as 1.01. Extra digits become
 zero-width blanks; the digit that absorbed the rounding is coloured green
 (rounded up) or blue (rounded down). Carry cascades through the decimals
-and into the integer part (1.995 -> 2.00). Known flaw: a number that needs
-a new integer digit (9.996 -> 10.00) cannot grow one, so it shows 0.00.
-The text layer keeps full precision: copy gives back the original."""
+and into the integer part (1.995 -> 2.00). When every integer digit is
+nine, the first carried zero becomes a two-digit 10 glyph (9.996 -> 10.00,
+99.999 -> 100.00). Reverse chaining propagates carry right-to-left without
+a fixed integer length cap. The text layer keeps full precision: copy gives
+back the original. Dot and comma are decimal separators; an integer digit
+is required before the separator. This is not a grouped-number parser."""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -34,25 +37,33 @@ def build_rounder(base_path,out_path,family):
         name=f"{digits[0]}.{suffix}"
         composite(f,name,[(digits[0],0,0)],f["hmtx"][digits[0]][0])
         layers[name]=[(name,0)]
+    # The leading overflow digit is an expanded composite, not a change
+    # to the underlying number of source characters.
+    one_adv=f["hmtx"][digits[1]][0]
+    zero_adv=f["hmtx"][digits[0]][0]
+    overflow="zero.overflow"
+    composite(f,overflow,[(digits[1],0,0),(digits[0],one_adv,0)],one_adv+zero_adv)
+    layers[overflow]=[(overflow,0)]
     dot=glyph_for(f,"."); comma=glyph_for(f,",")
     def cls(name,glyphs): return f"@{name} = [{' '.join(glyphs)}];\n"
     fea=cls("DIG",digits)
     fea+=cls("HIDE",[f"{digits[d]}.{s}" for d in range(10) for s in ("hideup","hidedown","hide")])
     fea+=cls("HIDEUP",[f"{digits[d]}.hideup" for d in range(10)])
     fea+=cls("HIDEDOWN",[f"{digits[d]}.hidedown" for d in range(10)])
+    fea+=cls("PREVCARRY",digits+[f"{digits[d]}.up" for d in range(10)]
+             +["zero.carryc",overflow])
     fea+="feature calt {\n  lookup RoundMark {\n"
     # 3rd decimal vanishes, remembering whether it rounds up
     for sep in (dot,comma):
         for c in range(10):
             state="hideup" if c>=5 else "hidedown"
-            fea+=f"    sub {sep} @DIG @DIG {digits[c]}' by {digits[c]}.{state};\n"
+            fea+=f"    sub @DIG {sep} @DIG @DIG {digits[c]}' by {digits[c]}.{state};\n"
     fea+="  } RoundMark;\n"
-    # any further digits vanish too (one lookup per position)
-    for i in range(8):
-        fea+=f"  lookup RoundHide{i} {{\n"
-        for d in range(10):
-            fea+=f"    sub @HIDE {digits[d]}' by {digits[d]}.hide;\n"
-        fea+=f"  }} RoundHide{i};\n"
+    # Chaining propagates through further digits in the same forward pass.
+    fea+="  lookup RoundHide {\n"
+    for d in range(10):
+        fea+=f"    sub @HIDE {digits[d]}' by {digits[d]}.hide;\n"
+    fea+="  } RoundHide;\n"
     # 2nd decimal absorbs the rounding
     fea+="  lookup RoundD2 {\n"
     for b in range(10):
@@ -70,23 +81,31 @@ def build_rounder(base_path,out_path,family):
             else:
                 fea+=f"    sub {sep} {digits[9]}' {digits[0]}.carrya by {digits[0]}.carryb;\n"
     fea+="  } RoundD1;\n"
-    # carry into the integer part, cascading left
-    for i in range(7):
-        fea+=f"  lookup RoundInt{i} {{\n"
-        for sep in (dot,comma):
-            for a in range(10):
-                if a<9:
-                    fea+=f"    sub {digits[a]}' {sep} {digits[0]}.carryb by {digits[a+1]}.up;\n"
-                else:
-                    fea+=f"    sub {digits[9]}' {sep} {digits[0]}.carryb by {digits[0]}.carryc;\n"
+    # Reverse chaining is processed right-to-left, so carry can reach an
+    # arbitrarily long integer within the current shaping run.
+    fea+="  lookup RoundInt {\n"
+    for sep in (dot,comma):
         for a in range(10):
-            if a<9:
-                fea+=f"    sub {digits[a]}' {digits[0]}.carryc by {digits[a+1]}.up;\n"
-            else:
-                fea+=f"    sub {digits[9]}' {digits[0]}.carryc by {digits[0]}.carryc;\n"
-        fea+=f"  }} RoundInt{i};\n"
+            target=f"{digits[a+1]}.up" if a<9 else "zero.carryc"
+            fea+=f"    rsub {digits[a]}' {sep} zero.carryb by {target};\n"
+    for a in range(10):
+        target=f"{digits[a+1]}.up" if a<9 else "zero.carryc"
+        fea+=f"    rsub {digits[a]}' zero.carryc by {target};\n"
+    fea+="  } RoundInt;\n"
+    # If carry reaches the start of the integer without a non-nine to
+    # absorb it, expand just that first zero to a visible green 10.
+    # The overflow glyph itself protects the next zero in the forward pass.
+    fea+="  lookup RoundOverflow {\n"
+    fea+="    ignore sub @PREVCARRY zero.carryc';\n"
+    fea+=f"    sub zero.carryc' by {overflow};\n"
+    fea+="  } RoundOverflow;\n"
     fea+="} calt;\n"
-    addOpenTypeFeaturesFromString(f,fea)
+    addOpenTypeFeaturesFromString(f,fea,tables={"GSUB"})
+    for name in layers:
+        g=f["glyf"][name]
+        g.recalcBounds(f["glyf"])
+        adv,_=f["hmtx"][name]
+        f["hmtx"][name]=(adv,getattr(g,"xMin",0))
     set_colr(f,layers,[GREEN,BLUE])
     rename(f,family); f.save(out_path); return out_path
 

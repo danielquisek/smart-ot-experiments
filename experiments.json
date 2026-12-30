@@ -193,7 +193,7 @@
   "tech": "Colour",
   "desc": "Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column.",
   "how": "1. Type a sum with a guessed answer, like 7 + 5 = 12.\n2. The answer is red while it is wrong and green when it is right.\n3. The font checks the arithmetic itself, including a long number multiplied by a single digit, verified column by column.\n4. Change any digit and the verdict updates as you type.\n5. Larger sums need full spaces and the letter x for multiplication, or the answer stays red.",
-  "limits": "Facts cover + and − with operands 0–20, × 0–12 and exact ÷, spaced or unspaced; larger +/− need full spaces, a single-digit operand against up to 5 digits and an answer the same length as the large operand, one digit longer (+) or one digit shorter (−); larger × needs full spaces, the letter x, a single-digit multiplier against 2–5 digits (either side) and an answer the same length as the large operand or one digit longer (or a single 0). Glued 259+7=266 and 1508x9=13572, and * and × at that size, stay red.",
+  "limits": "Facts cover + and − with operands 0–20, × 0–12 and exact ÷ with divisor 1–12 and quotient 0–12, spaced or unspaced. Correct division outside that table remains red because it is not checked. Larger +/− need full spaces, a single-digit operand against up to 5 digits and an answer the same length as the large operand, one digit longer (+) or one digit shorter (−); larger × needs full spaces, the letter x, a single-digit multiplier against 2–5 digits (either side) and an answer the same length as the large operand or one digit longer (or a single 0). Glued 259+7=266 and 1508x9=13572, and * and × at that size, stay red.",
   "sample": "7 + 5 = 12\n1508 x 9 = 13572\n9 x 8 = 71",
   "keywords": "arithmetic sums correct"
  },
@@ -202,10 +202,10 @@
   "name": "Rounder",
   "group": "Numbers & maths",
   "tech": "Glyphs",
-  "desc": "Decimals display rounded to 2 places; extra digits vanish, copy keeps full precision.",
-  "how": "Type a decimal like 3.14159 and it displays rounded to two places, with the extra digits vanishing from view. The underlying text still holds the full number, so copying gives back every digit; only the drawn shapes change. A value that would need a new digit before the point, like 9.996, cannot grow one and displays as 0.00.",
-  "limits": "A value needing a new integer digit cannot grow one: 9.996 displays as 0.00.",
-  "sample": "3.14159  2.71828  1.995 ",
+  "desc": "Decimals display rounded to 2 places; extra digits vanish, carry can expand the integer, copy keeps full precision.",
+  "how": "Type a decimal like 3.14159 and it displays rounded to two places, with the extra digits vanishing from view. Carry propagates through the fraction into the integer, including a new leading digit (9.996 becomes 10.00, 99.999 becomes 100.00). The underlying text still holds the full number, so copying gives back every digit. Only the drawn shapes change.",
+  "limits": "An integer digit is required before a point or comma decimal separator. Use one decimal separator per number; grouped numbers and other complex formats are not parsed. Carries and substitutions cannot cross a shaping-run or style break.",
+  "sample": "3.14159  2.71828  9.996  99.999",
   "keywords": "rounding decimals"
  },
  {
@@ -764,8 +764,8 @@
   "group": "Everyday converters",
   "tech": "Colour",
   "desc": "Expiry dates colour by distance from 30 Dec 2026 (the build date): past red, within 30 days amber, later green.",
-  "how": "Type an expiry date and it colours by distance from 30 December 2026, the day the font was built: past dates red, within thirty days amber, later dates green. That today is baked into the font and never moves, so the colours age with the file. Only valid standalone dates in the two listed formats colour.",
-  "limits": "“Today” is baked in as 30.12.2026 and never moves — rebuild to update it. Only valid standalone D.M.YYYY and YYYY-MM-DD dates in 2025–2028 colour; 31.2.2027, spaced dates (30. 12. 2026) and glued tokens stay ink.",
+  "how": "Type an expiry date and it colours by distance from the reference date baked into the font (30 December 2026 in this release): past dates red, the reference date through 30 days later amber, later dates green. The builder calculates calendar-aware buckets from REFERENCE or --reference YYYY-MM-DD. That today never moves until the file is rebuilt. Only valid standalone dates in the two listed formats colour.",
+  "limits": "“Today” is baked in as 30.12.2026 and never moves — rebuild with a new reference to update it. Only valid standalone D.M.YYYY and YYYY-MM-DD dates in 2025–2028 colour; impossible/spaced dates, glued text and malformed extended tokens such as 2026-12-30-01 stay ink. Terminal punctuation is fine.",
   "sample": "Best before 12.11.2026, 15.1.2027, 2027-06-20.",
   "keywords": "expiry expiration date best before use by food freshness deadline"
  },
@@ -1084,7 +1084,7 @@
   "tech": "Colour",
   "desc": "GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs).",
   "how": "1. Type a guess and answer pair like CRANE/SLATE, then a space.\n2. The guess colours green, yellow and grey exactly as in the game.\n3. Guess first, answer second: only 20 table pairs are built in, each colouring precomputed.\n4. Any other pair shows nothing, because the font cannot compare arbitrary words letter by letter.",
-  "limits": "Only the 20 table pairs, guess first, with a trailing boundary.",
+  "limits": "Only the 20 table pairs, guess first, with a trailing boundary and no attached letter, digit, underscore or slash before the guess. An invalid longer guess such as XCRANE/SLATE stays plain.",
   "sample": " CRANE/SLATE \n SPEED/ERASE ",
   "keywords": "wordle guess answer tiles game"
  },

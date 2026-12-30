@@ -6,22 +6,25 @@ dates green. Czech D.M.YYYY (leading zeros optional) and ISO
 YYYY-MM-DD (zero-padded), by calt + COLR. Text untouched.
 
 A font cannot know today, so "today" is frozen into the pattern table:
-rebuild with a new REFERENCE to move it. Instead of enumerating every
-date 2025-2028 as its own rule (about 4,800 rules with format variants),
-the comparison decomposes by year/month/day classes — only the two
-boundary months (December 2026, January 2027) need day-level splits,
-every other month is uniformly past or future. That gives exact
-day-level colouring across 2025-2028 from a few hundred pattern rules,
-including real month lengths: 31.2.2027 and 29.2.2027 are not dates
-and stay ink, 29.2.2028 (leap year) colours.
+rebuild with a new REFERENCE (or --reference YYYY-MM-DD) to move it.
+Instead of enumerating every date 2025-2028 as its own rule, the builder
+calculates the calendar-aware date buckets and groups equally classified
+months and contiguous day ranges. This gives exact day-level colouring
+across 2025-2028 from a few hundred pattern rules, including real month
+lengths: 31.2.2027 and 29.2.2027 are not dates and stay ink,
+29.2.2028 (leap year) colours.
 
 Limits of the table: years outside 2025-2028 stay ink however past or
 future they are; the date must stand alone (glued to a letter or digit,
 as in 2026-12-30T10:00 or do30.12.2026, it stays ink; punctuation and
-spaces around it are fine); Czech dates with spaces (30. 12. 2026) and
-unpadded ISO dates (2027-1-5) do not colour."""
+spaces around it are fine, but a dot/hyphen followed by another digit
+continues the same malformed date token); Czech dates with spaces
+(30. 12. 2026) and unpadded ISO dates (2027-1-5) do not colour."""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
+from datetime import date
+from calendar import monthrange
+from itertools import groupby
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from smartot_helpers import (load, glyph_for, composite, set_colr, rename,
                               letters_of, fea_class)
@@ -33,29 +36,32 @@ PALETTE = [RED, AMBER, GREEN]
 SUFFIX = ["red", "amber", "green"]  # palette index by colour
 REFERENCE = (2026, 12, 30)          # build date; amber runs 30 days on
 
-MONTHS_31 = {1, 3, 5, 7, 8, 10, 12}
-MONTHS_30 = {4, 6, 9, 11}
-FEB = {2}
-
-# (colour index, year, month set, first day, last day). Derived from
-# REFERENCE = 30.12.2026, amber through 29.1.2027: every month before
-# December 2026 is past, every month after January 2027 is later, and
-# the two boundary months split by day. February gets 29 days only in
-# 2028, the one leap year in range.
-CASES = [
-    (0, 2025, MONTHS_31, 1, 31), (0, 2025, MONTHS_30, 1, 30),
-    (0, 2025, FEB, 1, 28),
-    (0, 2026, MONTHS_31 - {12}, 1, 31), (0, 2026, MONTHS_30, 1, 30),
-    (0, 2026, FEB, 1, 28), (0, 2026, {12}, 1, 29),
-    (1, 2026, {12}, 30, 31), (1, 2027, {1}, 1, 29),
-    (2, 2027, {1}, 30, 31), (2, 2027, MONTHS_31 - {1}, 1, 31),
-    (2, 2027, MONTHS_30, 1, 30), (2, 2027, FEB, 1, 28),
-    (2, 2028, MONTHS_31, 1, 31), (2, 2028, MONTHS_30, 1, 30),
-    (2, 2028, FEB, 1, 29),
-]
+FIRST_YEAR, LAST_YEAR = 2025, 2028
 
 
-def build_expiry(base_path, out_path, family):
+def cases_for(reference):
+    """Compact (colour, year, months, first day, last day) date buckets.
+
+    The inclusive amber interval is reference through reference + 30 days.
+    Group months with identical classification and day runs so moving the
+    reference doesn't require a manually edited feature table.
+    """
+    def colour(day):
+        delta = (day-reference).days
+        return 0 if delta < 0 else 1 if delta <= 30 else 2
+    grouped = {}
+    for year in range(FIRST_YEAR, LAST_YEAR+1):
+        for month in range(1,13):
+            days = range(1, monthrange(year,month)[1]+1)
+            for c, run in groupby(days, key=lambda d: colour(date(year,month,d))):
+                run=list(run)
+                grouped.setdefault((c,year,run[0],run[-1]),set()).add(month)
+    return [(c,y,m,lo,hi) for (c,y,lo,hi),m in grouped.items()]
+
+
+def build_expiry(base_path, out_path, family, reference=None):
+    if reference is None:
+        reference=date(*REFERENCE)
     f = load(base_path)
     digits = [glyph_for(f, str(d)) for d in range(10)]
     period, hyphen = glyph_for(f, "."), glyph_for(f, "-")
@@ -105,7 +111,7 @@ def build_expiry(base_path, out_path, family):
         return pats
 
     rules = []  # (colour index, token sequence)
-    for colour, year, months, lo, hi in CASES:
+    for colour, year, months, lo, hi in cases_for(reference):
         year_toks = [digits[int(c)] for c in str(year)]
         for day in day_patterns(lo, hi, iso=False):
             for month in month_patterns(months, iso=False):
@@ -133,18 +139,25 @@ def build_expiry(base_path, out_path, family):
         plain = seq[0] + "' " + " ".join(seq[1:])
         fea += f"  ignore sub @guardBefore {plain};\n"
         fea += f"  ignore sub {plain} @guardAfter;\n"
+        # A terminal full stop or hyphen is still punctuation; when
+        # followed directly by another digit it is a malformed extension.
+        fea += f"  ignore sub {plain} [{period} {hyphen}] @digits;\n"
     for colour, seq in rules:
         lookup = "to" + SUFFIX[colour].capitalize()
         fea += "  sub " + " ".join(
             f"{tok}' lookup {lookup}" for tok in seq) + ";\n"
     fea += "} expiry;\n"
     fea += "feature calt {\n  lookup expiry;\n} calt;\n"
-    addOpenTypeFeaturesFromString(f, fea)
+    addOpenTypeFeaturesFromString(f, fea, tables={"GSUB"})
+    for name in layers:
+        g=f["glyf"][name]
+        g.recalcBounds(f["glyf"])
+        adv,_=f["hmtx"][name]
+        f["hmtx"][name]=(adv,getattr(g,"xMin",0))
     set_colr(f, layers, PALETTE)
     rename(f, family)
     f.save(out_path)
-    print(out_path, len(rules), "date patterns, reference",
-          ".".join(str(x) for x in reversed(REFERENCE)))
+    print(out_path, len(rules), "date patterns, reference", reference.isoformat())
     return out_path
 
 
@@ -155,5 +168,7 @@ if __name__ == "__main__":
     ap.add_argument("--base", default=_os.path.join(_here, "..", "..", "base", "SmartOT-Base.ttf"))
     ap.add_argument("--out", default=_os.path.join(_here, "SmartOT-Expiry.ttf"))
     ap.add_argument("--family", default="SmartOT Expiry")
+    ap.add_argument("--reference", type=date.fromisoformat, default=date(*REFERENCE),
+                    help="baked reference date (YYYY-MM-DD)")
     args = ap.parse_args()
-    print(build_expiry(args.base, args.out, args.family))
+    print(build_expiry(args.base, args.out, args.family, reference=args.reference))

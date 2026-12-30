@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SmartOT Math: guess the result after =; red while wrong, green when right.
 Pattern-matched arithmetic facts (+ - operands 0-20, x operands 0-12,
-division exact) plus column-by-column verification with carry/borrow state
+exact division with divisor 1-12 and quotient 0-12) plus column-by-column verification with carry/borrow state
 glyphs for + and - with a single-digit operand against a number of up to
 5 digits (either side for +), and for x by a single digit against a
 2-5 digit number (either side, answer the same length or one digit
