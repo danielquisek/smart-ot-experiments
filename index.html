@@ -2104,8 +2104,8 @@ function renderHome(){
           renderHow(lp, text); lp.hidden = !show; };
         return btn;
       };
-      if (e.limits) row.appendChild(mkBtn('<i data-lucide="alert-triangle"></i> Limitations', e.limits));
       if (e.how) row.appendChild(mkBtn('How it works', e.how));
+      if (e.limits) row.appendChild(mkBtn('<i data-lucide="alert-triangle"></i> Limitations', e.limits));
       b.append(row, lp);
     }
     name.onclick = desc.onclick = () => { select(e); window.scrollTo({top:0}); };
