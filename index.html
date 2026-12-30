@@ -115,7 +115,7 @@ img.proof{max-width:100%;border-radius:var(--radius-m);background:#fff}
 @keyframes name-next{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 @keyframes name-prev{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 #pagerName{border:0;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:8px;width:auto;height:auto;border-radius:var(--pill);min-width:7ch;text-align:center}
-.pager{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;display:none;align-items:center;gap:8px;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(14px);color:var(--paper);border-radius:var(--pill);padding:8px;}
+.pager{transition:width .3s ease;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;display:none;align-items:center;gap:8px;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(14px);color:var(--paper);border-radius:var(--pill);padding:8px;}
 .pager button{border:0;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:inherit;font-size:16px;cursor:pointer}
 .pager button:active{background:var(--accent)}
 .pager span{font-weight:400;font-size:13px;padding:0 8px;min-width:7ch;text-align:center}
@@ -2139,11 +2139,23 @@ function select(e, push = true){
   current = e; paletteState = null;
   $("expName").textContent = "SmartOT " + e.name;
   const pn = $("pagerName");
+  const pager = pn.parentElement;
+  const oldW = pager.getBoundingClientRect().width;
   if (pn.textContent && pn.textContent !== e.name){
     pn.classList.remove("slide-next","slide-prev"); void pn.offsetWidth;
     pn.classList.add(window.__pagerDir < 0 ? "slide-prev" : "slide-next");
   }
   pn.textContent = e.name;
+  if (oldW){
+    pager.style.width = oldW + "px";
+    requestAnimationFrame(() => {
+      pager.style.width = "";
+      const newW = pager.getBoundingClientRect().width;
+      pager.style.width = oldW + "px";
+      requestAnimationFrame(() => { pager.style.width = newW + "px";
+        setTimeout(() => pager.style.width = "", 320); });
+    });
+  }
   $("expDesc").textContent = e.desc;
   $("limitsText").textContent = e.limits || "";
   $("limitsBtn").style.display = e.limits ? "" : "none";
