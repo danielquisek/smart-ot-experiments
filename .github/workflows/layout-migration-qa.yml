@@ -1,0 +1,65 @@
+name: Layout migration QA (isolated branch)
+on:
+  push:
+    branches: ['dot/layout-qa-20261230']
+    paths:
+      - .github/workflows/layout-migration-qa.yml
+      - src/repair_layout_assets.py
+      - src/smartot_layout.py
+      - src/test_layout_assets.py
+permissions:
+  contents: read
+jobs:
+  migrate:
+    if: github.repository == 'danielquisek/smart-ot-experiments' && github.ref == 'refs/heads/dot/layout-qa-20261230'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned font QA dependencies
+        run: |
+          python -m pip install fonttools==4.57.0 brotli==1.1.0 Pillow==11.3.0
+          sudo apt-get update
+          sudo apt-get install -y libharfbuzz0b
+          python -c "from PIL import features; assert features.check('raqm')"
+      - name: Migrate legacy fonts into a staging directory
+        run: |
+          python src/repair_layout_assets.py --output-dir "${RUNNER_TEMP}/layout-qa" --jobs 4 --refresh-existing Rounder,Expiry,Wordle
+      - name: Verify published sample shaping, positioning, semantics and raster regression
+        run: |
+          python src/test_layout_assets.py --assets-dir "${RUNNER_TEMP}/layout-qa" --require-all --semantic --raster
+      - name: Stage assets and run targeted and browser tests
+        run: |
+          cp "${RUNNER_TEMP}/layout-qa/fonts-ttf/"*.ttf fonts-ttf/
+          cp "${RUNNER_TEMP}/layout-qa/fonts/"*.woff2 fonts/
+          python -m unittest discover -s tests -p test_targeted_experiments.py -v
+          node --test tests/browser-compatibility.test.cjs
+          python - <<'PY'
+          from fontTools.ttLib import TTFont
+          from pathlib import Path
+          ttf = sorted(Path('fonts-ttf').glob('SmartOT-*.ttf'))
+          woff = sorted(Path('fonts').glob('SmartOT-*.woff2'))
+          assert len(ttf) == len(woff) == 155
+          for p in ttf + woff:
+              with TTFont(p, lazy=True) as f:
+                  assert {'GPOS','GDEF'}.issubset(f.keys()), p
+          with TTFont('fonts-ttf/SmartOT-DataPlot.ttf') as f:
+              assert 'fvar' not in f and 'gvar' not in f
+          print('All 155 TTF and WOFF2 assets retain layout tables; DataPlot remains static.')
+          PY
+      - name: Commit only validated generated fonts to the isolated branch
+        run: |
+          git diff --name-only | python -c 'import sys; p=[s.strip() for s in sys.stdin if s.strip()]; assert p and all(s.startswith(("fonts-ttf/SmartOT-","fonts/SmartOT-")) and s.endswith((".ttf",".woff2")) for s in p),p; print(len(p), "changed font assets")'
+          git add -- fonts-ttf/ fonts/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Migrate and validate released font layout tables"
+          git push origin HEAD:refs/heads/dot/layout-qa-20261230
+          echo "Validated generated commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

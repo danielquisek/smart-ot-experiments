@@ -14,6 +14,7 @@ from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from smartot_layout import remember_base_layout, restore_base_layout
 
 RED = (0xD9, 0x2B, 0x2B, 0xFF)
 PINK = (0xFF, 0xD9, 0xD9, 0xFF)
@@ -25,6 +26,7 @@ GREEN = (0x0E, 0x7A, 0x3D, 0xFF)
 def load(path):
     f = TTFont(path)
     assert "glyf" in f, "base font must be TrueType-flavoured (glyf)"
+    remember_base_layout(f)
     return f
 
 
@@ -90,6 +92,7 @@ def set_colr(f, layers_by_glyph, palette):
 
 
 def rename(f, family, style="Regular"):
+    restore_base_layout(f)
     name = f["name"]
     full = f"{family} {style}" if style != "Regular" else family
     ps = family.replace(" ", "") + ("-" + style.replace(" ", "") if style != "Regular" else "")

@@ -35,3 +35,9 @@ test("palette and download keep the selected variant", () => {
   assert.match(html,/const \{file\} = browserCompatibility\(forExp\);\s+try \{\s+const r = await fetch\(`fonts-ttf\/\$\{file\}\.ttf/);
   assert.match(html,/a\.download = `\$\{paletteState\.file\}\.ttf`/);
 });
+
+test('specimen styles have balanced blocks and DataPlot stays static', () => {
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.equal((css.match(/{/g) || []).length, (css.match(/}/g) || []).length);
+  assert.doesNotMatch(html, /id="plot(?:Width|Weight)"/);
+});
