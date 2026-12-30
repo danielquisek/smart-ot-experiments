@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (53)
+## Experiments (97)
 
 ### Early readers & writers
 
@@ -62,6 +62,10 @@ substitution still happens, colour flagging disappears.
 | **Verbs** | Irregular verb forms orange; regular -ed coloured by sound. | `walked, played, wanted, needed.` |
 | **Minimal** | Minimal pairs: short i orange, long ee/ea blue (ship/sheep). | `ship / sheep    sit / seat` |
 | **Translate** | Czech translation appears above the English word. | `hello world cat dog house` |
+
+| **Homophones** | Confusable words coloured by set with a meaning hint above: their/there/they're, its/it's, to/too/two. | `Their house is over there; they're home.` |
+| **Pinyin** | Mandarin vowels coloured by tone: 1 blue, 2 green, 3 orange, 4 red, neutral grey. | `mā má mǎ mà ma — Nǐ hǎo!` |
+| **Chords** | Chord names coloured by quality: major blue, minor purple, 7th orange, maj7 teal, dim/aug red, sus green. | `C Am F G7 Cmaj7` |
 
 ### Numbers & maths
 
@@ -113,10 +117,81 @@ substitution still happens, colour flagging disappears.
 |---|---|---|
 | **Colour** | Type rgb/#hex/cmyk or a colour name: the value recolours itself, conversions and swatch above. | `rgb(255,0,153) #336699 orange` |
 
+### Code & dev
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Syntax** | Code highlighting in the font: keywords purple, strings green, numbers orange, comments grey. | `def greet(name): return "hi " + name  # say hi` |
+| **Markdown** | Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange. | `**Bold**, `code`, - item, # heading` |
+| **Log** | Log levels coloured (ERROR red, WARN orange, INFO blue, DEBUG grey), timestamps dimmed. | `08:52:43 ERROR connection failed, 08:52:44 INFO retrying` |
+| **Diff** | Unified-diff colouring: added green, removed red, @@ hunks purple, file headers bold. | `@@ -1,2 +1,2 @@ - old line + new line` |
+| **SemVer** | Version segments coloured major/minor/patch; prerelease orange, build metadata grey. | `v1.4.2 2.0.0-rc.1+build.5` |
+| **IPGuard** | IPv4 octets, MAC pairs and UUID groups coloured; invalid octet over 255 red. | `192.168.0.1 10.0.0.256` |
+
+### Science
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Elements** | Element symbols coloured by group with atomic number above; formulas chain. | `H2O NaCl C6H12O6 Fe Au` |
+| **DNA** | Base letters coloured in sequence runs; start and stop codons framed. | `ATGACGTACGTAA` |
+| **Morse** | Morse dot/dash pattern in blue above every letter, always on. | `sos help radio` |
+| **Braille** | Braille 2x3 cell above every letter: raised dots ink, empty pale. | `braille reads` |
+| **Moon** | 2026-2027 full/new/quarter moon dates show a phase disc above the date (approx dates). | `2026-01-03, 2026-01-18, 2026-01-25` |
+
+### Everyday converters
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Shoes** | EU shoe size (36-48, halves too) shows men's US/UK equivalents above. | `EU 42, EU42.5, EU 45` |
+| **Aspect** | Resolution shows its aspect ratio above: 1920x1080 -> 16:9. | `1920x1080 1024x768 1200x628` |
+| **Paper** | Paper size shows millimetres above: A4 -> 210x297 mm. | `A4 A3 Letter Legal` |
+| **Pace** | Pace shows km/h above; heart rate coloured by zone. | `5:30/km 150 bpm 185 bpm` |
+| **Recipe** | US recipe quantities show metric above; bare fractions doubled. | `1 cup 2 tbsp 350°F 3/4` |
+| **Timezone** | Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored. | `Call at 14:00 CET sharp.` |
+
+### Typography
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Kern** | Kerning-problem pairs (AV, To, Ly, r.) turn orange with a tick at the gap. | `AV VA AW WA To Ta Ly Yo r.` |
+| **Ligature** | fi, fl, ff, ffi and ffl sequences glow green as units. | `office waffle cliff fluffy` |
+| **Guides** | Baseline, x-height, cap, ascender and descender lines through every glyph. | `Hamburgefonstiv Agjpqy 123` |
+| **Contrast** | Hex colour pairs show their WCAG contrast verdict and ratio above. | `#777777 on #FFFFFF #555/#FFF` |
+
+### Variable axes
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Emphasis** | *word* spans and ALL-CAPS words render extra-bold (wght 800 twins); asterisks dim. | `This is *really* important, NEBOJ se!` |
+| **MagnitudeWeight** | Numbers get bolder by size: thousands wght 600, millions wght 800. | `42  850  12500  12500000  12 500 000` |
+| **HeadingOptical** | # lines become headings: opsz 32 + wght 700 twins, slightly larger; # dims. | `# Nadpis kapitoly` |
+| **QuoteSlant** | Quoted text slants like italic (shear twins); quote marks dim. | `Řekl „ahoj světe“ a "hello there".` |
+| **WhisperShout** | Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular. | `ticho prosím POZOR MixedCase klid` |
+| **CodeMono** | `backtick spans` render monospaced (uniform advance, wght 500); backticks dim. | `Run `npm install` then `x = 42`.` |
+
+### Grand experiments
+
+| Experiment | What it does | Try typing |
+|---|---|---|
+| **Spreadsheet** | Two-cell spreadsheet: A1=5 B1=3 SUM(A1:B1) evaluates in a pill above. | `A1=5 B1=3 SUM(A1:B1)` |
+| **QR** | Real scannable QR codes above twelve typed payload words (qr:displaay, qr:wifi...). | `qr:displaay` |
+| **Barcode** | Any EAN-13 renders its real barcode above; check digit green when valid, red when not. | `EAN 5901234123457` |
+| **Calendar** | Mini month grid above a typed year-month, 2026-01 to 2027-12, weekends tinted. | `2026-01` |
+| **FEN** | Chess board drawn above a FEN string or fen: code (8 table positions). | `fen:start fen:fools fen:puzzle` |
+| **ABCMusic** | Typed notes render on a treble staff above the text; rhythm ignored. | `C D E F G A B c` |
+| **Sudoku** | 9-digit rows in grid cells; duplicate digits in the row flag red. | `530070000 112233445` |
+| **Wordle** | GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs). | `CRANE/SLATE SPEED/ERASE` |
+| **CSVChart** | label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens. | `Jan,10 Feb,40 Mar,25 Apr,70 May,100 Jun,5` |
+| **WorldMap** | Type a city and a dotted world map appears above it, red dot where the city is. | `Praha, London, New York, Tokyo` |
+| **Timeline** | Years plot on a shared 1900-2030 axis above the text, marker snapped to five years. | `1969 1989 2004 2026` |
+| **Periodic** | Element symbol summons a mini periodic table above it, its cell highlighted. | `H He Fe Cu Au` |
+| **Phrasebook** | Known English sentences get a Czech gloss above every word, interlinear-style. | `the cat sleeps.` |
+| **SelfSpecimen** | A feature list that demonstrates itself: ligature, kerning, tabular, fractions, smallcaps, colour, smart. | `ligature kerning tabular fractions smallcaps colour smart` |
+
 ## Building
 
 ```sh
-pip install fonttools brotli
+pip install fonttools brotli segno
 python3 src/build_all.py            # all experiments -> fonts-ttf/ + fonts/ (WOFF2)
 python3 src/build_all.py --only phonics,rounder
 python3 experiments/phonics/build_phonics.py --help
@@ -124,7 +199,11 @@ python3 experiments/phonics/build_phonics.py --help
 
 Builders take `--base`, `--out`, `--family`. The base font
 (`base/SmartOT-Base.ttf`) is Inter instanced at weight 400 and scaled to
-UPM 1000; builder metrics assume UPM 1000. Shared glyph/COLR helpers live in
+UPM 1000; builder metrics assume UPM 1000. The Variable axes group also needs
+`base/Inter-Variable.ttf` (Inter variable, OFL, from google/fonts) — calt
+cannot move variation coordinates, so those experiments instance duplicate
+glyph sets at axis values and substitute them in context. The QR builder
+needs `segno` at build time. Shared glyph/COLR helpers live in
 `src/smartot_helpers.py`. The experiment registry (slug, name, group,
 description, sample, keywords) is `experiments.json`, mirrored into
 `index.html` so the specimen also works from `file://` — adding an experiment

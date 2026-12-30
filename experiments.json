@@ -422,5 +422,357 @@
   "desc": "Type rgb/#hex/cmyk or a colour name: the value recolours itself, conversions and swatch above.",
   "sample": "rgb(255,0,153) #336699 orange ",
   "keywords": "rgb hex cmyk convert swatch"
+ },
+ {
+  "slug": "syntax",
+  "name": "Syntax",
+  "group": "Code & dev",
+  "desc": "Code highlighting in the font: keywords purple, strings green, numbers orange, comments grey.",
+  "sample": "def greet(name): return \"hi \" + name  # say hi",
+  "keywords": "code programming highlighting python javascript"
+ },
+ {
+  "slug": "markdown",
+  "name": "Markdown",
+  "group": "Code & dev",
+  "desc": "Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange.",
+  "sample": "**Bold**, `code`, - item, # heading",
+  "keywords": "markdown notes writing headings bold"
+ },
+ {
+  "slug": "log",
+  "name": "Log",
+  "group": "Code & dev",
+  "desc": "Log levels coloured (ERROR red, WARN orange, INFO blue, DEBUG grey), timestamps dimmed.",
+  "sample": "08:52:43 ERROR connection failed, 08:52:44 INFO retrying",
+  "keywords": "logs debugging server timestamps"
+ },
+ {
+  "slug": "diff",
+  "name": "Diff",
+  "group": "Code & dev",
+  "desc": "Unified-diff colouring: added green, removed red, @@ hunks purple, file headers bold.",
+  "sample": "@@ -1,2 +1,2 @@ - old line + new line",
+  "keywords": "diff git patch review changes"
+ },
+ {
+  "slug": "semver",
+  "name": "SemVer",
+  "group": "Code & dev",
+  "desc": "Version segments coloured major/minor/patch; prerelease orange, build metadata grey.",
+  "sample": "v1.4.2 2.0.0-rc.1+build.5",
+  "keywords": "semver version release prerelease"
+ },
+ {
+  "slug": "ipguard",
+  "name": "IPGuard",
+  "group": "Code & dev",
+  "desc": "IPv4 octets, MAC pairs and UUID groups coloured; invalid octet over 255 red.",
+  "sample": "192.168.0.1 10.0.0.256",
+  "keywords": "ip mac uuid address network validation"
+ },
+ {
+  "slug": "elements",
+  "name": "Elements",
+  "group": "Science",
+  "desc": "Element symbols coloured by group with atomic number above; formulas chain.",
+  "sample": "H2O NaCl C6H12O6 Fe Au",
+  "keywords": "chemistry periodic table elements formula"
+ },
+ {
+  "slug": "dna",
+  "name": "DNA",
+  "group": "Science",
+  "desc": "Base letters coloured in sequence runs; start and stop codons framed.",
+  "sample": "ATGACGTACGTAA",
+  "keywords": "dna sequence codon genetics bases"
+ },
+ {
+  "slug": "morse",
+  "name": "Morse",
+  "group": "Science",
+  "desc": "Morse dot/dash pattern in blue above every letter, always on.",
+  "sample": "sos help radio",
+  "keywords": "morse code dots dashes radio alphabet"
+ },
+ {
+  "slug": "braille",
+  "name": "Braille",
+  "group": "Science",
+  "desc": "Braille 2x3 cell above every letter: raised dots ink, empty pale.",
+  "sample": "braille reads",
+  "keywords": "braille dots tactile alphabet blind"
+ },
+ {
+  "slug": "moon",
+  "name": "Moon",
+  "group": "Science",
+  "desc": "2026-2027 full/new/quarter moon dates show a phase disc above the date (approx dates).",
+  "sample": "2026-01-03, 2026-01-18, 2026-01-25 ",
+  "keywords": "moon phase full new quarter calendar date"
+ },
+ {
+  "slug": "shoes",
+  "name": "Shoes",
+  "group": "Everyday converters",
+  "desc": "EU shoe size (36-48, halves too) shows men's US/UK equivalents above.",
+  "sample": "EU 42, EU42.5, EU 45 ",
+  "keywords": "shoe size eu us uk convert trainers"
+ },
+ {
+  "slug": "aspect",
+  "name": "Aspect",
+  "group": "Everyday converters",
+  "desc": "Resolution shows its aspect ratio above: 1920x1080 -> 16:9.",
+  "sample": "1920x1080 1024x768 1200x628 ",
+  "keywords": "resolution screen ratio 16:9 video image"
+ },
+ {
+  "slug": "paper",
+  "name": "Paper",
+  "group": "Everyday converters",
+  "desc": "Paper size shows millimetres above: A4 -> 210x297 mm.",
+  "sample": "A4 A3 Letter Legal ",
+  "keywords": "paper size a4 letter print dimensions mm"
+ },
+ {
+  "slug": "pace",
+  "name": "Pace",
+  "group": "Everyday converters",
+  "desc": "Pace shows km/h above; heart rate coloured by zone.",
+  "sample": "5:30/km 150 bpm 185 bpm ",
+  "keywords": "running pace speed heart rate bpm zones training"
+ },
+ {
+  "slug": "recipe",
+  "name": "Recipe",
+  "group": "Everyday converters",
+  "desc": "US recipe quantities show metric above; bare fractions doubled.",
+  "sample": "1 cup 2 tbsp 350°F 3/4 ",
+  "keywords": "cooking cups tablespoons ounces oven fahrenheit conversion"
+ },
+ {
+  "slug": "timezone",
+  "name": "Timezone",
+  "group": "Everyday converters",
+  "desc": "Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored.",
+  "sample": "Call at 14:00 CET sharp.",
+  "keywords": "time zones cet utc est pst jst convert"
+ },
+ {
+  "slug": "homophones",
+  "name": "Homophones",
+  "group": "Language learners",
+  "desc": "Confusable words coloured by set with a meaning hint above: their/there/they're, its/it's, to/too/two.",
+  "sample": "Their house is over there; they're home.",
+  "keywords": "english spelling grammar confused words"
+ },
+ {
+  "slug": "pinyin",
+  "name": "Pinyin",
+  "group": "Language learners",
+  "desc": "Mandarin vowels coloured by tone: 1 blue, 2 green, 3 orange, 4 red, neutral grey.",
+  "sample": "mā má mǎ mà ma — Nǐ hǎo!",
+  "keywords": "mandarin chinese tones pronunciation"
+ },
+ {
+  "slug": "chords",
+  "name": "Chords",
+  "group": "Language learners",
+  "desc": "Chord names coloured by quality: major blue, minor purple, 7th orange, maj7 teal, dim/aug red, sus green.",
+  "sample": "C Am F G7 Cmaj7",
+  "keywords": "music guitar harmony major minor"
+ },
+ {
+  "slug": "kern",
+  "name": "Kern",
+  "group": "Typography",
+  "desc": "Kerning-problem pairs (AV, To, Ly, r.) turn orange with a tick at the gap.",
+  "sample": "AV VA AW WA To Ta Ly Yo r. ",
+  "keywords": "kerning pairs spacing type design"
+ },
+ {
+  "slug": "ligature",
+  "name": "Ligature",
+  "group": "Typography",
+  "desc": "fi, fl, ff, ffi and ffl sequences glow green as units.",
+  "sample": "office waffle cliff fluffy ",
+  "keywords": "ligature fi fl ff type design"
+ },
+ {
+  "slug": "guides",
+  "name": "Guides",
+  "group": "Typography",
+  "desc": "Baseline, x-height, cap, ascender and descender lines through every glyph.",
+  "sample": "Hamburgefonstiv Agjpqy 123",
+  "keywords": "baseline x-height cap-height metrics type design"
+ },
+ {
+  "slug": "contrast",
+  "name": "Contrast",
+  "group": "Typography",
+  "desc": "Hex colour pairs show their WCAG contrast verdict and ratio above.",
+  "sample": "#777777 on #FFFFFF #555/#FFF ",
+  "keywords": "wcag contrast accessibility colour ratio"
+ },
+ {
+  "slug": "emphasis",
+  "name": "Emphasis",
+  "group": "Variable axes",
+  "desc": "*word* spans and ALL-CAPS words render extra-bold (wght 800 twins); asterisks dim.",
+  "sample": "This is *really* important, NEBOJ se!",
+  "keywords": "markdown bold asterisk caps weight variable"
+ },
+ {
+  "slug": "magnitude-weight",
+  "name": "MagnitudeWeight",
+  "group": "Variable axes",
+  "desc": "Numbers get bolder by size: thousands wght 600, millions wght 800.",
+  "sample": "42  850  12500  12500000  12 500 000",
+  "keywords": "numbers magnitude weight thousands millions variable"
+ },
+ {
+  "slug": "heading-optical",
+  "name": "HeadingOptical",
+  "group": "Variable axes",
+  "desc": "# lines become headings: opsz 32 + wght 700 twins, slightly larger; # dims.",
+  "sample": "# Nadpis kapitoly",
+  "keywords": "markdown heading optical size opsz variable"
+ },
+ {
+  "slug": "quote-slant",
+  "name": "QuoteSlant",
+  "group": "Variable axes",
+  "desc": "Quoted text slants like italic (shear twins); quote marks dim.",
+  "sample": "Řekl „ahoj světe“ a \"hello there\".",
+  "keywords": "quotes italic oblique slant speech variable"
+ },
+ {
+  "slug": "whisper-shout",
+  "name": "WhisperShout",
+  "group": "Variable axes",
+  "desc": "Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular.",
+  "sample": "ticho prosím POZOR MixedCase klid",
+  "keywords": "case caps lowercase weight light black variable"
+ },
+ {
+  "slug": "code-mono",
+  "name": "CodeMono",
+  "group": "Variable axes",
+  "desc": "`backtick spans` render monospaced (uniform advance, wght 500); backticks dim.",
+  "sample": "Run `npm install` then `x = 42`.",
+  "keywords": "markdown code monospace backtick variable"
+ },
+ {
+  "slug": "spreadsheet",
+  "name": "Spreadsheet",
+  "group": "Grand experiments",
+  "desc": "Two-cell spreadsheet: A1=5 B1=3 SUM(A1:B1) evaluates in a pill above.",
+  "sample": "A1=5 B1=3 SUM(A1:B1) ",
+  "keywords": "spreadsheet cells sum product formula excel"
+ },
+ {
+  "slug": "qr",
+  "name": "QR",
+  "group": "Grand experiments",
+  "desc": "Real scannable QR codes above twelve typed payload words (qr:displaay, qr:wifi...).",
+  "sample": "qr:displaay ",
+  "keywords": "qr code scan payload wifi url"
+ },
+ {
+  "slug": "barcode",
+  "name": "Barcode",
+  "group": "Grand experiments",
+  "desc": "Any EAN-13 renders its real barcode above; check digit green when valid, red when not.",
+  "sample": "EAN 5901234123457 ",
+  "keywords": "ean barcode check digit scan isbn"
+ },
+ {
+  "slug": "calendar",
+  "name": "Calendar",
+  "group": "Grand experiments",
+  "desc": "Mini month grid above a typed year-month, 2026-01 to 2027-12, weekends tinted.",
+  "sample": "2026-01 ",
+  "keywords": "calendar month grid weekends dates"
+ },
+ {
+  "slug": "fen",
+  "name": "FEN",
+  "group": "Grand experiments",
+  "desc": "Chess board drawn above a FEN string or fen: code (8 table positions).",
+  "sample": "fen:start fen:fools fen:puzzle ",
+  "keywords": "chess fen board position"
+ },
+ {
+  "slug": "abc-music",
+  "name": "ABCMusic",
+  "group": "Grand experiments",
+  "desc": "Typed notes render on a treble staff above the text; rhythm ignored.",
+  "sample": "C D E F G A B c ",
+  "keywords": "abc music notation staff notes melody"
+ },
+ {
+  "slug": "sudoku",
+  "name": "Sudoku",
+  "group": "Grand experiments",
+  "desc": "9-digit rows in grid cells; duplicate digits in the row flag red.",
+  "sample": " 530070000 112233445 ",
+  "keywords": "sudoku grid duplicate row puzzle"
+ },
+ {
+  "slug": "wordle",
+  "name": "Wordle",
+  "group": "Grand experiments",
+  "desc": "GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs).",
+  "sample": "CRANE/SLATE SPEED/ERASE ",
+  "keywords": "wordle guess answer tiles game"
+ },
+ {
+  "slug": "csvchart",
+  "name": "CSVChart",
+  "group": "Grand experiments",
+  "desc": "label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens.",
+  "sample": "Jan,10 Feb,40 Mar,25 Apr,70 May,100 Jun,5 ",
+  "keywords": "csv bar chart data columns table"
+ },
+ {
+  "slug": "worldmap",
+  "name": "WorldMap",
+  "group": "Grand experiments",
+  "desc": "Type a city and a dotted world map appears above it, red dot where the city is.",
+  "sample": "Praha, London, New York, Tokyo ",
+  "keywords": "map city geography world travel"
+ },
+ {
+  "slug": "timeline",
+  "name": "Timeline",
+  "group": "Grand experiments",
+  "desc": "Years plot on a shared 1900-2030 axis above the text, marker snapped to five years.",
+  "sample": "1969 1989 2004 2026 ",
+  "keywords": "timeline year history axis dates"
+ },
+ {
+  "slug": "periodic",
+  "name": "Periodic",
+  "group": "Grand experiments",
+  "desc": "Element symbol summons a mini periodic table above it, its cell highlighted.",
+  "sample": "H He Fe Cu Au ",
+  "keywords": "chemistry elements periodic table science"
+ },
+ {
+  "slug": "phrasebook",
+  "name": "Phrasebook",
+  "group": "Grand experiments",
+  "desc": "Known English sentences get a Czech gloss above every word, interlinear-style.",
+  "sample": "the cat sleeps.",
+  "keywords": "czech english translation gloss sentences language"
+ },
+ {
+  "slug": "selfspecimen",
+  "name": "SelfSpecimen",
+  "group": "Grand experiments",
+  "desc": "A feature list that demonstrates itself: ligature, kerning, tabular, fractions, smallcaps, colour, smart.",
+  "sample": "ligature kerning tabular fractions smallcaps colour smart ",
+  "keywords": "specimen features ligature kerning colour meta"
  }
 ]
