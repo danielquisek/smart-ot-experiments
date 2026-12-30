@@ -235,7 +235,7 @@ body.detail .tech-chips{display:none}
 <textarea id="editor" aria-label="Editable sample" spellcheck="false"></textarea>
 </div>
 
-<div class="more-row"><button class="more-btn" data-more="paletteBox" type="button">Palette</button><button class="more-btn" data-more="proofBox" type="button">Proof</button><button class="more-btn" data-more="codeBox" type="button">Code</button><button class="more-btn" data-more="limitsBox" id="limitsBtn" type="button"><i data-lucide="alert-triangle"></i> Limitations</button><button class="more-btn" data-more="howBox" id="howBtn" type="button">How it works</button></div>
+<div class="more-row"><button class="more-btn" id="shareBtn" type="button"><i data-lucide="share-2"></i> Share</button><button class="more-btn" data-more="paletteBox" type="button">Palette</button><button class="more-btn" data-more="proofBox" type="button">Proof</button><button class="more-btn" data-more="codeBox" type="button">Code</button><button class="more-btn" data-more="limitsBox" id="limitsBtn" type="button"><i data-lucide="alert-triangle"></i> Limitations</button><button class="more-btn" data-more="howBox" id="howBtn" type="button">How it works</button></div>
 <details id="paletteBox" class="more-panel">
 <summary><span class="sum-label"><i data-lucide="palette"></i>Palette</span></summary>
 <p class="note" id="paletteNote">Loading palette…</p>
@@ -2333,6 +2333,16 @@ function step(d){
   select(list[(i + d + list.length) % list.length]);
   document.querySelector("main").scrollIntoView({behavior:"smooth",block:"start"});
 }
+$("shareBtn").onclick = async () => {
+  const url = location.origin + location.pathname + "#" + current.slug;
+  const data = {title: "SmartOT " + current.name, text: current.desc, url};
+  if (navigator.share){ try { await navigator.share(data); } catch(e){} }
+  else {
+    try { await navigator.clipboard.writeText(url); } catch(e){}
+    const b = $("shareBtn"); const old = b.innerHTML;
+    b.textContent = "Link copied"; setTimeout(() => { b.innerHTML = old; if (window.lucide) lucide.createIcons(); }, 1600);
+  }
+};
 $("menuBtn").onclick = () => document.body.classList.add("menu-open");
 $("pagerName").onclick = () => document.body.classList.add("menu-open");
 /* Phone: header hides scrolling down, reappears scrolling up. */
