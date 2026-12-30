@@ -148,6 +148,12 @@ EXPERIMENTS = [
     ("quine", "Quine"),
     ("rarity", "Rarity"),
     ("language-id", "LanguageID"),
+    ("capital-quiz", "CapitalQuiz"),
+    ("flag-quiz", "FlagQuiz"),
+    ("airport-codes", "AirportCodes"),
+    ("distance", "Distance"),
+    ("compass", "Compass"),
+    ("hangman", "Hangman"),
 ]
 
 def main():

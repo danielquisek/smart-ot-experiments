@@ -40,14 +40,14 @@ html,body{overflow-x:hidden;max-width:100vw}body{margin:0;color:var(--ink);font-
 a{color:var(--blue)}
 code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);padding:.08em .4em;border-radius:8px}
 
-.topbar{position:sticky;top:16px;z-index:50;max-width:1232px;margin:16px auto 0;padding:16px 16px 16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(16px) saturate(1.4);border-radius:var(--pill);}
+.topbar{position:sticky;transition:transform .25s ease;top:16px;z-index:50;max-width:1232px;margin:16px auto 0;padding:16px 16px 16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(16px) saturate(1.4);border-radius:var(--pill);}
 .brand{font-weight:400;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
 .brand .dot{width:14px;height:14px;border-radius:50%;background:var(--accent)}
 .top-links{display:flex;gap:8px}
 .top-links a{color:var(--ink);text-decoration:none;font-weight:400;font-size:13px;padding:8px 16px;border-radius:var(--pill);transition:background .15s}
 .top-links a:hover{background:var(--surface-2)}
 .top-links a:last-child{background:var(--ink);color:var(--paper)}
-@media(max-width:640px){.topbar{margin:16px 16px 0}.top-links a:first-child{display:none}}
+@media(max-width:640px){.topbar{margin:16px 16px 0}body.header-hidden .topbar{transform:translateY(calc(-100% - 24px))}.top-links a:first-child{display:none}}
 header{max-width:1280px;margin:auto;padding:40px 24px 16px}
 .eyebrow{display:inline-block;background:var(--pastel-4);color:var(--ink);border-radius:var(--pill);padding:8px 16px;font-size:13px;font-weight:400;margin:0 0 24px;transform:rotate(-1.2deg)}
 h1{margin:0;font-size:clamp(34px,5vw,48px);line-height:1.1;letter-spacing:-.01em;font-weight:400}
@@ -108,6 +108,7 @@ pre code{background:none;padding:0}
 .picker{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:400;color:var(--ink-3)}
 .picker input{width:56px;height:40px;border:0;border-radius:16px;background:none;cursor:pointer;padding:8px}
 img.proof{max-width:100%;border-radius:var(--radius-m);background:#fff}
+#pagerName{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:8px 4px}
 .pager{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;display:none;align-items:center;gap:8px;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(14px);color:var(--paper);border-radius:var(--pill);padding:8px;}
 .pager button{border:0;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:inherit;font-size:16px;cursor:pointer}
 .pager button:active{background:var(--accent)}
@@ -159,13 +160,14 @@ button.act,.top-links a,.switch,.sum-label{display:inline-flex;align-items:cente
   .backdrop{display:block;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .28s}
   body.menu-open .backdrop{opacity:1;pointer-events:auto}
   body.menu-open{overflow:hidden}
-  body.menu-open #detail{display:block!important}
+  body.menu-open #detail,body.menu-open:not(.detail) #detail{display:block!important}
   body.menu-open main{display:none}
   .sheet-close{display:grid;place-items:center;position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);cursor:pointer}
   nav .search-wrap{margin-right:48px}
 }
-.more-row{display:flex;gap:8px;margin:32px 0 0}
-.more-btn{border:0;background:none;color:var(--ink-3);font-size:13px;font-family:inherit;cursor:pointer;padding:8px 8px;border-radius:var(--pill)}
+.more-row{display:flex;gap:8px;margin:32px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.more-row::-webkit-scrollbar{display:none}
+.more-btn{flex:0 0 auto;white-space:nowrap;border:0;background:none;color:var(--ink-3);font-size:13px;font-family:inherit;cursor:pointer;padding:8px 8px;border-radius:var(--pill)}
 .more-btn svg{width:14px;height:14px;vertical-align:-2px}
 .more-btn:hover{color:var(--ink);background:var(--surface-2)}
 .more-btn[aria-pressed="true"]{color:var(--ink);background:var(--surface-2)}
@@ -174,7 +176,7 @@ details.more-panel.open{display:block}
 details.more-panel summary{display:none}
 #home{max-width:880px;margin:auto;padding:32px 24px 72px}
 body.detail #home{display:none}
-body:not(.detail) #detail,body:not(.detail) .pager{display:none!important}
+body:not(.detail):not(.menu-open) #detail,body:not(.detail) .pager{display:none!important}
 .brand{border:0;background:none;color:var(--ink);font-family:inherit;font-size:16px;cursor:pointer;padding:0}
 .home-group{font-size:13px;color:var(--accent);margin:40px 0 8px}
 .home-item{display:block;width:100%;cursor:pointer;padding:24px 0;border-bottom:1px solid var(--line)}
@@ -261,7 +263,7 @@ body.detail .tech-chips{display:none}
 </div>
 <div class="pager" aria-label="Previous and next experiment">
 <button id="prevExp" type="button" aria-label="Previous experiment"><i data-lucide="arrow-left"></i></button>
-<span id="pagerName"></span>
+<button id="pagerName" type="button" aria-label="Open experiment menu"></button>
 <button id="nextExp" type="button" aria-label="Next experiment"><i data-lucide="arrow-right"></i></button>
 </div>
 <footer><span>Built on <a href="https://github.com/rsms/inter">Inter</a> (OFL); code MIT.</span></footer>
@@ -1820,7 +1822,73 @@ const EXPERIMENTS = [
   "limits": "A sentence with no listed word gets no label, however long it is, and the first evidence word decides even if the rest disagrees, so a foreign name or quotation early in the sentence can mislabel it; only the five languages and their listed forms are recognised, ALL-CAPS words do not trigger, and the chip needs clear space above the trigger word; the EN chip flies the cross of St George, not the Union Jack.",
   "sample": "The people have a house and the morning is very good.\nDěkuji, dnes jsem velmi rád a zítra půjdeme do školy.\nIch bin heute sehr glücklich und morgen gehen wir.\nBonjour, merci beaucoup, nous allons à la maison demain.\nHola, muchas gracias, hoy es un día muy bueno.",
   "keywords": "language identification flag english czech german french spanish"
- }
+ },
+{
+ "slug": "capital-quiz",
+ "name": "CapitalQuiz",
+ "group": "Games & play",
+ "tech": "Colour",
+ "desc": "Type France = Paris and the whole line turns green if the capital is right, red if it is any other word (96 country/capital pairs).",
+ "how": "Type a quiz line like France = Paris, then a space, and the whole line turns green if the capital is right and red if the answer is any other word, so Spain = Lisbon and France = Banana both fail. The font marks the equals sign after a listed country, lets a pending state chain through the answer, recolours the 96 correct pairs green, and then converts any finished answer that is still pending to red from its last letter backwards. First letters may be lower- or uppercase, but the spacing must be exactly Country = Capital and a trailing space or punctuation is what triggers the verdict.",
+ "limits": "Only the 96 table pairs in plain-ASCII English spelling (Reykjavik, Kyiv), exact 'Country = Capital' spacing, no ALL-CAPS, and no verdict until a trailing boundary; a wrong multiword answer reddens only its first word, and Bern and Amsterdam are the conventional answers for Switzerland and the Netherlands.",
+ "sample": "France = Paris \nSpain = Lisbon ",
+ "keywords": "capital city quiz geography country guess"
+},
+{
+ "slug": "flag-quiz",
+ "name": "FlagQuiz",
+ "group": "Games & play",
+ "tech": "Annotation",
+ "desc": "Type a country name or code (France, france, FR) and its simplified flag flies above the word (41 flags).",
+ "how": "Type France, france or FR, then a space, and a simplified French flag is drawn in colour above the word, centred over it. Each of the 41 listed countries has a first-letter twin carrying its flag as pre-baked coloured shapes — stripes, crosses, discs, triangles and stars — swapped in once a trailing space or punctuation confirms the word has ended. Britain, America, USA and Czech Republic work as aliases.",
+ "limits": "Only 41 flags, honestly simplified: coats of arms are omitted or reduced to a disc, Canada's leaf is stylised, the Union Jack's red diagonals are centred, US stars are dots and India's chakra is a ring; codes must be uppercase, ALL-CAPS names do not trigger, and the flag needs about 1.6 em of clear space above the word.",
+ "sample": "France Germany Japan ",
+ "keywords": "flag country geography quiz code"
+},
+{
+ "slug": "airport-codes",
+ "name": "AirportCodes",
+ "group": "Time & place",
+ "tech": "Annotation",
+ "desc": "Type an IATA code and its city and country appear above it.",
+ "how": "Type an uppercase airport code like PRG, LHR or JFK, then a space, and the city and country it serves appear in small type above it, city over country. Sixty major codes are built in, each first letter carrying its annotation as a twin glyph, and a hyphen counts as a boundary so PRG-LHR annotates both ends. Lowercase and unknown codes stay plain.",
+ "limits": "Only 60 listed codes, uppercase exact, after a trailing boundary; long city names crowd neighbouring codes.",
+ "sample": "PRG LHR JFK ",
+ "keywords": "airport iata code city country travel flight"
+},
+{
+ "slug": "distance",
+ "name": "Distance",
+ "group": "Time & place",
+ "tech": "Annotation",
+ "desc": "Type Prague-Berlin and the distance and bearing appear above it.",
+ "how": "Type two European cities joined by a hyphen, like Prague-Berlin, then a space, and a red bearing arrow with the great-circle distance and compass point appears above the pair. All 380 ordered pairs of the twenty built-in cities are precomputed in the builder from real coordinates, distances rounded to the nearest 10 km. En-dash and all-lowercase forms work too.",
+ "limits": "Only 20 listed cities, both capitalised or both lowercase, after a trailing boundary; straight-line distance rounded to 10 km, bearing to compass octants.",
+ "sample": "Prague-Berlin \nParis-London ",
+ "keywords": "distance bearing compass cities kilometres geography travel"
+},
+{
+ "slug": "compass",
+ "name": "Compass",
+ "group": "Time & place",
+ "tech": "Annotation",
+ "desc": "Type a bearing or a wind and a compass rose appears above it, needle pointing that way.",
+ "how": "Type a bearing like 45° or a wind like SW, then a space, and a compass rose appears above it with the red needle pointing along that bearing and a red triangle marking north. Every multiple of 15 degrees and all sixteen winds are built in, each needle pre-drawn as rotated artwork over a twin of the first character. Other angles show nothing.",
+ "limits": "Only 15-degree bearings with a degree sign and the 16 capitalised winds, after a trailing boundary; a lone S or E also gets a rose.",
+ "sample": "45° SW 135° NE ",
+ "keywords": "compass bearing direction north needle rose wind navigation"
+},
+{
+ "slug": "hangman",
+ "name": "Hangman",
+ "group": "Games & play",
+ "tech": "Annotation",
+ "desc": "A playable Hangman game: seed digit picks a secret word, guess letters, gallows draws above.",
+ "how": "Type a space, a seed digit from 1 to 9, your guessed letters and a space, like \" 9etaoin \", and the font draws the gallows and the word above your guesses, revealing letters you got right and adding a part of the figure for each wrong guess. Six wrong guesses lose and reveal the word in red; complete it first and it turns green. The whole game state rides on an invisible marker glyph that each guess rewrites.",
+ "limits": "Nine built-in secret words, six wrong guesses lose, boundaries needed on both sides; repeated guesses don't count twice.",
+ "sample": " 9etaoin ",
+ "keywords": "hangman game guess word gallows puzzle"
+}
 ];
 const $ = id => document.getElementById(id);
 let current = EXPERIMENTS[0], groupFilter = "All", techFilter = "All", query = "";
@@ -2022,10 +2090,6 @@ function renderHome(){
           lp.textContent = text; lp.hidden = !show; };
         return btn;
       };
-      const openBtn = document.createElement("button"); openBtn.type = "button"; openBtn.className = "home-limits-btn";
-      openBtn.innerHTML = 'Open <i data-lucide="arrow-up-right"></i>';
-      openBtn.onclick = ev => { ev.stopPropagation(); select(e); window.scrollTo({top:0}); };
-      row.appendChild(openBtn);
       if (e.limits) row.appendChild(mkBtn('<i data-lucide="alert-triangle"></i> Limitations', e.limits));
       if (e.how) row.appendChild(mkBtn('How it works', e.how));
       b.append(row, lp);
@@ -2256,6 +2320,17 @@ function step(d){
   document.querySelector("main").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("menuBtn").onclick = () => document.body.classList.add("menu-open");
+$("pagerName").onclick = () => document.body.classList.add("menu-open");
+/* Phone: header hides scrolling down, reappears scrolling up. */
+let lastScrollY = window.scrollY;
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  if (window.innerWidth <= 640 && !document.body.classList.contains("menu-open")){
+    if (y > lastScrollY + 6 && y > 140) document.body.classList.add("header-hidden");
+    else if (y < lastScrollY - 4 || y <= 140) document.body.classList.remove("header-hidden");
+  } else document.body.classList.remove("header-hidden");
+  lastScrollY = y;
+}, {passive:true});
 $("sheetClose").onclick = () => document.body.classList.remove("menu-open");
 $("backdrop").onclick = () => document.body.classList.remove("menu-open");
 $("prevExp").onclick = () => step(-1);

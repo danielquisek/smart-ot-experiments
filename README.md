@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (141)
+## Experiments (147)
 
 ### Early readers & writers
 
@@ -238,6 +238,12 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Periodic** | Element symbol summons a mini periodic table above it, its cell highlighted. | `H He Fe Cu Au` |
 | **Phrasebook** | 119 known English travel phrases get a Czech gloss above every word, interlinear-style. | `where is the station.` |
 | **SelfSpecimen** | A feature list that demonstrates itself: ligature, kerning, tabular, fractions, smallcaps, colour, smart. | `ligature kerning tabular fractions smallcaps colour smart` |
+| **CapitalQuiz** | Type France = Paris and the whole line turns green if the capital is right, red if it is any other word (96 country/capital pairs). | `France = Paris / Spain = Lisbon` |
+| **FlagQuiz** | Type a country name or code (France, france, FR) and its simplified flag flies above the word (41 flags). | `France Germany Japan` |
+| **AirportCodes** | Type an IATA code and its city and country appear above it (60 codes). | `PRG LHR JFK` |
+| **Distance** | Type Prague-Berlin and the distance and bearing appear above it (20 European cities, all pairs). | `Prague-Berlin / Paris-London` |
+| **Compass** | Type a bearing or a wind and a compass rose appears above it, needle pointing that way. | `45° SW 135° NE` |
+| **Hangman** | A playable Hangman game: seed digit picks a secret word, guess letters, gallows draws above. | ` 9etaoin ` |
 
 ## Building
 

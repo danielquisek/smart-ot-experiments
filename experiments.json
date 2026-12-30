@@ -1549,5 +1549,71 @@
   "limits": "A sentence with no listed word gets no label, however long it is, and the first evidence word decides even if the rest disagrees, so a foreign name or quotation early in the sentence can mislabel it; only the five languages and their listed forms are recognised, ALL-CAPS words do not trigger, and the chip needs clear space above the trigger word; the EN chip flies the cross of St George, not the Union Jack.",
   "sample": "The people have a house and the morning is very good.\nDěkuji, dnes jsem velmi rád a zítra půjdeme do školy.\nIch bin heute sehr glücklich und morgen gehen wir.\nBonjour, merci beaucoup, nous allons à la maison demain.\nHola, muchas gracias, hoy es un día muy bueno.",
   "keywords": "language identification flag english czech german french spanish"
+ },
+ {
+  "slug": "capital-quiz",
+  "name": "CapitalQuiz",
+  "group": "Games & play",
+  "tech": "Colour",
+  "desc": "Type France = Paris and the whole line turns green if the capital is right, red if it is any other word (96 country/capital pairs).",
+  "how": "Type a quiz line like France = Paris, then a space, and the whole line turns green if the capital is right and red if the answer is any other word, so Spain = Lisbon and France = Banana both fail. The font marks the equals sign after a listed country, lets a pending state chain through the answer, recolours the 96 correct pairs green, and then converts any finished answer that is still pending to red from its last letter backwards. First letters may be lower- or uppercase, but the spacing must be exactly Country = Capital and a trailing space or punctuation is what triggers the verdict.",
+  "limits": "Only the 96 table pairs in plain-ASCII English spelling (Reykjavik, Kyiv), exact 'Country = Capital' spacing, no ALL-CAPS, and no verdict until a trailing boundary; a wrong multiword answer reddens only its first word, and Bern and Amsterdam are the conventional answers for Switzerland and the Netherlands.",
+  "sample": "France = Paris \nSpain = Lisbon ",
+  "keywords": "capital city quiz geography country guess"
+ },
+ {
+  "slug": "flag-quiz",
+  "name": "FlagQuiz",
+  "group": "Games & play",
+  "tech": "Annotation",
+  "desc": "Type a country name or code (France, france, FR) and its simplified flag flies above the word (41 flags).",
+  "how": "Type France, france or FR, then a space, and a simplified French flag is drawn in colour above the word, centred over it. Each of the 41 listed countries has a first-letter twin carrying its flag as pre-baked coloured shapes — stripes, crosses, discs, triangles and stars — swapped in once a trailing space or punctuation confirms the word has ended. Britain, America, USA and Czech Republic work as aliases.",
+  "limits": "Only 41 flags, honestly simplified: coats of arms are omitted or reduced to a disc, Canada's leaf is stylised, the Union Jack's red diagonals are centred, US stars are dots and India's chakra is a ring; codes must be uppercase, ALL-CAPS names do not trigger, and the flag needs about 1.6 em of clear space above the word.",
+  "sample": "France Germany Japan ",
+  "keywords": "flag country geography quiz code"
+ },
+ {
+  "slug": "airport-codes",
+  "name": "AirportCodes",
+  "group": "Time & place",
+  "tech": "Annotation",
+  "desc": "Type an IATA code and its city and country appear above it.",
+  "how": "Type an uppercase airport code like PRG, LHR or JFK, then a space, and the city and country it serves appear in small type above it, city over country. Sixty major codes are built in, each first letter carrying its annotation as a twin glyph, and a hyphen counts as a boundary so PRG-LHR annotates both ends. Lowercase and unknown codes stay plain.",
+  "limits": "Only 60 listed codes, uppercase exact, after a trailing boundary; long city names crowd neighbouring codes.",
+  "sample": "PRG LHR JFK ",
+  "keywords": "airport iata code city country travel flight"
+ },
+ {
+  "slug": "distance",
+  "name": "Distance",
+  "group": "Time & place",
+  "tech": "Annotation",
+  "desc": "Type Prague-Berlin and the distance and bearing appear above it.",
+  "how": "Type two European cities joined by a hyphen, like Prague-Berlin, then a space, and a red bearing arrow with the great-circle distance and compass point appears above the pair. All 380 ordered pairs of the twenty built-in cities are precomputed in the builder from real coordinates, distances rounded to the nearest 10 km. En-dash and all-lowercase forms work too.",
+  "limits": "Only 20 listed cities, both capitalised or both lowercase, after a trailing boundary; straight-line distance rounded to 10 km, bearing to compass octants.",
+  "sample": "Prague-Berlin \nParis-London ",
+  "keywords": "distance bearing compass cities kilometres geography travel"
+ },
+ {
+  "slug": "compass",
+  "name": "Compass",
+  "group": "Time & place",
+  "tech": "Annotation",
+  "desc": "Type a bearing or a wind and a compass rose appears above it, needle pointing that way.",
+  "how": "Type a bearing like 45° or a wind like SW, then a space, and a compass rose appears above it with the red needle pointing along that bearing and a red triangle marking north. Every multiple of 15 degrees and all sixteen winds are built in, each needle pre-drawn as rotated artwork over a twin of the first character. Other angles show nothing.",
+  "limits": "Only 15-degree bearings with a degree sign and the 16 capitalised winds, after a trailing boundary; a lone S or E also gets a rose.",
+  "sample": "45° SW 135° NE ",
+  "keywords": "compass bearing direction north needle rose wind navigation"
+ },
+ {
+  "slug": "hangman",
+  "name": "Hangman",
+  "group": "Games & play",
+  "tech": "Annotation",
+  "desc": "A playable Hangman game: seed digit picks a secret word, guess letters, gallows draws above.",
+  "how": "Type a space, a seed digit from 1 to 9, your guessed letters and a space, like \" 9etaoin \", and the font draws the gallows and the word above your guesses, revealing letters you got right and adding a part of the figure for each wrong guess. Six wrong guesses lose and reveal the word in red; complete it first and it turns green. The whole game state rides on an invisible marker glyph that each guess rewrites.",
+  "limits": "Nine built-in secret words, six wrong guesses lose, boundaries needed on both sides; repeated guesses don't count twice.",
+  "sample": " 9etaoin ",
+  "keywords": "hangman game guess word gallows puzzle"
  }
 ]
