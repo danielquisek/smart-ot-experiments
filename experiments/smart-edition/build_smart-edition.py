@@ -91,7 +91,7 @@ def build_smart(base_path, out_path, family):
     composite(f, "space.warn",
               [("space.warnframe", 0, 0), ("space.warnbar", 0, 0)], space_adv)
     layers["space.warn"] = [("space.warnfill", I_PINK),
-                            ("space.warnframe", I_RED),
+                            ("space.warnframe", I_PINK),  # frame only as mono fallback outline
                             ("space.warnbar", I_RED)]
     punct = {}
     for ch in '"-.,;:!?\'()':

@@ -83,7 +83,7 @@ substitution still happens, colour flagging disappears.
 | **PercentBar** | Progress bar under integer percents; overflow past 100% taller and red. | `5% 25% 50% 87% 100% 150%` |
 | **BaseConv** | Hex and binary literals show their decimal value above. | `0xFF 0x10 0b1010 0b1111` |
 | **Checksum** | Scoped demo: known test cards/IBAN validate, altered check digit red. | `4242 4242 4242 4242` |
-| **Dimensions** | Number+unit coloured by physical dimension. | `5 kg + 3 m; 90 min; 36,6 °C; 500 ml` |
+| **Dimensions** | Number+unit coloured by physical dimension. | `5 kg + 3 m; 90 min; 36,6 °C` |
 | **Variables** | Formula variables keep consistent colours; words stay ink. | `x + y = z;  2x + 3y = 10` |
 | **Chart** | Digits render as a linear bar chart. | `0123456789 11235813` |
 | **Spark** | Digit sequences render as a sparkline. | `1357924680 1123581321` |
@@ -102,7 +102,7 @@ substitution still happens, colour flagging disappears.
 | **Redact** | Emails, phones, long digit runs and titled names render as black bars. Visual only. | `Kontakt: jan.novak@example.cz, tel +420 777 123 456` |
 | **Legal** | Defined terms blue, shall/will distinguished, clause numbers marked, word-vs-digit checks (one–ten). | `1.1 „Supplier“ shall deliver five (6) copies.` |
 | **LocQA** | Localisation QA: placeholders blue, unmatched braces red, ALL-CAPS orange. | `Vítejte, {name}! Máte {count} zpráv. ULOŽIT SOUBOR` |
-| **IBAN** | Czech IBANs group in fours, head and bank code blue; no checksum validation. | `CZ6508000000192000145399` |
+| **IBAN** | Czech IBANs group in fours with the country head blue; no checksum validation. | `CZ6508000000192000145399` |
 | **Medical** | Lab values green in range, red out of range (fixed demo ranges). | `Glukóza 4,8 mmol/l, glukóza 7,2 mmol/l, CRP 48 mg/l` |
 | **Chess** | Algebraic notation renders as drawn figurines; castling, captures and checks marked. | `Nf3 d5 2. c4 e6 3. Nc3 Nf6 O-O` |
 | **DateTime** | Valid times get a sun/moon marker, invalid times red, dates blue. | `Schůzka 9:30, film 20:45, chyba 25:70` |
@@ -143,8 +143,8 @@ substitution still happens, colour flagging disappears.
 | Experiment | What it does | Try typing |
 |---|---|---|
 | **Shoes** | EU shoe size (36-48, halves too) shows men's US/UK equivalents above. | `EU 42, EU42.5, EU 45` |
-| **Aspect** | Resolution shows its aspect ratio above: 1920x1080 -> 16:9. | `1920x1080 1024x768 1200x628` |
-| **Paper** | Paper size shows millimetres above: A4 -> 210x297 mm. | `A4 A3 Letter Legal` |
+| **Aspect** | Resolution shows its aspect ratio above: 1920x1080 -> 16:9. | `1920x1080 1024x768` |
+| **Paper** | Paper size shows millimetres above: A4 -> 210x297 mm. | `A4  A3  Letter  Legal` |
 | **Pace** | Pace shows km/h above; heart rate coloured by zone. | `5:30/km 150 bpm 185 bpm` |
 | **Recipe** | US recipe quantities show metric above; bare fractions doubled. | `1 cup 2 tbsp 350°F 3/4` |
 | **Timezone** | Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored. | `Call at 14:00 CET sharp.` |
@@ -163,9 +163,9 @@ substitution still happens, colour flagging disappears.
 | Experiment | What it does | Try typing |
 |---|---|---|
 | **Emphasis** | *word* spans and ALL-CAPS words render extra-bold (wght 800 twins); asterisks dim. | `This is *really* important, NEBOJ se!` |
-| **MagnitudeWeight** | Numbers get bolder by size: thousands wght 600, millions wght 800. | `42  850  12500  12500000  12 500 000` |
+| **MagnitudeWeight** | Numbers get bolder by size: thousands wght 600, millions wght 800. | `42  850  12500  12500000` |
 | **HeadingOptical** | # lines become headings: opsz 32 + wght 700 twins, slightly larger; # dims. | `# Nadpis kapitoly` |
-| **QuoteSlant** | Quoted text slants like italic (shear twins); quote marks dim. | `Řekl „ahoj světe“ a "hello there".` |
+| **QuoteSlant** | Quoted text slants like italic (shear twins); quote marks dim. | `Řekl „ahoj světe“ nahlas.` |
 | **WhisperShout** | Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular. | `ticho prosím POZOR MixedCase klid` |
 | **CodeMono** | `backtick spans` render monospaced (uniform advance, wght 500); backticks dim. | `` Run `npm install` then `x = 42`. `` |
 
@@ -177,11 +177,11 @@ substitution still happens, colour flagging disappears.
 | **QR** | Real scannable QR codes above twelve typed payload words (qr:displaay, qr:wifi...). | `qr:displaay` |
 | **Barcode** | Any EAN-13 renders its real barcode above; check digit green when valid, red when not. | `EAN 5901234123457` |
 | **Calendar** | Mini month grid above a typed year-month, 2026-01 to 2027-12, weekends tinted. | `2026-01` |
-| **FEN** | Chess board drawn above a FEN string or fen: code (8 table positions). | `fen:start fen:fools fen:puzzle` |
+| **FEN** | Chess board drawn above a FEN string or fen: code (8 table positions). | `fen:start` |
 | **ABCMusic** | Typed notes render on a treble staff above the text; rhythm ignored. | `C D E F G A B c` |
-| **Sudoku** | 9-digit rows in grid cells; duplicate digits in the row flag red. | `530070000 112233445` |
+| **Sudoku** | 9-digit rows in grid cells; duplicate digits in the row flag red. | `530070000 / 112233445` |
 | **Wordle** | GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs). | `CRANE/SLATE SPEED/ERASE` |
-| **CSVChart** | label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens. | `Jan,10 Feb,40 Mar,25 Apr,70 May,100 Jun,5` |
+| **CSVChart** | label,number pairs grow columns above the numbers on a fixed 0-100 scale, bucketed by tens. | `Jan,10 Feb,40 Mar,70 May,100` |
 | **WorldMap** | Type a city and a dotted world map appears above it, red dot where the city is. | `Praha, London, New York, Tokyo` |
 | **Timeline** | Years plot on a shared 1900-2030 axis above the text, marker snapped to five years. | `1969 1989 2004 2026` |
 | **Periodic** | Element symbol summons a mini periodic table above it, its cell highlighted. | `H He Fe Cu Au` |

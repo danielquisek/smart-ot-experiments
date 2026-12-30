@@ -171,6 +171,12 @@ def build_fen(base_path, out_path, family):
     set_colr(f, layers, [LIGHT, DARK, INK, WHITE])
     fix_component_flags(f)
     fix_lsbs(f)
+    # board top is Y0 + 8*SQ; raise ascender metrics so engines that
+    # clip to the ascender do not cut the board off (cf. QR/Calendar)
+    top = Y0 + 8 * SQ + 60
+    f["hhea"].ascender = max(f["hhea"].ascender, top)
+    f["OS/2"].sTypoAscender = max(f["OS/2"].sTypoAscender, top)
+    f["OS/2"].usWinAscent = max(f["OS/2"].usWinAscent, top)
     rename(f, family)
     f.save(out_path)
     return out_path

@@ -64,7 +64,7 @@ def build_lint(base_path, out_path, family):
     rect_glyph(f, "space.warnbar", 0, bar_y, space_adv, bar_y + bar_t, space_adv)
     composite(f, "space.warn",
               [("space.warnframe", 0, 0), ("space.warnbar", 0, 0)], space_adv)
-    layers["space.warn"] = [(fill, 1), ("space.warnframe", 0),
+    layers["space.warn"] = [(fill, 1), ("space.warnframe", 1),  # frame pink in COLR, outline only as mono fallback
                             ("space.warnbar", 0)]
 
     fea = ""
