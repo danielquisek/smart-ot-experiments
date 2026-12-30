@@ -98,4 +98,15 @@ class NumericExpansions(unittest.TestCase):
                     self.assertEqual(annotation(tt,f,text+" "),f"{w}×{h} mm",text)
             for text in ("A11 ","C11 ","fooA4 ","A4x "):self.assertIsNone(annotation(tt,f,text),text)
 
+    def test_expanded_annotation_tables(self):
+        for slug,name in (("tempo","Tempo"),("pace","Pace"),("aspect","Aspect")):
+            mod=builder(slug)
+            with Shaper(font(name)) as f,TTFont(font(name)) as tt:
+                for raw,expected,*_ in mod.patterns():
+                    self.assertEqual(annotation(tt,f,raw+" "),expected,(slug,raw))
+                invalid={"Tempo":["19 BPM ","301 BPM ","120.5 BPM "],
+                         "Pace":["1:55/km ","15:05/km ","221 BPM "],
+                         "Aspect":["1234x777 ","1920x10801 ","1920 x1080 "]}[name]
+                for raw in invalid:self.assertIsNone(annotation(tt,f,raw),(slug,raw))
+
 if __name__=="__main__":unittest.main()

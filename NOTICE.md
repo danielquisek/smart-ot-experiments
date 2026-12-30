@@ -8,3 +8,9 @@ scaled to UPM 1000, renamed, and extended with contextual alternates (calt)
 and COLR/CPAL colour layers per experiment.
 
 Code in `src/` and `experiments/` is MIT-licensed (see `LICENSE`).
+
+LanguageID includes a filtered vocabulary derived from AOSP LatinIME input-method
+dictionaries (Apache License 2.0; Copyright (c) 2008, The Android Open Source
+Project; includes Dictionaries © Lexiteria LLC, used by permission). See
+[experiments/language-id/VOCABULARY.md](experiments/language-id/VOCABULARY.md)
+and the upstream [AOSP-NOTICE.txt](experiments/language-id/AOSP-NOTICE.txt).

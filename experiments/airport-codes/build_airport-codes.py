@@ -6,7 +6,7 @@ appear above it (calt + COLR). Text untouched.
   (Prague / Czechia, London / United Kingdom, New York / United
   States, Paris / France, Dubai / UAE, stacked in small type.)
 
-Mechanism: 60 major airport codes are pattern-matched by calt. Each
+Mechanism: Public-domain airport-code snapshot entries are pattern-matched by calt. Each
 code's first letter has a twin glyph carrying the annotation as
 scaled glyph composites (city in blue over country in slate),
 centred over the three-letter code. The annotation shows once the
@@ -18,7 +18,7 @@ first twins any letter that follows a letter or digit, so codes
 glued inside longer words never fire: "XPRG ", "PRGX " and "PRG1 "
 stay plain, as do lowercase "prg " and unknown codes.
 
-Limits: only the 60 codes in the table below, uppercase exact --
+Limits: only the airport codes in the bundled 2026-12-30 snapshot and curated table, uppercase exact --
 lowercase or mixed case never triggers, and there is no way to
 extend the table from the keyboard. End of text annotates too;
 a newline alone is not a boundary. The stacked
@@ -29,11 +29,14 @@ to crowd each other at tight spacing. City/country are the place
 the airport serves, which is not always where it physically sits.
 """
 import os as _os, sys as _sys
+import json
+from pathlib import Path
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, word_guard
 
 # IATA code -> (city, country) the airport serves.
 CODES = {
@@ -99,6 +102,11 @@ CODES = {
     "CAI": ("Cairo", "Egypt"),
 }
 
+# Offline public-domain OurAirports snapshot; curated forms above win.
+_snapshot=json.loads((Path(__file__).parent/"airports-open-data.json").read_text())
+for _code,_labels in _snapshot["airports"].items():
+    CODES.setdefault(_code,tuple(_labels))
+
 BLUE = (0x00, 0x57, 0xB8, 0xFF)     # city line
 SLATE = (0x5B, 0x6B, 0x82, 0xFF)    # country line
 PALETTE = [BLUE, SLATE]
@@ -139,9 +147,10 @@ def build_airport_codes(base_path, out_path, family):
     def scaled_twin(gname, scale):
         key = (gname, scale)
         if key not in small_cache:
-            pen = TTGlyphPen(f.getGlyphSet())
-            f.getGlyphSet()[gname].draw(
-                TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
+            pen = TTGlyphPen(None)
+            rec=DecomposingRecordingPen(f.getGlyphSet())
+            f.getGlyphSet()[gname].draw(rec)
+            rec.replay(TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
             name = f"{gname}.s{round(scale * 100)}"
             add_glyph(f, name, pen.glyph(), round(adv(gname) * scale))
             small_cache[key] = name
@@ -199,8 +208,7 @@ def build_airport_codes(base_path, out_path, family):
         layers[twin] = twin_layers
         variants[code] = twin
 
-    alnum = [glyph_for(f, c) for c in dict.fromkeys(ALNUM_CHARS)]
-    alnum = [g for g in alnum if g]
+    alnum = word_guard(f)
     safe = [f"{glyph_for(f, c)}.safe" for c in capitals]
     boundary = [glyph_for(f, c) for c in " \u00a0.,!?;:)]}\"-–—/”’"]
     boundary = [b for b in boundary if b]
@@ -210,19 +218,18 @@ def build_airport_codes(base_path, out_path, family):
     fea += "lookup acProtect {\n" + "".join(
         f"  sub [@acAlnum @acSafe] {glyph_for(f, c)}' "
         f"by {glyph_for(f, c)}.safe;\n" for c in capitals) + "} acProtect;\n"
-    fea += "lookup acAnnotate {\n"
-    for code in sorted(variants):
-        rest = " ".join(f"{glyph_for(f, ch)}.safe" for ch in code[1:])
-        fea += (f"  sub {glyph_for(f, code[0])}' {rest} @acBnd "
-                f"by {variants[code]};\n")
-    for code in sorted(variants):
-        rest = " ".join(f"{glyph_for(f, ch)}.safe" for ch in code[1:])
-        fea += (f"  ignore sub {glyph_for(f, code[0])}' {rest} "
-                "[@acAlnum @acSafe];\n")
-        fea += (f"  sub {glyph_for(f, code[0])}' {rest} "
-                f"by {variants[code]};\n")
-    fea += "} acAnnotate;\n"
-    fea += "feature calt {\n  lookup acProtect;\n  lookup acAnnotate;\n} calt;\n"
+    lookups=[]
+    codes=sorted(variants)
+    for start in range(0,len(codes),80):
+        lname=f"acAnnotate{start//80}"
+        lookups.append(lname)
+        fea+=f"lookup {lname} useExtension {{\n"
+        for code in codes[start:start+80]:
+            rest=" ".join(f"{glyph_for(f,ch)}.safe" for ch in code[1:])
+            fea+=f"  ignore sub {glyph_for(f,code[0])}' {rest} [@acAlnum @acSafe];\n"
+            fea+=f"  sub {glyph_for(f,code[0])}' {rest} by {variants[code]};\n"
+        fea+=f"}} {lname};\n"
+    fea+="feature calt {\n  lookup acProtect;\n"+"".join(f"  lookup {n};\n" for n in lookups)+"} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, PALETTE)
     fix_component_flags(f)

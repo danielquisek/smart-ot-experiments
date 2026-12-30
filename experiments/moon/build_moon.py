@@ -1,53 +1,30 @@
 #!/usr/bin/env python3
-"""SmartOT Moon: moon-phase glyph above phase dates, 2026-2027.
+"""SmartOT Moon: actual primary phase dates in UTC, 2020–2035.
 
-Typing an ISO date that falls on a new / first-quarter / full /
-last-quarter moon (e.g. 2026-01-03) shows a drawn moon disc centred
-above the date (COLR): full = amber disc, new = pale disc in an ink
-ring, first quarter = right half amber, last quarter = left half amber
-(northern-hemisphere view). The date itself stays foreground ink.
-Appears once a word boundary (space/punctuation) follows the date.
-Text layer untouched.
-
-Dates are APPROXIMATE: generated from a known new moon (2026-01-18)
-plus multiples of a quarter synodic month (29.53059 / 4 days), rounded
-to the nearest day, so a phase date may be off by a day versus an
-almanac, and the calendar day depends on timezone anyway.
-
-Limits: fixed 2026-2027 table (99 phase dates: 25 new, 25 full,
-24 first-quarter, 25 last-quarter); only exact ISO yyyy-mm-dd dates
-match, only on the phase day itself (the day before/after shows
-nothing); no phase name is printed, just the disc.
+Type a standalone ISO date for a new, first-quarter, full or last-quarter
+moon, followed by punctuation/space. A disc illustrates the phase in a
+northern-hemisphere view. Dates come from the bundled US Naval Observatory
+UTC almanac snapshot, not an approximate mean lunation. Local calendar dates
+can differ near midnight. Only the exact primary phase day is annotated.
 """
 import math
 import os as _os, sys as _sys
-from datetime import datetime, timedelta
+import json
+from pathlib import Path
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, word_guard
 
 AMBER = (0xF2, 0xA9, 0x00, 0xFF)
 INK = (0x1B, 0x1B, 0x2F, 0xFF)
 PALE = (0xE3, 0xE8, 0xF2, 0xFF)
 R = 145            # moon disc radius
 CY = 915           # disc centre height
-EPOCH = datetime(2026, 1, 18, 12)   # known new moon (approx)
-SYNODIC = 29.53059
-PHASES = ("new", "first", "full", "last")
-
-
 def phase_dates():
-    """[(iso_date, phase)] for 2026-2027, quarter-lunation steps."""
-    out, seen = [], set()
-    for k in range(-4, 112):
-        d = EPOCH + timedelta(days=k * SYNODIC / 4)
-        if datetime(2026, 1, 1) <= d < datetime(2028, 1, 1):
-            iso = d.date().isoformat()
-            if iso not in seen:
-                seen.add(iso)
-                out.append((iso, PHASES[k % 4]))
-    return out
+    """Primary phase dates from the frozen USNO UTC calendar."""
+    data=json.loads((Path(__file__).parent/"moon-phases-usno.json").read_text())
+    return [(date,phase) for date,phase,time in data["phases"]]
 
 
 def _circle(pen, r, reverse=False):
@@ -89,6 +66,7 @@ def half_glyph(f, name, side):
 
 def build_moon(base_path, out_path, family):
     f = load(base_path)
+    original_order=set(f.getGlyphOrder())
     disc = disc_glyph(f, "moon.disc")
     ring = ring_glyph(f, "moon.ring")
     half_r = half_glyph(f, "moon.halfR", +1)
@@ -121,9 +99,8 @@ def build_moon(base_path, out_path, family):
         variants[iso] = (glyphs, name)
     spaces = [g for g in (glyph_for(f, " "), glyph_for(f, " ")) if g]
     boundary = spaces + [g for g in (glyph_for(f, c) for c in
-                         ".,!?;:)]}\"-–/”’") if g]
-    guard = [glyph_for(f, c) for c in
-             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+                         ".,!?;:)]}\"–/”’") if g]
+    guard = word_guard(f) + [glyph_for(f,"-")]
     fea = f"@bnd = [{' '.join(boundary)}];\n"
     fea += f"@guard = [{' '.join(sorted({g for g in guard if g}))}];\n"
     items = list(variants.items())
@@ -143,14 +120,16 @@ def build_moon(base_path, out_path, family):
         + "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, [AMBER, INK, PALE])
+    for name in set(f.getGlyphOrder())-original_order:
+        g=f["glyf"][name];g.recalcBounds(f["glyf"]);adv,_=f["hmtx"][name];f["hmtx"][name]=(adv,getattr(g,"xMin",0))
     rename(f, family)
     f.save(out_path)
     return out_path
 
 
-# full, new, first quarter, last quarter (approx dates, see docstring)
+# full, new, first quarter, last quarter (official UTC dates)
 LINES = ["Full 2026-01-03, new 2026-01-18,",
-         "first 2026-01-25, last 2026-01-11.",
+         "first 2026-01-26, last 2026-01-10.",
          "Full 2026-12-24, new 2026-12-09,",
          "ordinary 2026-01-05 stays plain."]
 

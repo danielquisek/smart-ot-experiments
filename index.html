@@ -275,7 +275,7 @@ body.detail .tech-chips{display:none}
 <label><input type="radio" name="modeSwitchValue" value="1" checked> Construction</label>
 <label><input type="radio" name="modeSwitchValue" value="2"> Metrics</label>
 </fieldset>
-<div class="plot-download" id="dataPlotDownload" hidden><a href="fonts-ttf/SmartOT-DataPlot.ttf?v=20261230k" download>Download TTF</a></div>
+<div class="plot-download" id="dataPlotDownload" hidden><a href="fonts-ttf/SmartOT-DataPlot.ttf?v=20261230l" download>Download TTF</a></div>
 
 <div class="more-row"><button class="more-btn" data-more="howBox" id="howBtn" type="button"><i data-lucide="circle-help"></i> How it works</button><button class="more-btn" data-more="limitsBox" id="limitsBtn" type="button"><i data-lucide="alert-triangle"></i> Limitations</button><button class="more-btn" data-more="paletteBox" type="button"><i data-lucide="palette"></i> Palette</button><button class="more-btn" data-more="proofBox" type="button"><i data-lucide="image"></i> Proof</button><button class="more-btn" data-more="codeBox" type="button"><i data-lucide="code-2"></i> Code</button><button class="more-btn" id="shareBtn" type="button"><i data-lucide="share-2"></i> Share</button></div>
 <details id="paletteBox" class="more-panel">
@@ -1373,10 +1373,10 @@ const EXPERIMENTS = [
   "name": "Moon",
   "group": "Time & place",
   "tech": "Annotation",
-  "desc": "2026-2027 full/new/quarter moon dates show a phase disc above the date (approx dates).",
-  "how": "1. Type a 2026 or 2027 date when the moon is full, new or at a quarter, then a space.\n2. A small phase disc appears above the date.\n3. The 99 exact phase dates are built into the font as a table, each disc pre-drawn.\n4. Neighbouring days show nothing, and the dates are approximate.",
-  "limits": "Only 99 exact phase dates in 2026–2027, phase day only; neighbouring days show nothing.",
-  "sample": "2026-01-03, 2026-01-18,\n2026-01-25 ",
+  "desc": "Official primary lunar phases for 2020–2035 (UTC dates), illustrated above each phase day.",
+  "how": "Type the exact ISO date of a primary lunar phase and a trailing space or punctuation. A new, first-quarter, full or last-quarter moon disc appears above it. Dates use the bundled US Naval Observatory UTC calendar, not a mean-lunation approximation.",
+  "limits": "792 official UTC phase dates in 2020–2035. Only exact phase-day ISO dates after a trailing boundary; neighboring days stay plain. Local dates can differ around midnight. Northern-hemisphere disc orientation.",
+  "sample": "2026-01-03, 2026-01-18, 2026-01-26 ",
   "keywords": "moon phase full new quarter calendar date",
   "technologies": [
    "Contextual (calt)",
@@ -1406,8 +1406,8 @@ const EXPERIMENTS = [
   "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Resolution shows its aspect ratio above: 1920x1080 -> 16:9.",
-  "how": "1. Type a resolution like 1920x1080, then a space.\n2. Its aspect ratio, 16:9, appears above it.\n3. Thirty-seven named resolutions plus exact multiples of 13 ratios are precomputed.\n4. Other sizes, spaces around the x, or a capital X show nothing.",
-  "limits": "Only 37 named resolutions plus exact multiples of 13 ratios; other sizes, spaces around x and capital X show nothing.",
+  "how": "Type a named resolution or a covered exact multiple, such as 1920 × 1080. Its aspect ratio appears above. Lowercase x, capital X and × work with or without a surrounding pair of ordinary spaces. Approximate named resolutions carry ≈.",
+  "limits": "Named resolutions and bounded common scale factors for 15 ratios only; arbitrary sizes are not calculated. Accepts x, X or × with no spaces or one space on both sides, plus following boundary.",
   "sample": "1920x1080 1024x768 ",
   "keywords": "resolution screen ratio 16:9 video image",
   "technologies": [
@@ -1438,8 +1438,8 @@ const EXPERIMENTS = [
   "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Pace shows km/h above; heart rate coloured by zone.",
-  "how": "1. Type a running pace like 5:30/km, and your speed in km/h appears above it.\n2. Type a heart rate like 150 bpm, and it colours by training zone.\n3. Paces from 3:30 to 7:00 per kilometre in 30-second steps are precomputed.\n4. Heart rates from 80 to 200 use fixed zones, and anything outside those ranges stays plain.",
-  "limits": "Only paces 3:30–7:00 per km in 30-second steps and heart rates 80–200 bpm in fixed zones.",
+  "how": "Type a running pace from 2:00 to 15:00 per kilometre in five-second increments, and the speed in km/h appears. Type a heart rate from 50 to 220 bpm to see a fixed illustrative zone.",
+  "limits": "Pace 2:00–15:00/km, five-second increments, optional space before /km or min/km grammar. Integer 50–220 bpm/BPM fixed demo zones—not personal medical or training guidance; a trailing boundary is needed.",
   "sample": "5:30/km 150 bpm 185 bpm ",
   "keywords": "running pace speed heart rate bpm zones training",
   "technologies": [
@@ -1454,8 +1454,8 @@ const EXPERIMENTS = [
   "group": "Numbers & conversions",
   "tech": "Annotation",
   "desc": "Tempo shows milliseconds per beat and per eighth note above: 120 BPM shows 500 ms · 250.",
-  "how": "1. Type a tempo like 120 BPM, then a space or punctuation.\n2. The milliseconds per beat and per eighth note appear above it: 500 ms and 250 for 120.\n3. Every integer tempo from 40 to 208 is precomputed, rounded to the nearest millisecond.\n4. Lowercase bpm works too, and 120bpm without a space also triggers.",
-  "limits": "Only 40–208 BPM, every integer, as “120 BPM” or “120bpm” (lowercase bpm too), once a following space or punctuation is typed; milliseconds are rounded to the nearest whole ms.",
+  "how": "Type an integer tempo from 20 to 300 BPM followed by a space or punctuation. Milliseconds per beat and per eighth note appear above, rounded to the nearest millisecond. Lowercase bpm and glued forms work too.",
+  "limits": "Integer 20–300 BPM, spaced or glued upper/lowercase unit, following boundary required. Decimal tempos and other forms stay literal.",
   "sample": "72 BPM 120 BPM 174 BPM ",
   "keywords": "music tempo bpm milliseconds delay metronome beat eighth",
   "technologies": [
@@ -1921,10 +1921,10 @@ const EXPERIMENTS = [
   "name": "Calendar",
   "group": "Time & place",
   "tech": "Annotation",
-  "desc": "Mini month grid above a typed year-month, 2026-01 to 2027-12, weekends tinted.",
-  "how": "1. Type a year and month like 2026-01, then a space.\n2. A mini month grid appears above it, with weekends tinted.\n3. The 24 months from January 2026 to December 2027 are pre-drawn in the font.\n4. There is no today highlight, holidays or week numbers.",
-  "limits": "Only exact YYYY-MM for the 24 months, after a trailing boundary; no today highlight, holidays or week numbers.",
-  "sample": "2026-01 ",
+  "desc": "Mini month grid above a typed year-month, 2020–2035, with weekends tinted.",
+  "how": "1. Type a year and month like 2026-01, then a space.\n2. A mini month grid appears above it, with weekends tinted.\n3. The 192 months from January 2020 to December 2035 are pre-drawn in the font.\n4. There is no today highlight, holidays or week numbers.",
+  "limits": "Only exact YYYY-MM for the 192 months from 2020-01 to 2035-12, after a trailing boundary; no today highlight, holidays or week numbers.",
+  "sample": "2026-01 \n2028-02 \n2035-12 ",
   "keywords": "calendar month grid weekends dates",
   "technologies": [
    "Contextual (calt)",
@@ -2066,10 +2066,10 @@ const EXPERIMENTS = [
   "name": "Timeline",
   "group": "Time & place",
   "tech": "Annotation",
-  "desc": "Years plot on a shared 1900-2030 axis above the text, marker snapped to five years.",
-  "how": "1. Type years like 1969, 1989 and 2026.\n2. Each plots a marker on a shared 1900–2030 axis above the text, so the gaps between events show.\n3. Any standalone number in that range reads as a year.\n4. Markers snap to the nearest five years, so one can sit up to two years from its true spot.",
-  "limits": "Any standalone number in 1900–2030 plots as a year, snapped to 5 years so up to 2 years off.",
-  "sample": "1969 1989 2004 2026 ",
+  "desc": "Years plot on a shared 1900–2050 axis above the text, with an exact marker for every year.",
+  "how": "Type any standalone year from 1900 to 2050 followed by punctuation or a space. Its position on a shared axis appears above the year. Each year has its own marker, so nearby years no longer snap to the same five-year bucket; the text stays untouched.",
+  "limits": "Standalone numbers in 1900–2050 are treated as years; exact yearly markers, trailing boundary required, no BCE or circa handling.",
+  "sample": "1969 1970 2004 2050 ",
   "keywords": "timeline year history axis dates",
   "technologies": [
    "Contextual (calt)",
@@ -2836,8 +2836,8 @@ const EXPERIMENTS = [
   "group": "Reading & languages",
   "tech": "Annotation",
   "desc": "Which language is this sentence? A flag chip — EN, CZ, DE, FR or ES — appears above the first characteristic word.",
-  "how": "1. Type a sentence in English, Czech, German, French or Spanish.\n2. Once a characteristic word has been typed and finished, a flag chip with the language code appears above that word and the word itself is coloured.\n3. About 35 telltale words per language do the judging, and the first characteristic word wins.\n4. A full stop, question or exclamation mark resets the font, so the next sentence is judged afresh.",
-  "limits": "A sentence with no listed word gets no label, however long it is, and the first evidence word decides even if the rest disagrees, so a foreign name or quotation early in the sentence can mislabel it; only the five languages and their 40–45 listed words each are recognised, ALL-CAPS words do not trigger, a characteristic word at the very end of a text gets no label until a boundary follows, and the chip reaches about 1.51 em above the trigger word; the EN chip flies the cross of St George, not the Union Jack.",
+  "how": "1. Type a sentence in English, Czech, German, French or Spanish.\n2. A flag chip marks the first recognised whole word when a space or accepted punctuation follows.\n3. 40,000 discriminative spellings (8,000 per language) are ranked and screened for shared words; lowercase and title case retain their exact accents.\n4. A full stop, question mark or exclamation mark resets the font for the next sentence.",
+  "limits": "Only listed exact spellings in five languages count; shared forms are conservatively excluded except a small set of reviewed greetings. The first evidence word decides even if later words disagree; names, quotations and loanwords can still mislabel. ALL CAPS and unfinished words do not trigger. Requires one shaping run and about 1.51 em of room above the trigger; the EN chip flies the cross of St George.",
   "sample": "The people have a house and the morning is very good.\nDěkuji, dnes jsem velmi rád a zítra půjdeme do školy.\nIch bin heute sehr glücklich und morgen gehen wir.\nBonjour, merci beaucoup, nous allons à la maison demain.\nHola, muchas gracias, hoy es un día muy bueno.",
   "keywords": "language identification flag english czech german french spanish",
   "technologies": [
@@ -2884,10 +2884,10 @@ const EXPERIMENTS = [
   "name": "AirportCodes",
   "group": "Time & place",
   "tech": "Annotation",
-  "desc": "Type an IATA code and its city and country appear above it (60 codes).",
-  "how": "1. Type an uppercase airport code like PRG, LHR or JFK, then a space.\n2. The city and country it serves appear in small type above it, city over country.\n3. Sixty major codes are built in, and a hyphen counts as a boundary, so PRG-LHR annotates both ends.\n4. Lowercase and unknown codes stay plain.",
-  "limits": "Only 60 listed codes, uppercase exact; end of text annotates too, and a hyphen counts as a boundary so PRG-LHR annotates both ends; long city names crowd neighbouring codes.",
-  "sample": "PRG LHR JFK ",
+  "desc": "1,154 airport codes from a public-domain 2026-12-30 snapshot draw the served city and country.",
+  "how": "Type an uppercase three-letter airport code such as PRG, BRQ, OSR, AUH or YYC. Its served municipality and country appear above it. The bundled offline table includes scheduled-service large airports plus selected European regional airports and the original curated records, sourced from OurAirports public-domain data.",
+  "limits": "1,154 listed IATA codes, uppercase exact, from the frozen 2026-12-30 OurAirports snapshot and original curated records. Not a live schedule or authoritative aviation reference. End-of-run works; a hyphen is a boundary. Long annotations can crowd adjacent codes.",
+  "sample": "PRG BRQ OSR AUH YYC",
   "keywords": "airport iata code city country travel flight",
   "technologies": [
    "Contextual (calt)",
@@ -2916,10 +2916,10 @@ const EXPERIMENTS = [
   "name": "Compass",
   "group": "Time & place",
   "tech": "Annotation",
-  "desc": "Type a bearing or a wind and a compass rose appears above it, needle pointing that way.",
-  "how": "1. Type a bearing like 45° or a wind like SW, then a space.\n2. A compass rose appears above it, the red needle pointing along that bearing and a red triangle marking north.\n3. Every multiple of 15 degrees and all 16 winds are built in, each needle pre-drawn.\n4. Other angles show nothing.",
-  "limits": "Only 15-degree bearings with a degree sign (under 100 also zero-padded: 045°) and the 16 capitalised winds; end of text works, decimals like 45.0° stay plain, and a lone N, E, S or W also gets a rose.",
-  "sample": "45° SW 135° NE ",
+  "desc": "Every integer bearing 0–359° and 16 named compass winds draw a compass rose, needle pointing that way.",
+  "how": "Type any integer bearing with a degree sign (7°, 073°, 359°) or one of the sixteen uppercase compass winds. A precisely rotated needle appears above it. The complete token is matched to its pre-drawn direction; the original bearing text stays untouched.",
+  "limits": "Integer bearings 0–359°, including padded 00–099 forms, and the 16 uppercase winds. Decimals and 360° stay plain. End of text works; a lone N, E, S or W also gets a rose.",
+  "sample": "7° 073° 359° NNE SW",
   "keywords": "compass bearing direction north needle rose wind navigation",
   "technologies": [
    "Contextual (calt)",
@@ -3039,7 +3039,7 @@ let paletteState = null; // {bytes, original:[hex], current:[hex], records:[offs
 /* Keep the specimen, browser warning and palette download on the same
    font variant. Support for SVG glyphs does not imply support for animation.
    iOS WebKit can claim SVG support while drawing blank glyphs. */
-const FONT_V = "20261230k";
+const FONT_V = "20261230l";
 const supports = query => typeof CSS !== "undefined" && CSS.supports(query);
 const caps = {
   colrv1: supports("font-tech(color-COLRv1)"),

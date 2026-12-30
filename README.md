@@ -213,15 +213,15 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | Experiment | What it does | Try typing |
 |---|---|---|
 | **DateTime** | Valid times get a sun/moon marker, invalid times red, dates blue. | `Schůzka 9:30, film 20:45, chyba 25:70` |
-| **Moon** | 2026-2027 full/new/quarter moon dates show a phase disc above the date (approx dates). | `2026-01-03, 2026-01-18, 2026-01-25` |
+| **Moon** | 792 official primary lunar-phase UTC dates from USNO, 2020–2035, draw the phase disc. | `2026-01-03, 2026-01-18, 2026-01-26` |
 | **Timezone** | Whole-hour CET/UTC times show EST/PST/JST above. Standard time only - daylight saving ignored. | `Call at 14:00 CET sharp.` |
 | **Expiry** | Expiry dates colour by distance from 30 Dec 2026 (the baked reference date): past red, within 30 days amber, later green. Rebuild with `--reference YYYY-MM-DD` on the Expiry builder to move the reference. | `Best before 12.11.2026, 15.1.2027, 2027-06-20.` |
-| **Calendar** | Mini month grid above a typed year-month, 2026-01 to 2027-12, weekends tinted. | `2026-01` |
+| **Calendar** | Mini month grid above exact year-month, 2020–2035 (192 months); weekends tinted. | `2026-01` |
 | **WorldMap** | Type a city and a dotted world map appears above it, red dot where the city is. | `Praha, London, New York, Tokyo` |
-| **Timeline** | Years plot on a shared 1900-2030 axis above the text, marker snapped to five years. | `1969 1989 2004 2026` |
-| **AirportCodes** | Type an IATA code and its city and country appear above it (60 codes). | `PRG LHR JFK` |
+| **Timeline** | Years plot on the same 1900–2050 axis with exact yearly markers. | `1969 1989 2004 2026` |
+| **AirportCodes** | 1,154 listed IATA airport codes show served municipality/country (OurAirports public-domain 2026-12-30 snapshot plus curated forms). | `PRG LHR JFK` |
 | **Distance** | Type Prague-Berlin and the distance and bearing appear above it (20 European cities, all pairs). | `Prague-Berlin / Paris-London` |
-| **Compass** | Type a bearing or a wind and a compass rose appears above it, needle pointing that way. | `45° SW 135° NE` |
+| **Compass** | Every integer bearing 0–359° or one of 16 uppercase winds draws a compass rose. | `45° SW 135° NE` |
 | **Timetable** | Two half-hour appointments on an 08:00–18:00 timeline; conflicting blocks hatch. | `day[08:00-10:30,09:30-11:00]` |
 
 ### Science & reference
@@ -261,7 +261,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Homophones** | Confusable words coloured by set with a meaning hint above: their/there/they're, its/it's, to/too/two. | `Their house is over there; they're home.` |
 | **Pinyin** | Mandarin vowels coloured by tone: 1 blue, 2 green, 3 orange, 4 red, neutral grey. | `mā má mǎ mà ma — Nǐ hǎo!` |
 | **Phrasebook** | 119 known English travel phrases get a Czech gloss above every word, interlinear-style. | `where is the station.` |
-| **LanguageID** | Which language is this sentence? A flag chip — EN, CZ, DE, FR or ES — appears above the first characteristic word. | `Bonjour, merci beaucoup. Děkuji, dnes jsem velmi rád.` |
+| **LanguageID** | A flag chip — EN, CZ, DE, FR or ES — marks the first characteristic word from a 40,000-spelling discriminative vocabulary. | `Bonjour, merci beaucoup. Děkuji, dnes jsem velmi rád.` |
 
 ## Building
 

@@ -2,28 +2,24 @@
 """SmartOT Timeline: years plot themselves on an axis above the text
 (calt + COLR). Text layer untouched.
 
-  1969 1989 2004 2026   ->   each year gets the same 1900-2030 axis
+  1969 1989 2004 2026   ->   each year gets the same 1900-2050 axis
                              above it, red marker where the year falls
 
 Every axis is identical -- fixed width, decade ticks (taller at 1900,
-1950, 2000, 2030), "1900" and "2030" labelled at the ends -- so
+1950, 2000, 2050), "1900" and "2050" labelled at the ends -- so
 markers in a list of years are directly comparable: 1969 sits just
-past the middle, 2026 near the right end. The marker position is
-snapped to the nearest five years (1969 -> 1970, 2004 -> 2005), so
-neighbouring years share a marker spot; the scale is linear in years
-across the full 1900-2030 span.
+past the middle, 2026 near the right end. The marker is positioned at its exact year across the full 1900-2050 span.
 
-Trigger: a standalone four-digit year 1900-2030 followed by a
+Trigger: a standalone four-digit year 1900-2050 followed by a
 boundary (space, semicolon, bracket, ! ? : / -, or ". " / ", " so
 decimals like 2026.5 never trigger). The axis appears once that
 boundary is typed. A year inside a date still counts ("2026-12-30"
 plots 2026), and a range plots both ends ("1969-1989").
 
-Limits: 1900-2030 only -- 1899, 2031 and earlier/later years draw
+Limits: 1900-2050 only -- 1899, 2051 and earlier/later years draw
 nothing, and there is no BCE or circa handling. Any standalone
 number in range is treated as a year, including quantities and IDs
-("room 2026 " plots too). Five-year snapping means the marker is
-approximate by up to two years. The axis sits above the cap height:
+("room 2026 " plots too). Each year has its own marker. The axis sits above the cap height:
 use a generous line-height (about 1.5) or axes will crowd the line
 above.
 """
@@ -33,14 +29,14 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from smartot_helpers import (load, glyph_for, add_glyph, composite,
-                             set_colr, rename)
+                             set_colr, rename, word_guard)
 
 SLATE = (0x5B, 0x6B, 0x82, 0xFF)     # axis and ticks
 BLUE = (0x00, 0x57, 0xB8, 0xFF)      # end labels
 RED = (0xD9, 0x2B, 0x2B, 0xFF)       # year marker
 PALETTE = [SLATE, BLUE, RED]
 
-YEAR_MIN, YEAR_MAX = 1900, 2030
+YEAR_MIN, YEAR_MAX = 1900, 2050
 AXIS_W = 1950
 AXIS_Y = 850                 # axis line height above the baseline
 AXIS_DX = 230                # axis offset from the year's first digit
@@ -57,8 +53,8 @@ def x_of(year):
 
 
 def bucket_of(year):
-    """Snap to the nearest five years, clamped to the axis ends."""
-    return min(YEAR_MAX, YEAR_MIN + round((year - YEAR_MIN) / 5) * 5)
+    """Each supported year has its own exact axis marker."""
+    return year
 
 
 def axis_glyph(f):
@@ -72,7 +68,7 @@ def axis_glyph(f):
     rect(0, -5, AXIS_W, 5)
     for year in range(YEAR_MIN, YEAR_MAX + 1, 10):
         x = round(x_of(year))
-        major = year in (1900, 1950, 2000, 2030)
+        major = year in (1900, 1950, 2000, 2050)
         rect(x - 4, -24 if major else -15, x + 4, 40 if major else 26)
     return add_glyph(f, "timeline.axis", pen.glyph(), 0)
 
@@ -133,7 +129,7 @@ def build_timeline(base_path, out_path, family):
     label_l, _ = label_glyph(f, str(YEAR_MIN))
     label_r, label_r_w = label_glyph(f, str(YEAR_MAX))
     markers = {b: marker_glyph(f, b)
-               for b in range(YEAR_MIN, YEAR_MAX + 1, 5)}
+               for b in range(YEAR_MIN, YEAR_MAX + 1)}
 
     # protect twins: a digit preceded by a letter/digit is not a
     # year start ("12026", "abc2026" never trigger)
@@ -145,7 +141,7 @@ def build_timeline(base_path, out_path, family):
     twins = {}
     for first_digit in (1, 2):
         for bucket in markers:
-            # all combos: 1998/1999 snap to the 2000 bucket
+            # each year gets its own marker
             first = digits[first_digit]
             tag = f"tl{first_digit}_{bucket}"
             axis_at = composite(f, f"{axis}.at{tag}",
@@ -158,13 +154,12 @@ def build_timeline(base_path, out_path, family):
             mk_at = composite(f, f"{markers[bucket]}.at{tag}",
                               [(markers[bucket], AXIS_DX, AXIS_Y)], 0)
             twin = f"{first}.{tag}"
-            composite(f, twin, [(first, 0, 0)], adv(first))
+            composite(f, twin, [(first,0,0),(axis_at,0,0),(ll_at,0,0),(lr_at,0,0),(mk_at,0,0)], adv(first))
             layers[twin] = [(first, 0xFFFF), (axis_at, 0), (ll_at, 1),
                             (lr_at, 1), (mk_at, 2)]
             twins[(first_digit, bucket)] = twin
 
-    alnum = [glyph_for(f, c) for c in dict.fromkeys(ALNUM_CHARS)]
-    alnum = [g for g in alnum if g]
+    alnum = word_guard(f)
     boundary = [glyph_for(f, c) for c in " \u00a0;)]}!?:/-–"]
     boundary = [b for b in boundary if b]
     period, comma = glyph_for(f, "."), glyph_for(f, ",")

@@ -1,20 +1,8 @@
 #!/usr/bin/env python3
-"""SmartOT Aspect: a screen/image resolution shows its aspect ratio
-above, e.g. 1920x1080 -> 16:9, 1024x768 -> 4:3, 1080x1080 -> 1:1,
-1200x628 -> \u22481.91:1. Pattern table, calt only, text untouched.
+"""SmartOT aspect: Type a named resolution or a covered exact multiple, such as 1920 × 1080. Its aspect ratio appears above. Lowercase x, capital X and × work with or without a surrounding pair of ordinary spaces. Approximate named resolutions carry ≈.
 
-Table (enumerated, a font cannot divide):
-  named resolutions (both 1920x1080 and 1920\u00d71080 spellings): common
-    16:9 / 16:10 / 4:3 / 3:2 / 5:4 / 1:1 / 4:5 / 9:16 sizes plus
-    ultrawide and social-card sizes; near-miss sizes (1366x768,
-    1200x628, 3440x1440) are annotated with \u2248, not a fake exact ratio.
-  generic WxH: exact multiples of 16:9, 9:16, 4:3, 3:4, 3:2, 2:3,
-    16:10, 10:16, 1:1, 4:5, 5:4, 2:1 and 1:2 at common scale factors
-    (320x180, 800x450, 640x480, ...), "x" spelling only.
-Limits: any other WxH (1234x777, 1920x1079), spaces around the x
-(1920 x 1080) and capital X show nothing; the ratio appears once a
-following space/punctuation boundary is typed, so a resolution at the
-very end of a text run needs a trailing space to pop in.
+Limits: Named resolutions and bounded common scale factors for 15 ratios only; arbitrary sizes are not calculated. Accepts x, X or × with no spaces or one space on both sides, plus following boundary.
+Text layer untouched.
 """
 # --- above-word annotation engine (pattern table + calt, text untouched) ---
 # Adapted from experiments/prefix/build_prefix.py, extended for word-like
@@ -38,6 +26,7 @@ very end of a text run needs a trailing space to pop in.
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from smartot_numeric_geometry import fix_annotation_lsbs
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
@@ -141,24 +130,30 @@ def build_font(base_path, out_path, family, patterns, palette):
     for src, (spec, ann_idx, base_idx) in items:
         by_len.setdefault(len(src), []).append(src)
     for length in sorted(by_len, reverse=True):
-        fea += f"  lookup Annotate{length} {{\n"
-        for src in by_len[length]:
-            name, seq, _ = variants[src]
-            rest = " ".join(seq[1:])
-            fea += f"    sub {seq[0]}' {rest} {bclass} by {name};\n"
-        fea += f"  }} Annotate{length};\n"
-        fea += f"  lookup Claim{length} {{\n"
-        for src in by_len[length]:
-            name, seq, base_idx = variants[src]
-            done = [name]
-            for g in seq[1:]:
-                tname = claim_twin[(g, base_idx)]
-                fea += f"    sub {' '.join(done)} {g}' by {tname};\n"
-                done.append(tname)
-        fea += f"  }} Claim{length};\n"
+        values=by_len[length]
+        for offset in range(0,len(values),70):
+            batch=values[offset:offset+70]
+            lookup=f"Annotate{length}_{offset}"
+            fea += f"  lookup {lookup} {{\n"
+            for src in batch:
+                name, seq, _ = variants[src]
+                rest = " ".join(seq[1:])
+                fea += f"    sub {seq[0]}' {rest} {bclass} by {name};\n"
+            fea += f"  }} {lookup};\n"
+            lookup=f"Claim{length}_{offset}"
+            fea += f"  lookup {lookup} {{\n"
+            for src in batch:
+                name, seq, base_idx = variants[src]
+                done = [name]
+                for g in seq[1:]:
+                    tname = claim_twin[(g, base_idx)]
+                    fea += f"    sub {' '.join(done)} {g}' by {tname};\n"
+                    done.append(tname)
+            fea += f"  }} {lookup};\n"
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, palette)
+    fix_annotation_lsbs(f)
     rename(f, family)
     f.save(out_path)
     print(out_path, "patterns:", len(items))
@@ -188,18 +183,18 @@ NAMED = {
 }
 
 def patterns():
-    out = []
-    for src, ratio in NAMED.items():
-        out.append((src, ratio, 0, None))
-        out.append((src.replace("x", "\u00d7"), ratio, 0, None))
-    # generic exact multiples of common ratios, small scale factors
-    for a, b in [(16, 9), (9, 16), (4, 3), (3, 4), (3, 2), (2, 3),
-                 (16, 10), (10, 16), (1, 1), (4, 5), (5, 4),
-                 (2, 1), (1, 2)]:
-        for k in (10, 20, 25, 40, 50, 60, 80, 100, 120, 160, 200, 240):
-            w, h = a * k, b * k
+    ratios = dict(NAMED)
+    for a,b in [(16,9),(9,16),(4,3),(3,4),(3,2),(2,3),(16,10),(10,16),
+                (1,1),(4,5),(5,4),(2,1),(1,2),(21,9),(9,21)]:
+        for k in (10,20,25,40,50,60,80,100,120,160,200,240,300,320,400,480):
+            w,h=a*k,b*k
             if 100 <= w <= 8000 and 100 <= h <= 8000:
-                out.append((f"{w}x{h}", f"{a}:{b}", 0, None))
+                ratios.setdefault(f"{w}x{h}",f"{a}:{b}")
+    out=[]
+    for src,ratio in ratios.items():
+        w,h=src.split("x")
+        for sep in ("x","X","×"," x "," X "," × "):
+            out.append((w+sep+h,ratio,0,None))
     return out
 
 

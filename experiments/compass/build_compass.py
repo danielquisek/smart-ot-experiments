@@ -5,17 +5,16 @@ untouched.
 
   45°   SW   135°   NE   NNE   270°   ...
 
-Scope: every bearing that is a multiple of 15 degrees, written with
-a degree sign -- 0°, 15°, 30°, ..., 345° (the ones under 100 also
+Scope: every integer bearing from 0 to 359 degrees, written with
+a degree sign -- 0°, 1°, 2°, ..., 359° (the ones under 100 also
 work zero-padded to three figures: 000°, 045°, 090°) -- and the 16
 compass winds in capitals: N NNE NE ENE E ESE SE SSE S SSW SW WSW
 W WNW NW NNW. The token must not be glued to a letter or digit on
 either side; end of text is fine, so the rose appears as soon as
-the token is complete. "x45°", "45°x", "360°", "7°", a decimal
+the token is complete. "x45°", "45°x", "360°", a decimal
 like "45.0°" and lowercase "ne" never trigger. The needle is baked
-artwork, one rotated polygon pair per direction (32 directions:
-the 24 fifteen-degree bearings plus the 8 odd winds at 22.5-degree
-offsets); the red half points along the bearing, the dark half is
+artwork, one rotated polygon pair per direction (368 directions:
+the 360 integer bearings plus the eight odd winds at 22.5-degree offsets); the red half points along the bearing, the dark half is
 the tail, and a red triangle marks north on the ring.
 
 Limits: only the bearings and winds above -- no other angles, no
@@ -32,7 +31,7 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from smartot_helpers import (load, glyph_for, add_glyph, composite,
-                             set_colr, rename)
+                             set_colr, rename, word_guard)
 
 SLATE = (0x5B, 0x6B, 0x82, 0xFF)     # ring and ticks
 RED = (0xD9, 0x2B, 0x2B, 0xFF)       # needle head, north mark
@@ -43,10 +42,11 @@ PALETTE = [SLATE, RED, INK, PALE]
 WINDS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
          "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
 TOKENS = {}                          # token -> bearing in degrees
-for _deg in range(0, 360, 15):
+for _deg in range(0, 360):
     TOKENS[f"{_deg}°"] = float(_deg)
     if _deg < 100:
         TOKENS[f"{_deg:03d}°"] = float(_deg)
+        if _deg < 10: TOKENS[f"{_deg:02d}°"] = float(_deg)
 for _i, _wind in enumerate(WINDS):
     TOKENS[_wind] = _i * 22.5
 
@@ -206,8 +206,7 @@ def build_compass(base_path, out_path, family):
             prev_alnum = ch.isalnum()
         return out
 
-    alnum = [glyph_for(f, c) for c in dict.fromkeys(ALNUM_CHARS)]
-    alnum = [g for g in alnum if g]
+    alnum = word_guard(f)
     safe = [f"{glyph_for(f, c)}.safe" for c in token_chars]
     boundary = [glyph_for(f, c) for c in " \u00a0.,!?;:)]}\"-–/”’"]
     boundary = [b for b in boundary if b]

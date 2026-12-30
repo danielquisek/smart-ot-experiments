@@ -1,18 +1,8 @@
 #!/usr/bin/env python3
-"""SmartOT Tempo: a musical tempo shows its beat length above, e.g.
-120 BPM -> "500 ms · 250" (milliseconds per beat, then per eighth
-note -- the numbers a delay pedal or a DAW grid wants). Pattern
-table, calt only, text untouched.
+"""SmartOT tempo: Type an integer tempo from 20 to 300 BPM followed by a space or punctuation. Milliseconds per beat and per eighth note appear above, rounded to the nearest millisecond. Lowercase bpm and glued forms work too.
 
-Table (enumerated, a font cannot divide): every integer tempo from
-40 to 208 BPM, typed "120 BPM", "120BPM", "120 bpm" or "120bpm".
-Milliseconds are 60000/BPM (eighth: 30000/BPM), rounded to the
-nearest whole millisecond, so 174 BPM shows 345 ms · 172.
-Limits: tempos outside 40-208, decimals (120.5 BPM), a bare number or
-a bare "BPM", and a value at the very end of a text run with no
-following space/punctuation show nothing; "Bpm" mixed case does not
-match. The annotation appears once the following space or
-punctuation is typed.
+Limits: Integer 20–300 BPM, spaced or glued upper/lowercase unit, following boundary required. Decimal tempos and other forms stay literal.
+Text layer untouched.
 """
 # --- above-word annotation engine (pattern table + calt, text untouched) ---
 # Adapted from experiments/prefix/build_prefix.py, extended for word-like
@@ -36,6 +26,7 @@ punctuation is typed.
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from smartot_numeric_geometry import fix_annotation_lsbs
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
@@ -139,24 +130,30 @@ def build_font(base_path, out_path, family, patterns, palette):
     for src, (spec, ann_idx, base_idx) in items:
         by_len.setdefault(len(src), []).append(src)
     for length in sorted(by_len, reverse=True):
-        fea += f"  lookup Annotate{length} {{\n"
-        for src in by_len[length]:
-            name, seq, _ = variants[src]
-            rest = " ".join(seq[1:])
-            fea += f"    sub {seq[0]}' {rest} {bclass} by {name};\n"
-        fea += f"  }} Annotate{length};\n"
-        fea += f"  lookup Claim{length} {{\n"
-        for src in by_len[length]:
-            name, seq, base_idx = variants[src]
-            done = [name]
-            for g in seq[1:]:
-                tname = claim_twin[(g, base_idx)]
-                fea += f"    sub {' '.join(done)} {g}' by {tname};\n"
-                done.append(tname)
-        fea += f"  }} Claim{length};\n"
+        values=by_len[length]
+        for offset in range(0,len(values),70):
+            batch=values[offset:offset+70]
+            lookup=f"Annotate{length}_{offset}"
+            fea += f"  lookup {lookup} {{\n"
+            for src in batch:
+                name, seq, _ = variants[src]
+                rest = " ".join(seq[1:])
+                fea += f"    sub {seq[0]}' {rest} {bclass} by {name};\n"
+            fea += f"  }} {lookup};\n"
+            lookup=f"Claim{length}_{offset}"
+            fea += f"  lookup {lookup} {{\n"
+            for src in batch:
+                name, seq, base_idx = variants[src]
+                done = [name]
+                for g in seq[1:]:
+                    tname = claim_twin[(g, base_idx)]
+                    fea += f"    sub {' '.join(done)} {g}' by {tname};\n"
+                    done.append(tname)
+            fea += f"  }} {lookup};\n"
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, palette)
+    fix_annotation_lsbs(f)
     rename(f, family)
     f.save(out_path)
     print(out_path, "patterns:", len(items))
@@ -169,7 +166,7 @@ PALETTE = [PURPLE]
 
 def patterns():
     out = []
-    for bpm in range(40, 209):
+    for bpm in range(20, 301):
         ann = f"{round(60000 / bpm)} ms · {round(30000 / bpm)}"
         for src in (f"{bpm} BPM", f"{bpm}BPM", f"{bpm} bpm", f"{bpm}bpm"):
             out.append((src, ann, 0, None))

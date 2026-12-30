@@ -1,46 +1,25 @@
 #!/usr/bin/env python3
-"""SmartOT LanguageID: which language is this sentence? (calt + COLR)
+"""SmartOT LanguageID: five languages, one flag chip per sentence.
 
-Type a sentence in English, Czech, German, French or Spanish and,
-once a characteristic word of one of those languages has been typed
-(and finished with a space or punctuation), a little flag chip with
-the language code -- EN, CZ, DE, FR, ES -- appears above that word
-and the word itself is coloured. One label per sentence: the first
-characteristic word wins, and the rest of the sentence is marked
-done so later evidence words do not stack up more chips. A full
-stop, question mark or exclamation mark resets the font, so the
-next sentence is judged afresh. Text is untouched.
+The first recognised whole word followed by a boundary labels the sentence.
+An audited, frequency-ranked discriminative vocabulary is shipped as a
+reproducible data file; almost all cross-dictionary spellings are excluded.
+Lowercase and title case work, with exact diacritics (no accent stripping).
+A small reviewed greeting exception preserves the original specimen.
 
-Mechanism: three staged lookups in one calt feature. (1) markMid
-gives every non-initial letter of a run a .mid twin, so a word
-pattern (plain first letter + mid rest + boundary) matches whole
-words only. (2) One scan lookup holds, in order, a propagation
-rule (a done glyph turns the following glyph done, chaining
-rightwards through letters, spaces and commas but stopping at
-.!?) and one rule per characteristic word (about 35 per language,
-lowercase and Capitalised), swapping the word's letters for
-coloured twins -- the first letter also carries the pre-baked flag
-chip as COLR layers -- and the following space/comma for a done
-twin. Because the scan runs left to right, the first trigger
-labels the sentence and propagation then hides every later trigger
-word from the patterns. Cross-language homographs (die, was, je,
-ne, a, en, si, la, un...) are deliberately left out of the lists.
-
-Honest limits: there is no minimum sentence length as such -- a
-single characteristic word plus a space is enough (Bonjour labels
-FR) -- but a sentence with no listed word gets no label at all,
-however long it is, and the first evidence word decides even if
-the rest of the sentence disagrees, so a foreign name, a quotation
-or a loanword early in the sentence can mislabel it. Only the five
-languages and their listed words are recognised; inflected forms
-not in the lists do not count, ALL-CAPS words do not trigger, and
-the chip needs about 1.15 em of clear space above the trigger
-word. The EN chip flies the red cross of St George (England), not
-the Union Jack, which does not survive at chip size.
+The calt scanner marks word interiors, then recognises the initial letter
+against one complete-word lookahead. It propagates the chosen colour through
+the word, then a done state through the sentence until .!? reset it. No JS
+or runtime dictionary. This is a conservative first-evidence heuristic, not
+a statistical language classifier; foreign words or an unsupported language
+can still mislabel it. The entire text must shape in one run.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 import os
+import json
+from pathlib import Path
+import unicodedata
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -49,10 +28,10 @@ from fontTools.pens.transformPen import TransformPen
 from smartot_helpers import (add_glyph, composite, frame_glyph, glyph_for,
                              load, rect_glyph, rename, set_colr)
 
-# Characteristic words per language. Homographs shared between the
-# five languages are excluded on purpose (die/was EN-DE, je/ne CZ-FR,
-# a/en/si/la/un/de/que FR-ES-CZ, son EN-ES, no EN-ES...).
-WORDS = {
+# Legacy cues are inputs to the vocabulary generator, not the live
+# rule list. The generator excludes cross-dictionary overlaps except
+# narrowly reviewed greetings.
+LEGACY_WORDS = {
     "EN": ("the and is are were with this that have has from they them "
            "then than what when where which would could should there "
            "their about because very much many today tomorrow thank "
@@ -78,6 +57,11 @@ WORDS = {
            "español está están tiene tienen quiero bueno buena días "
            "señor niño niña").split(),
 }
+VOCABULARY = Path(__file__).with_name("vocabulary.json")
+
+def word_lists():
+    return json.loads(VOCABULARY.read_text(encoding="utf-8"))["words"]
+
 LANG_COLOUR = {
     "EN": (0x00, 0x57, 0xB8, 0xFF),   # blue
     "CZ": (0xD9, 0x2B, 0x2B, 0xFF),   # red
@@ -98,9 +82,9 @@ I_WHITE, I_BLACK, I_RED, I_GOLD, I_BLUE, I_FRAME = range(5, 11)
 
 LETTERS = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
            "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
-           "àâäèêëìîïòôöùûüÿñçßæøåÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆØÅ")
+           "àâäèêëìîïòôöùûüÿñçßæœøåÀÂÄÈÊËÌÎÏÒÔÖÙÛÜŸÑÇÆŒØÅ")
 # glyphs the done-state propagates through (not .!? -- those reset)
-CARRY = LETTERS + "0123456789 ,;:()[]{}\"'«»-–—/#$%^*+=<>@~`|\\€£¥©®°•…"
+CARRY = LETTERS + "“”‘’„‚\u00a0\u202f" + "0123456789 ,;:()[]{}\"'«»-–—/#$%^*+=<>@~`|\\€£¥©®°•…"
 
 CHIP_Y = 820          # chip bottom, above cap height
 FLAG_W, FLAG_H = 460, 300
@@ -187,6 +171,7 @@ def flag_layers(f, code):
 
 def build_language_id(base_path, out_path, family):
     f = load(base_path)
+    WORDS = word_lists()
     letters = [glyph_for(f, c) for c in dict.fromkeys(LETTERS)
                if glyph_for(f, c)]
     carry = [glyph_for(f, c) for c in dict.fromkeys(CARRY)
@@ -203,7 +188,7 @@ def build_language_id(base_path, out_path, family):
     layers = {}
     chips = {code: flag_layers(f, code) for code in WORDS}
     # coloured twins per language; first-letter twins carry the chip
-    twin_of = {}   # (code, src glyph, is_first) -> twin
+    twin_of = {}   # (code, src glyph) -> twin
     for code in WORDS:
         for g in letters:
             for src, is_first in ((g, True), (f"{g}.mid", False)):
@@ -215,58 +200,73 @@ def build_language_id(base_path, out_path, family):
                     composite(f, twin,
                               [(g, 0, 0)] + [(e[0], 0, 0) for e in extra],
                               f["hmtx"][g][0])
+                    outline=f["glyf"][twin]
+                    outline.recalcBounds(f["glyf"])
+                    f["hmtx"][twin]=(f["hmtx"][g][0],outline.xMin)
                     layers[twin] = [(g, I_LANG[code])] + list(extra)
                 twin_of[(code, src)] = twin
-    boundary_done = [glyph_for(f, c) for c in " ,;:)]}»\"'-–—/"]
+    boundary_done = [glyph_for(f, c) for c in " ,;:)]}»\"”–—/\u00a0\u202f"]
     boundary_done = [b for b in boundary_done if b]
     boundary_end = [glyph_for(f, c) for c in ".!?"]
-    done_class = sorted(set(done_of.values()) |
-                        {t for t in twin_of.values()})
+    done_class = sorted(set(done_of.values()))
     any_class = sorted(set(done_of.keys()))
-    fea = "@letters = [" + " ".join(letters) + "];\n"
-    fea += "@wordAll = [" + " ".join(
-        letters + [f"{g}.mid" for g in letters]) + "];\n"
-    fea += "@done = [" + " ".join(done_class) + "];\n"
-    fea += "@any = [" + " ".join(any_class) + "];\n"
+    # All Unicode letters/marks/numbers in the base are word-like for the
+    # left boundary guard. Recognition itself remains the supported Latin
+    # spelling alphabet. No prefix match inside a larger word.
+    wordlike = {g for cp,g in f.getBestCmap().items()
+                if unicodedata.category(chr(cp))[0] in "LMN" or chr(cp) == "_"}
+    def klass(name, values):
+        return f"@{name} = [{' '.join(dict.fromkeys(values))}];\n"
+    fea = klass("wordAll",sorted(wordlike)+[f"{g}.mid" for g in letters])
+    fea += klass("done",done_class)+klass("any",any_class)
+    fea += klass("boundaryDone",boundary_done)
+    fea += klass("boundary",boundary_done+boundary_end)
+    fea += klass("mid",[f"{g}.mid" for g in letters])
     fea += "lookup markMid {\n" + "".join(
         f"  sub @wordAll {g}' by {g}.mid;\n" for g in letters) + "} markMid;\n"
     fea += "lookup toDone {\n" + "".join(
-        f"  sub {src} by {dst};\n" for src, dst in done_of.items()
+        f"  sub {src} by {dst};\n" for src,dst in done_of.items()
     ) + "} toDone;\n"
-    # one lookup per (language, letter position kind) is wasteful;
-    # instead one simple lookup per language mapping every src glyph
-    # to its coloured twin, first-letter and mid alike is wrong (chip
-    # would repeat), so keep two lookups per language.
     for code in WORDS:
-        for kind, first in (("F", True), ("M", False)):
-            pairs = []
+        fea += klass("col"+code,[t for (lang,_),t in twin_of.items() if lang==code])
+        for kind,first in (("F",True),("M",False)):
+            pairs=[]
             for g in letters:
-                src = g if first else f"{g}.mid"
-                pairs.append(f"  sub {src} by {twin_of[(code, src)]};\n")
-            fea += (f"lookup lid{code}{kind} {{\n" + "".join(pairs) +
-                    f"}} lid{code}{kind};\n")
-    fea += "lookup scan {\n"
+                src=g if first else f"{g}.mid"
+                pairs.append(f"  sub {src} by {twin_of[(code,src)]};\n")
+            fea += f"lookup lid{code}{kind} {{\n"+"".join(pairs)+f"}} lid{code}{kind};\n"
+    # One initial-letter class per lowercase glyph: lowercase and title case
+    # share the same lookahead. Mid letters remain literal lower case.
+    initial={}
+    for word in sorted({w for ws in WORDS.values() for w in ws}):
+        ch=word[0]
+        if ch not in initial:
+            gs=[glyph_for(f,ch),glyph_for(f,ch.upper()) if len(ch.upper())==1 else None]
+            gs=[g for g in gs if g]
+            initial[ch]="lidInitial"+str(ord(ch))
+            fea+=klass(initial[ch],gs)
+    fea += "lookup scan useExtension {\n"
     fea += "  sub @done @any' lookup toDone;\n"
-    for code, words in WORDS.items():
-        for word in words:
-            for form in (word, word.capitalize()):
-                seq = []
-                for wi, ch in enumerate(form):
-                    g = glyph_for(f, ch)
-                    src = g if wi == 0 else f"{g}.mid"
-                    kind = "F" if wi == 0 else "M"
-                    seq.append(f"{src}' lookup lid{code}{kind}")
-                seq = " ".join(seq)
-                fea += (f"  sub {seq} [{' '.join(boundary_done)}]' "
-                        f"lookup toDone;\n")
-                fea += f"  sub {seq} [{' '.join(boundary_end)}];\n"
-    fea += "} scan;\n"
-    fea += ("feature calt {\n  lookup markMid;\n  lookup scan;\n} calt;\n")
-    addOpenTypeFeaturesFromString(f, fea)
+    for code in WORDS:
+        fea += f"  sub @col{code} @mid' lookup lid{code}M;\n"
+        fea += f"  sub @col{code} @boundaryDone' lookup toDone;\n"
+    # One context pattern per spelling, rather than duplicating every word
+    # for capitalization and boundary, or invoking a lookup for every
+    # character. Subtables keep 16-bit layout offsets bounded.
+    entries=sorted((word,code) for code,words in WORDS.items() for word in words)
+    for i,(word,code) in enumerate(entries):
+        if i and i%96==0:fea += "  subtable;\n"
+        tail=" ".join(f"{glyph_for(f,ch)}.mid" for ch in word[1:])
+        assert all(glyph_for(f,ch) for ch in word)
+        fea += f"  sub @{initial[word[0]]}' lookup lid{code}F {tail} @boundary;\n"
+    fea += "} scan;\nfeature calt { lookup markMid; lookup scan; } calt;\n"
+    addOpenTypeFeaturesFromString(f, fea,tables={"GSUB"})
     set_colr(f, layers, PALETTE)
     rename(f, family)
     if "OS/2" in f:
         f["OS/2"].usWinAscent = max(f["OS/2"].usWinAscent, 1250)
+    notice="Vocabulary: filtered AOSP LatinIME dictionaries; Apache 2.0; includes dictionaries © Lexiteria LLC, used by permission. See VOCABULARY.md and AOSP-NOTICE.txt."
+    f["name"].setName(notice,10,3,1,0x409)
     f.save(out_path)
     return out_path
 
@@ -284,103 +284,27 @@ SAMPLE = ("The people have a house and the morning is very good. "
           "Bonjour, merci beaucoup, nous allons à la maison demain.")
 
 
-def _glyph_polys(f, name):
-    from fontTools.pens.recordingPen import DecomposingRecordingPen
-    pen = DecomposingRecordingPen(f.getGlyphSet())
-    f.getGlyphSet()[name].draw(pen)
-    polys, cur, start, pos = [], None, None, None
-
-    def quad(p0, p1, p2, n=10):
-        return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
-                 (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])
-                for t in [i / n for i in range(1, n + 1)]]
-
-    def cubic(p0, p1, p2, p3, n=12):
-        return [((1 - t) ** 3 * p0[0] + 3 * (1 - t) ** 2 * t * p1[0] +
-                 3 * (1 - t) * t * t * p2[0] + t ** 3 * p3[0],
-                 (1 - t) ** 3 * p0[1] + 3 * (1 - t) ** 2 * t * p1[1] +
-                 3 * (1 - t) * t * t * p2[1] + t ** 3 * p3[1])
-                for t in [i / n for i in range(1, n + 1)]]
-
-    for op, args in pen.value:
-        if op == "moveTo":
-            cur, start, pos = [args[0]], args[0], args[0]
-        elif op == "lineTo":
-            cur.append(args[0]); pos = args[0]
-        elif op == "qCurveTo":
-            pts = list(args)
-            if pts[-1] is None:
-                pts[-1] = start
-            for i in range(len(pts) - 1):
-                end = pts[i + 1] if i + 2 == len(pts) else (
-                    (pts[i][0] + pts[i + 1][0]) / 2,
-                    (pts[i][1] + pts[i + 1][1]) / 2)
-                cur += quad(pos, pts[i], end)
-                pos = end
-        elif op == "curveTo":
-            cur += cubic(pos, *args); pos = args[-1]
-        elif op == "closePath":
-            if cur:
-                polys.append(cur)
-            cur = None
-    return polys
-
-
 def make_proof(font_path, proof_path):
-    """Shape with HarfBuzz; rasterise COLR layers from outlines
-    (PIL alone renders COLR fonts monochrome)."""
-    import uharfbuzz as hb
-    from fontTools.ttLib import TTFont
-    from PIL import Image, ImageChops, ImageDraw, ImageFont
-
-    f = TTFont(font_path)
-    order = f.getGlyphOrder()
-    colr = {g: [(layer.name, layer.colorID) for layer in layers]
-            for g, layers in f["COLR"].ColorLayers.items()}
-    pal = f["CPAL"].palettes[0]
-    face = hb.Face(open(font_path, "rb").read())
-    hb_font = hb.Font(face)
-    img = Image.new("RGB", (1280, 860), "white")
-    draw = ImageDraw.Draw(img)
-    title = ImageFont.truetype(font_path, 27)
-    draw.text((48, 30), "SmartOT LanguageID — one flag chip per "
-              "sentence", font=title, fill=(110, 110, 110))
-    size, scale, ss = 44, 44 / 1000, 3
-    baselines = [170 + i * 118 for i in range(len(LINES))]
-    for line, baseline in zip(LINES, baselines):
-        buf = hb.Buffer(); buf.add_str(line); buf.guess_segment_properties()
-        hb.shape(hb_font, buf)
-        x = 48.0
-        for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
-            name = order[info.codepoint]
-            layers = colr.get(name, [(name, None)])
-            for layer_glyph, pal_idx in layers:
-                colour = ((27, 27, 47) if pal_idx is None or pal_idx == 0xFFFF
-                          else (pal[pal_idx].red, pal[pal_idx].green,
-                                pal[pal_idx].blue))
-                polys = _glyph_polys(f, layer_glyph)
-                if not polys:
-                    continue
-                xs = [p[0] for poly in polys for p in poly]
-                ys = [p[1] for poly in polys for p in poly]
-                w = max(1, int((max(xs) - min(xs)) * scale * ss) + 2)
-                h = max(1, int((max(ys) - min(ys)) * scale * ss) + 2)
-                mask = Image.new("L", (w, h), 0)
-                for poly in polys:
-                    m = Image.new("L", (w, h), 0)
-                    ImageDraw.Draw(m).polygon(
-                        [((px - min(xs)) * scale * ss,
-                          (max(ys) - py) * scale * ss) for px, py in poly],
-                        fill=255)
-                    mask = ImageChops.difference(mask, m)
-                mask = mask.resize((max(1, w // ss), max(1, h // ss)),
-                                   Image.LANCZOS)
-                layer_img = Image.new("RGB", mask.size, colour)
-                img.paste(layer_img,
-                          (int(x + (pos.x_offset + min(xs)) * scale),
-                           int(baseline - (pos.y_offset + max(ys)) * scale)),
-                          mask)
-            x += pos.x_advance * scale
+    """Render the published font directly with HarfBuzz/FreeType (COLR)."""
+    from PIL import Image, ImageDraw, ImageFont, features
+    if not features.check("raqm"):
+        raise RuntimeError("Proof requires Pillow with RAQM shaping")
+    img=Image.new("RGB",(1280,720),"white")
+    draw=ImageDraw.Draw(img)
+    title=ImageFont.truetype(font_path,40)
+    caption=ImageFont.truetype(font_path,20)
+    text=ImageFont.truetype(font_path,35)
+    draw.text((64,45),"SmartOT LanguageID",font=title,fill="#161616",features=["-calt"])
+    count=sum(map(len,word_lists().values()))
+    draw.text((65,103),f"{count:,} discriminative words across five languages · first evidence wins",
+              font=caption,fill="#666666",features=["-calt"])
+    draw.line((64,143,1216,143),fill="#d7d7d7")
+    for i,line in enumerate(LINES):
+        y=206+i*94
+        draw.text((64,y),line,font=text,fill="#1b1b2f",anchor="ls",
+                  embedded_color=True)
+        if i<len(LINES)-1:
+            draw.line((64,y+20,1216,y+20),fill="#eeeeee")
     img.save(proof_path)
     return proof_path
 

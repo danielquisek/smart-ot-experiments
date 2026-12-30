@@ -1,21 +1,8 @@
 #!/usr/bin/env python3
-"""SmartOT Pace: a running pace shows its speed above, e.g.
-5:30/km -> 10.9 km/h; a heart rate is coloured by training zone with
-the zone above, e.g. 150 bpm green with Z3. Pattern table, calt only,
-text untouched.
+"""SmartOT pace: Type a running pace from 2:00 to 15:00 per kilometre in five-second increments, and the speed in km/h appears. Type a heart rate from 50 to 220 bpm to see a fixed illustrative zone.
 
-Table (enumerated, a font cannot divide):
-  pace 3:30-7:00 min/km in 30-second steps, typed "5:30/km",
-    "5:30 /km" or "5:30 min/km" -> km/h to one decimal.
-  heart rate 80-200 bpm (every integer, "150 bpm" or "150bpm"),
-    coloured by zone: Z1 grey below 120, Z2 blue 120-139,
-    Z3 green 140-159, Z4 orange 160-179, Z5 red 180 and above.
-    Zones are fixed bpm buckets -- a font does not know your max HR,
-    so treat them as a rough guide, not a personal zone model.
-Limits: paces off the 30-second grid (5:45/km), per-mile paces
-(8:00/mi), heart rates outside 80-200 or without "bpm", and a value
-at the very end of a text run with no following space/punctuation
-show nothing.
+Limits: Pace 2:00–15:00/km, five-second increments, optional space before /km or min/km grammar. Integer 50–220 bpm/BPM fixed demo zones—not personal medical or training guidance; a trailing boundary is needed.
+Text layer untouched.
 """
 # --- above-word annotation engine (pattern table + calt, text untouched) ---
 # Adapted from experiments/prefix/build_prefix.py, extended for word-like
@@ -39,6 +26,7 @@ show nothing.
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from smartot_numeric_geometry import fix_annotation_lsbs
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename
@@ -142,24 +130,30 @@ def build_font(base_path, out_path, family, patterns, palette):
     for src, (spec, ann_idx, base_idx) in items:
         by_len.setdefault(len(src), []).append(src)
     for length in sorted(by_len, reverse=True):
-        fea += f"  lookup Annotate{length} {{\n"
-        for src in by_len[length]:
-            name, seq, _ = variants[src]
-            rest = " ".join(seq[1:])
-            fea += f"    sub {seq[0]}' {rest} {bclass} by {name};\n"
-        fea += f"  }} Annotate{length};\n"
-        fea += f"  lookup Claim{length} {{\n"
-        for src in by_len[length]:
-            name, seq, base_idx = variants[src]
-            done = [name]
-            for g in seq[1:]:
-                tname = claim_twin[(g, base_idx)]
-                fea += f"    sub {' '.join(done)} {g}' by {tname};\n"
-                done.append(tname)
-        fea += f"  }} Claim{length};\n"
+        values=by_len[length]
+        for offset in range(0,len(values),70):
+            batch=values[offset:offset+70]
+            lookup=f"Annotate{length}_{offset}"
+            fea += f"  lookup {lookup} {{\n"
+            for src in batch:
+                name, seq, _ = variants[src]
+                rest = " ".join(seq[1:])
+                fea += f"    sub {seq[0]}' {rest} {bclass} by {name};\n"
+            fea += f"  }} {lookup};\n"
+            lookup=f"Claim{length}_{offset}"
+            fea += f"  lookup {lookup} {{\n"
+            for src in batch:
+                name, seq, base_idx = variants[src]
+                done = [name]
+                for g in seq[1:]:
+                    tname = claim_twin[(g, base_idx)]
+                    fea += f"    sub {' '.join(done)} {g}' by {tname};\n"
+                    done.append(tname)
+            fea += f"  }} {lookup};\n"
     fea += "} calt;\n"
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, palette)
+    fix_annotation_lsbs(f)
     rename(f, family)
     f.save(out_path)
     print(out_path, "patterns:", len(items))
@@ -188,14 +182,14 @@ def zone(bpm):
 
 def patterns():
     out = []
-    for total_s in range(3 * 60 + 30, 7 * 60 + 1, 30):
+    for total_s in range(2 * 60, 15 * 60 + 1, 5):
         pace = f"{total_s // 60}:{total_s % 60:02d}"
         kmh = 3600 / total_s
         for src in (f"{pace}/km", f"{pace} /km", f"{pace} min/km"):
             out.append((src, f"{kmh:.1f} km/h", 0, None))
-    for bpm in range(80, 201):
+    for bpm in range(50, 221):
         z = zone(bpm)
-        for src in (f"{bpm} bpm", f"{bpm}bpm"):
+        for src in (f"{bpm} bpm", f"{bpm}bpm", f"{bpm} BPM", f"{bpm}BPM"):
             out.append((src, f"Z{z}", z, z))
     return out
 

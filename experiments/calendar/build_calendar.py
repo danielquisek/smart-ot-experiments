@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SmartOT Calendar: a mini month grid above a typed year-month.
 
-Type 2026-01 .. 2027-12 (followed by a space or punctuation) and that
+Type 2020-01 .. 2035-12 (followed by a space or punctuation) and that
 month's calendar appears centred above it: month name and year, weekday
 initials (Monday first, as in Czech calendars), a 7x6 grid of tiny day
 numbers with Saturday/Sunday cells tinted pink and their numbers red.
@@ -9,7 +9,7 @@ The typed text stays foreground ink; the text layer is untouched.
 Weekdays are computed with Python's calendar module at build time and
 baked in as COLR outline layers (one layer glyph per colour per month).
 
-Limits, plainly: only the 24 months 2026-01 to 2027-12 exist -- a font
+Limits, plainly: only the 192 months 2020-01 to 2035-12 exist -- a font
 cannot compute weekdays, so each month is a generated pattern. Only
 exact YYYY-MM matches (2026-1, 01/2026, a full date 2026-01-15 and
 month names show nothing), a boundary character must follow, there is
@@ -105,7 +105,7 @@ def build_calendar(base_path, out_path, family):
     wd_y = grid_top + 45                    # weekday initials baseline
     header_y = wd_y + 330                   # month-name baseline
     top = header_y + 330
-    for year in (2026, 2027):
+    for year in range(2020, 2036):
         for month in range(1, 13):
             token = f"{year}-{month:02d}"
             first_wd, ndays = _calendar.monthrange(year, month)
