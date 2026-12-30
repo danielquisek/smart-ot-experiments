@@ -52,7 +52,7 @@ calt-on while calt-off remains identical and the ordinary off/on toggle
 restores the original shape. In the 166-experiment audit there were 77
 newly reproduced cases with this exact signature (32 of them had no
 visible contextual substitution at all during typing). The existing
-native CSS feature refresh is scoped to the 90 demonstrated experiments,
+native CSS feature refresh is scoped to the 94 demonstrated experiments,
 only while calt is on in Blink, and skips active composition; it does not
 rewrite raw text, change selection, or synthesize glyphs. The same
 refresh is used in the Home editable card and detail textarea.
@@ -86,3 +86,5 @@ automated. A simulator is not physical iPhone certification.
 
 The workflow runs by manual dispatch. It uses read-only repository permissions and uploads
 JSON reports/failure images as short-lived artifacts, not git commits.
+
+The final expanded-vocabulary build reproduced the same exact live/fresh and toggle-restoration mismatch in Cognates, FalseFriends, Minimal and Verbs. Their four demonstrated slugs extend the scoped native refresh to 94; the final matrix rechecks the complete registry.

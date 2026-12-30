@@ -3342,7 +3342,7 @@ $("themeBtn").onclick = () => {
 };
 $("brandBtn").onclick = showHome;
 // Blink can retain a pre-edit glyph run when calt looks back from a
-// newly typed final character. Limit invalidation to the 90 experiments
+// newly typed final character. Limit invalidation to the 94 experiments
 // reproduced in browser QA, in both the detail editor and Home specimens.
 // Never change raw text, selection, native undo or active IME composition.
 const BLINK_EDIT_RESHAPE = /\b(?:HeadlessChrome|Chrome|Chromium)\/\d/.test(navigator.userAgent) && !caps.ios;
@@ -3361,7 +3361,8 @@ const BLINK_EDIT_RESHAPE_SLUGS = new Set([
   "scientific","selfspecimen","semver","shoes","sigfigs","spreadsheet",
   "sprout","sudoku","syntax","temp","temperature-weight","tempo",
   "tennis","tetris","timetable","timezone","translate","turtle",
-  "units","urgency","volume","word-search","wordle","worldmap"
+  "units","urgency","volume","word-search","wordle","worldmap",
+  "cognates","falsefriends","minimal","verbs"
 ]);
 function refreshBlinkCalt(ev, slug, enabled){
   if (!BLINK_EDIT_RESHAPE || ev.isComposing || !enabled ||
