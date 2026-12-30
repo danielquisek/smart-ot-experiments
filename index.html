@@ -33,7 +33,7 @@
   --shadow:none;
 }}
 *{box-sizing:border-box}
-html,body{overflow-x:hidden;max-width:100vw}body{margin:0;color:var(--ink);font-family:var(--font-ui);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+html,body{overflow-x:clip;max-width:100vw}body{margin:0;color:var(--ink);font-family:var(--font-ui);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
   background:var(--paper);
   }
 ::selection{background:var(--accent);color:#fff}
@@ -197,6 +197,7 @@ footer{max-width:1280px;margin:auto;padding:32px 24px 48px;color:var(--ink-3);fo
 .home-limits-btn svg{width:14px;height:14px;vertical-align:-2px}
 .tech-chips{padding:0 var(--gutter);max-width:880px;margin:24px auto 0}
 body.detail .tech-chips{display:none}
+.how-steps{margin:0;padding-left:20px}.how-steps li{margin:4px 0}
 .home-limits{color:var(--ink-3);font-size:13px;line-height:1.5;padding:0 8px 8px;max-width:560px}
 </style>
 </head>
@@ -257,7 +258,7 @@ body.detail .tech-chips{display:none}
 
 <details id="howBox" class="more-panel">
 <summary><span class="sum-label">How it works</span></summary>
-<p class="note" id="howText"></p>
+<div class="note" id="howText"></div>
 </details>
 </main>
 </div>
@@ -1941,6 +1942,17 @@ function applyFont(){
   $("editor").style.fontFamily = `"${fam}", sans-serif`;
   $("editor").style.fontFeatureSettings = $("calt").checked ? '"calt" 1' : '"calt" 0';
 }
+function renderHow(el, text){
+  el.textContent = "";
+  const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+  const steps = lines.filter(l => /^\d+\.\s/.test(l));
+  if (steps.length >= 2 && steps.length === lines.length){
+    const ol = document.createElement("ol"); ol.className = "how-steps";
+    for (const l of lines){ const li = document.createElement("li");
+      li.textContent = l.replace(/^\d+\.\s/, ""); ol.appendChild(li); }
+    el.appendChild(ol);
+  } else el.textContent = text;
+}
 function showHome(){
   document.body.classList.remove("detail");
   history.replaceState(null,"","#");
@@ -2075,8 +2087,8 @@ function renderHome(){
         const btn = document.createElement("button"); btn.type = "button"; btn.className = "home-limits-btn";
         btn.innerHTML = label;
         btn.onclick = ev => { ev.stopPropagation();
-          const show = lp.hidden || lp.textContent !== text;
-          lp.textContent = text; lp.hidden = !show; };
+          const show = lp.hidden || lp.dataset.text !== text; lp.dataset.text = text;
+          renderHow(lp, text); lp.hidden = !show; };
         return btn;
       };
       if (e.limits) row.appendChild(mkBtn('<i data-lucide="alert-triangle"></i> Limitations', e.limits));
@@ -2110,7 +2122,7 @@ function select(e){
   $("expDesc").textContent = e.desc;
   $("limitsText").textContent = e.limits || "";
   $("limitsBtn").style.display = e.limits ? "" : "none";
-  $("howText").textContent = e.how || "";
+  renderHow($("howText"), e.how || "");
   $("howBtn").style.display = e.how ? "" : "none";
   $("editor").value = e.sample;
   $("editor").style.fontSize = e.sample.length > 28 ? "clamp(17px,2.2vw,26px)" : e.sample.length > 16 ? "clamp(20px,2.6vw,30px)" : "";
