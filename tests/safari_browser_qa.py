@@ -33,7 +33,7 @@ def run_command(args, timeout=30):
 
 
 def boot_simulator():
-    info=json.loads(run_command(["xcrun","simctl","list","devices","available","--json"]))
+    info=json.loads(run_command(["xcrun","simctl","list","devices","available","--json"],timeout=180))
     available=[]
     for runtime,devices in info.get("devices",{}).items():
         if ".iOS-" not in runtime:continue
@@ -45,8 +45,8 @@ def boot_simulator():
         raise RuntimeError("No available iPhone iOS Simulator devices on this runner")
     version,booted,device=sorted(available,key=lambda a:(a[0],a[1]),reverse=True)[0]
     udid=device["udid"]
-    if not booted:run_command(["xcrun","simctl","boot",udid],timeout=45)
-    run_command(["xcrun","simctl","bootstatus",udid,"-b"],timeout=150)
+    if not booted:run_command(["xcrun","simctl","boot",udid],timeout=90)
+    run_command(["xcrun","simctl","bootstatus",udid,"-b"],timeout=300)
     return {"udid":udid,"name":device["name"],"runtime":".".join(map(str,version))}
 
 
@@ -99,9 +99,25 @@ class SafariQA:
 
     def snapshot(self):
         e=self.element("editor")
-        self.driver.execute_script("arguments[0].blur();arguments[0].scrollTop=0;",e)
-        self.driver.execute_async_script("const done=arguments[arguments.length-1];requestAnimationFrame(()=>requestAnimationFrame(done));")
-        return e.screenshot_as_png
+        overlay=self.driver.find_element(By.CSS_SELECTOR,".editor-wrap .switch")
+        visibility=self.driver.execute_script("const e=arguments[0],v=e.style.visibility;e.style.visibility='hidden';return v;",overlay)
+        try:
+            self.driver.execute_script("arguments[0].blur();arguments[0].scrollTop=0;arguments[0].scrollLeft=0;",e)
+            # SafariDriver screenshots do not disable the focus transition.
+            self.driver.execute_async_script("const done=arguments[arguments.length-1];setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(done)),200);")
+            return e.screenshot_as_png
+        finally:
+            self.driver.execute_script("arguments[0].style.visibility=arguments[1];",overlay,visibility)
+
+    def fresh_batch_text(self,slug,text):
+        # Native typing is exercised independently. Set value once in a
+        # freshly loaded app as a diagnostic reference for full-run shaping.
+        self.driver.refresh()
+        self.open(slug)
+        e=self.element("editor")
+        self.driver.execute_script("arguments[0].value=arguments[1];arguments[0].dispatchEvent(new Event('input',{bubbles:true}));",e,text)
+        assert_ok(e.get_property("value")==text,"batch reference text mismatch")
+        return e
 
     def input_text(self,text):
         e=self.element("editor");e.clear();e.send_keys(text)
@@ -156,8 +172,21 @@ class SafariQA:
                     self.open(slug);self.input_text(text)
                     a=self.snapshot();self.toggle(False);b=self.snapshot()
                     rec["delta"]=compare_png(a,b)
-                    if rec["delta"]["changed"]!=expected:
-                        self.visual_flag(f"{slug}-edge-{i}",f"{label}: expected delta {expected}",a,b)
+                    self.toggle(True);restored=self.snapshot()
+                    rec["toggle_restore_delta"]=compare_png(a,restored)
+                    self.fresh_batch_text(slug,text)
+                    fresh_on=self.snapshot();self.toggle(False);fresh_off=self.snapshot()
+                    rec["fresh_delta"]=compare_png(fresh_on,fresh_off)
+                    rec["live_vs_fresh_on"]=compare_png(a,fresh_on)
+                    rec["live_vs_fresh_off"]=compare_png(b,fresh_off)
+                    for suffix,delta,want,before,after in (
+                        ("live",rec["delta"],expected,a,b),
+                        ("fresh",rec["fresh_delta"],expected,fresh_on,fresh_off),
+                        ("typing",rec["live_vs_fresh_on"],False,a,fresh_on),
+                        ("literal",rec["live_vs_fresh_off"],False,b,fresh_off),
+                        ("toggle",rec["toggle_restore_delta"],False,a,restored)):
+                        if delta["changed"]!=want:
+                            self.visual_flag(f"{slug}-edge-{i}-{suffix}",f"{label}: {suffix} expected visual difference {want}",before,after)
                     self.toggle(True);self.roundtrip(text);rec["status"]="checked"
                 except Exception as exc:self.fail(f"{slug}-edge-{i}",exc)
         # Same compatible TTF/palette path; Selenium Safari does not expose

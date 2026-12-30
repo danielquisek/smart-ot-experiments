@@ -65,9 +65,11 @@ class BrowserQA:
             warnings[slug]=actual
         self.report["home"]={"count":len(REGISTRY),"badges":warnings}
 
-    def open(self, e):
+    def open(self, e, *, fresh=False):
         target=self.url+"#"+e["slug"]
-        if self.page.url != target:
+        if fresh and self.page.url == target:
+            self.page.reload(wait_until="domcontentloaded", timeout=25000)
+        elif self.page.url != target:
             # Browser navigation through the exact share URL; no call to
             # application internals, and hash-only navigation stays cheap.
             self.page.goto(target, wait_until="domcontentloaded", timeout=25000)
@@ -104,9 +106,17 @@ class BrowserQA:
         return file,warning,palette
 
     def snapshot(self):
-        self.editor.evaluate("(e) => {e.blur(); e.scrollTop=0;}")
-        self.wait_frame()
-        return self.editor.screenshot(animations="disabled",caret="hide",timeout=12000)
+        # The switch overlays the editor's top-right padding. Hide only that
+        # sibling while taking a screenshot: including its knob makes every
+        # calt toggle look like a glyph change. Keep the entire editor intact.
+        overlay=self.page.locator(".editor-wrap .switch")
+        visibility=overlay.evaluate("(e)=>{const v=e.style.visibility;e.style.visibility='hidden';return v;}")
+        try:
+            self.editor.evaluate("(e) => {e.blur();e.scrollTop=0;e.scrollLeft=0;}")
+            self.wait_frame()
+            return self.editor.screenshot(animations="disabled",caret="hide",timeout=12000)
+        finally:
+            overlay.evaluate("(e,v)=>{e.style.visibility=v;}",visibility)
 
     def text_roundtrip(self, text):
         self.editor.focus()
@@ -173,17 +183,60 @@ class BrowserQA:
                 self.report["edges"].append(rec)
                 try:
                     self.open(BY_SLUG[slug])
-                    # Type one character at a time for short cases, including
-                    # the bracket, punctuation or space activating a lookup.
+                    # First reproduce the original rapid per-character
+                    # insertion, then insert with a paint between edits.
+                    # Both paths use the actual textarea keyboard input.
                     self.editor.fill("")
                     for ch in text:
                         self.page.keyboard.insert_text(ch)
                     assert_ok(self.editor.input_value()==text,"typed text differs")
                     a=self.snapshot()
-                    self.toggle.uncheck(); b=self.snapshot()
+                    self.toggle.uncheck();b=self.snapshot()
                     rec["delta"]=compare_png(a,b)
+                    self.toggle.check()
+                    after_toggle=self.snapshot()
+                    rec["toggle_restore_delta"]=compare_png(a,after_toggle)
+                    self.editor.fill("")
+                    for ch in text:
+                        self.page.keyboard.insert_text(ch)
+                        self.wait_frame()
+                    assert_ok(self.editor.input_value()==text,"paced typed text differs")
+                    paced_on=self.snapshot()
+                    self.toggle.uncheck();paced_off=self.snapshot()
+                    rec["paced_delta"]=compare_png(paced_on,paced_off)
+                    self.toggle.check()
+                    # Independent reference: fresh document, loaded font,
+                    # whole string inserted in one edit. This differentiates
+                    # a stale incremental run from a font or browser-wide
+                    # rendering problem. Compare both calt states.
+                    self.open(BY_SLUG[slug],fresh=True)
+                    self.editor.fill(text)
+                    assert_ok(self.editor.input_value()==text,"batch text differs")
+                    fresh_on=self.snapshot()
+                    self.toggle.uncheck();fresh_off=self.snapshot()
+                    rec["fresh_delta"]=compare_png(fresh_on,fresh_off)
+                    rec["live_vs_fresh_on"]=compare_png(a,fresh_on)
+                    rec["live_vs_fresh_off"]=compare_png(b,fresh_off)
+                    rec["paced_vs_fresh_on"]=compare_png(paced_on,fresh_on)
+                    rec["paced_vs_fresh_off"]=compare_png(paced_off,fresh_off)
+                    if rec["paced_delta"]["changed"]!=expected:
+                        self.visual_flag(f"{slug}-edge-{i}-paced",f"{label}: paced input expected visible calt delta {expected}",paced_on,paced_off)
+                    if rec["paced_vs_fresh_on"]["changed"]:
+                        self.visual_flag(f"{slug}-edge-{i}-paced-typing",f"{label}: paced calt-on differs from fresh calt-on",paced_on,fresh_on)
+                    if rec["paced_vs_fresh_off"]["changed"]:
+                        self.visual_flag(f"{slug}-edge-{i}-paced-literal",f"{label}: paced calt-off differs from fresh calt-off",paced_off,fresh_off)
+                    if rec["fresh_delta"]["changed"]!=expected:
+                        self.visual_flag(f"{slug}-edge-{i}-fresh",f"{label}: fresh input expected visible calt delta {expected}",fresh_on,fresh_off)
                     if rec["delta"]["changed"]!=expected:
-                        self.visual_flag(f"{slug}-edge-{i}",f"{label}: expected visible calt delta {expected}",a,b)
+                        self.visual_flag(f"{slug}-edge-{i}-live",f"{label}: incremental input expected visible calt delta {expected}",a,b)
+                    if rec["live_vs_fresh_on"]["changed"]:
+                        self.visual_flag(f"{slug}-edge-{i}-typing",f"{label}: live calt-on differs from fresh calt-on",a,fresh_on)
+                    if rec["live_vs_fresh_off"]["changed"]:
+                        self.visual_flag(f"{slug}-edge-{i}-literal",f"{label}: live calt-off differs from fresh calt-off",b,fresh_off)
+                    # Toggle restoration is useful diagnosis, but does not
+                    # substitute for matching an independently shaped run.
+                    if rec["toggle_restore_delta"]["changed"]:
+                        self.visual_flag(f"{slug}-edge-{i}-toggle",f"{label}: toggling calt changed original live-on rendering",a,after_toggle)
                     self.toggle.check()
                     self.text_roundtrip(text)
                     rec["text_roundtrip"]=True

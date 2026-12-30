@@ -16,7 +16,13 @@ python tests/playwright_browser_qa.py --browser webkit --out /tmp/qa-webkit
 All registry specimens are opened via their actual URL. For each, the test
 waits for the actual FontFace, toggles calt, compares rendered PNG pixels,
 simulates a space and backspace, verifies the exact underlying text, and
-checks the expected WOFF2 variant and palette metadata. Representative tests
+checks the expected WOFF2 variant and palette metadata. Screenshots temporarily
+hide just the overlaid calt switch; the entire specimen area stays visible.
+Edge cases compare rapid native character insertion, paced native insertion
+(with a painted frame between keystrokes), and a batch input in a freshly
+loaded page. Both calt states are compared independently, so a change of
+the toggle itself is not mistaken for changed glyphs. Native Safari compares
+keyboard input with a fresh-page single-edit reference. Representative tests
 exercise incomplete/out-of-range input, native font chart widths, palette
 recolour and fallback TTF downloads, native clipboard where supported, a
 mobile-sized viewport, home editor, navigation sheet and theme switch.
@@ -39,7 +45,8 @@ python tests/safari_browser_qa.py --platform ios-simulator --out /tmp/qa-sim
 ```
 
 The simulator run selects and boots an available iPhone simulator on the
-host. If native SafariDriver or the simulator cannot start, the report
+host; discovery and boot have bounded 180s/90s/300s timeouts. If native
+SafariDriver or the simulator cannot start, the report
 marks that lane unavailable. Native SafariDriver checks real rendering,
 typing, badges and palette output bytes; its file-download payload is not
 automated. A simulator is not physical iPhone certification.
