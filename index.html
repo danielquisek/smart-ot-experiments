@@ -234,6 +234,12 @@ footer{max-width:1280px;margin:auto;padding:32px var(--gutter) 48px;color:var(--
 body.detail .tech-chips{display:none}
 .how-steps{margin:0;padding-left:20px}.how-steps li{margin:4px 0}
 .home-limits{color:var(--ink-3);font-size:13px;line-height:1.5;padding:0 8px 8px;max-width:560px}
+.plot-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:16px;font-size:13px;color:var(--ink-2)}
+.plot-controls[hidden]{display:none}
+.plot-axis{display:flex;align-items:center;gap:8px;flex:1 1 270px;min-width:0}
+.plot-axis input{flex:1;min-width:50px;max-width:100%;accent-color:var(--accent);height:32px}
+.plot-axis output{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
+.plot-controls a{padding:8px 0;color:var(--ink);text-underline-offset:3px}
 </style>
 </head>
 <body x-apple-data-detectors="false">
@@ -261,6 +267,11 @@ body.detail .tech-chips{display:none}
 <div class="editor-wrap">
 <label class="switch"><input type="checkbox" id="calt" checked aria-label="Smart layer on or off"></label>
 <textarea id="editor" aria-label="Editable sample" spellcheck="false"></textarea>
+</div>
+<div class="plot-controls" id="dataPlotControls" hidden>
+<label class="plot-axis">Chart width <input id="plotWidth" type="range" min="75" max="125" value="100" step="1"><output id="plotWidthValue" for="plotWidth">100</output></label>
+<label class="plot-axis">Chart weight <input id="plotWeight" type="range" min="100" max="900" value="400" step="25"><output id="plotWeightValue" for="plotWeight">400</output></label>
+<a href="fonts-ttf/SmartOT-DataPlot.ttf" download>Download variable TTF</a>
 </div>
 
 <div class="more-row"><button class="more-btn" data-more="howBox" id="howBtn" type="button"><i data-lucide="circle-help"></i> How it works</button><button class="more-btn" data-more="limitsBox" id="limitsBtn" type="button"><i data-lucide="alert-triangle"></i> Limitations</button><button class="more-btn" data-more="paletteBox" type="button"><i data-lucide="palette"></i> Palette</button><button class="more-btn" data-more="proofBox" type="button"><i data-lucide="image"></i> Proof</button><button class="more-btn" data-more="codeBox" type="button"><i data-lucide="code-2"></i> Code</button><button class="more-btn" id="shareBtn" type="button"><i data-lucide="share-2"></i> Share</button></div>
@@ -311,7 +322,7 @@ body.detail .tech-chips{display:none}
 <p>Everything here happens inside the font file — contextual alternates, colour glyphs and duplicate glyph sets. That is the fun, and also the ceiling.</p>
 <p><strong>Shaping.</strong> Contextual alternates work in browsers, InDesign, Illustrator, Figma and Word with OpenType features on. Apps that shape text in small chunks, or break runs at style changes, can stop boundary and state tricks from firing. Office apps are the flakiest.</p>
 <p><strong>Colour.</strong> COLR v0 colour works in modern browsers and Adobe apps. COLR v1 gradients and variable paint are mostly Chrome and Firefox; Safari and iOS support is partial. SVG-in-OpenType animation works in Firefox; Chrome ignores it.</p>
-<p><strong>Variable axes.</strong> A font cannot change its own axis per glyph, so axis experiments fake it with duplicate instanced glyph sets. That works, but bloats file size.</p>
+<p><strong>Variable axes.</strong> A font cannot change its own axis per glyph, so most context-triggered axis experiments use duplicate instanced glyph sets. VariableCOLR and DataPlot also have real variable axes, controlled by the renderer rather than by the typed text.</p>
 <p><strong>No computation.</strong> There is no code, memory between lines, clock or live data in a font. Everything is pattern tables baked in at build time, so ranges are scoped and dictionaries are finite.</p>
 <p><strong>Text stays plain.</strong> Copy, search and screen readers see the raw input, not the annotation above it.</p>
 <p>The web is the best-supported home for these fonts. Desktop publishing handles contextual alternates and COLR v0 well. Office apps and iOS colour are the weak spots.</p>
@@ -1422,6 +1433,17 @@ const EXPERIMENTS = [
   "keywords": "csv bar chart data columns table"
  },
  {
+  "slug": "data-plot",
+  "name": "DataPlot",
+  "group": "Data & tables",
+  "tech": "Axis",
+  "desc": "Closed data expressions become inline bars, continuous sparklines and percentage rings; adjust chart width and weight with real variable-font axes.",
+  "how": "1. Type bars[20,55,80], line[10,40,25] or ring[73] — the closing bracket completes the chart.\n2. The font converts the integer tokens into chart glyphs, not an image or a JavaScript-rendered graph.\n3. Drag Chart width and Chart weight below the editor to change the density and stroke thickness using the font’s wdth and wght axes; ordinary text keeps its original outlines.\n4. Disable the smart layer to see or edit the original expression; restarting it restores the charts. Copying always returns the original text. Inspired by the inline chart-font concept of Datatype, with a different syntax and independently drawn graphs.",
+  "limits": "Lowercase bars, line or ring; no spaces inside brackets, signs, decimals or leading zeroes. Bars/line accept 1–12 values from 0 to 100; ring accepts one. Bars and rings show integer values, line rounds to the nearest 5 percentage points. Malformed or unfinished expressions stay literal. Expressions must shape in one run; wrapping or style breaks can interrupt them. Variable axes need a variable-font renderer; defaults remain usable otherwise. The charts have no colour palette.",
+  "sample": "bars[20,55,80,40,100]\nline[10,40,25,90,65]\nring[73]",
+  "keywords": "datatype chart data bars bar line sparkline donut ring percentage variable width weight gvar font native graph"
+ },
+ {
   "slug": "worldmap",
   "name": "WorldMap",
   "group": "Time & place",
@@ -2076,6 +2098,8 @@ function applyFont(){
   const fam = paletteState && paletteState.family ? paletteState.family : `SmartOT-${current.name}`;
   $("editor").style.fontFamily = `"${fam}", sans-serif`;
   $("editor").style.fontFeatureSettings = $("calt").checked ? '"calt" 1' : '"calt" 0';
+  $("editor").style.fontVariationSettings = current.slug === "data-plot"
+    ? `"wdth" ${$("plotWidth").value}, "wght" ${$("plotWeight").value}` : "";
 }
 function renderHow(el, text){
   el.textContent = "";
@@ -2203,7 +2227,8 @@ function renderHome(){
     sample.addEventListener("compositionend", () => {
       normaliseHomeSample(sample); saveHomeState(sample);
     });
-    if (sampleText.length > 24) sample.style.fontSize = "20px";
+    if (e.slug === "data-plot") sample.style.fontSize = "clamp(24px,4vw,36px)";
+    else if (sampleText.length > 24) sample.style.fontSize = "20px";
     else if (sampleText.length > 16) sample.style.fontSize = "24px";
     const toggle = document.createElement("label"); toggle.className = "switch home-toggle";
     const input = document.createElement("input"); input.type = "checkbox";
@@ -2274,6 +2299,12 @@ function growEditor(){
   ed.style.height = ed.scrollHeight + "px";
 }
 $("editor").addEventListener("input", growEditor);
+for (const id of ["plotWidth","plotWeight"]){
+  $(id).addEventListener("input", () => {
+    $(id+"Value").value = $(id).value;
+    if (current.slug === "data-plot"){ applyFont(); growEditor(); }
+  });
+}
 function select(e, push = true){
   document.body.classList.add("detail");
   current = e; paletteState = null;
@@ -2308,8 +2339,9 @@ function select(e, push = true){
   $("limitsBtn").style.display = e.limits ? "" : "none";
   renderHow($("howText"), e.how || "");
   $("howBtn").style.display = e.how ? "" : "none";
+  $("dataPlotControls").hidden = e.slug !== "data-plot";
   $("editor").value = e.sample;
-  $("editor").style.fontSize = e.sample.length > 28 ? "clamp(17px,2.2vw,26px)" : e.sample.length > 16 ? "clamp(20px,2.6vw,30px)" : "";
+  $("editor").style.fontSize = e.slug === "data-plot" ? "clamp(28px,4.2vw,48px)" : e.sample.length > 28 ? "clamp(17px,2.2vw,26px)" : e.sample.length > 16 ? "clamp(20px,2.6vw,30px)" : "";
   $("proof").src = `experiments/${e.slug}/proof.png`;
   $("codePath").textContent = `experiments/${e.slug}/build_${e.slug}.py`;
   $("code").textContent = "Open to load…";

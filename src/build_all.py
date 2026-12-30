@@ -99,6 +99,7 @@ EXPERIMENTS = [
     ("sudoku", "Sudoku"),
     ("wordle", "Wordle"),
     ("csvchart", "CSVChart"),
+    ("data-plot", "DataPlot"),
     ("worldmap", "WorldMap"),
     ("timeline", "Timeline"),
     ("periodic", "Periodic"),
