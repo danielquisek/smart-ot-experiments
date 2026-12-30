@@ -2429,7 +2429,7 @@ $("sheetClose").onclick = closeMenu;
       setTimeout(() => { document.body.classList.remove("menu-open"); nav.style.transform=""; nav.style.transition=""; nav.style.animation=""; }, 250);
     } else {
       nav.style.transform = "translateY(0)";
-      setTimeout(() => { nav.style.transform=""; nav.style.transition=""; nav.style.animation=""; }, 260);
+      setTimeout(() => { nav.style.transform=""; nav.style.transition=""; }, 260);
     }
   };
   nav.addEventListener("touchend", end);
