@@ -1648,13 +1648,14 @@
   "name": "Wordle",
   "group": "Games & puzzles",
   "tech": "Colour",
-  "desc": "GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs).",
-  "how": "1. Type a guess and answer pair like CRANE/SLATE, then a space.\n2. The guess colours green, yellow and grey exactly as in the game.\n3. Guess first, answer second: only 20 table pairs are built in, each colouring precomputed.\n4. Any other pair shows nothing, because the font cannot compare arbitrary words letter by letter.",
-  "limits": "Only the 20 table pairs, guess first, with a trailing boundary and no attached letter, digit, underscore or slash before the guess. An invalid longer guess such as XCRANE/SLATE stays plain.",
-  "sample": " CRANE/SLATE \n SPEED/ERASE ",
+  "desc": "Score any two five-letter ASCII strings like Wordle, with exact duplicate-letter accounting.",
+  "how": "Type a five-letter guess, a slash, then a five-letter answer. Exact-position matches turn green first and consume their matching answer letters. Five successive contextual lookups mark the remaining guesses yellow only when an unused copy of that letter exists, consuming that copy, and leave the rest grey. Both uppercase and lowercase pairs work; the answer stays plain. No pre-enumerated word-pair table or dictionary.",
+  "limits": "Exactly five ASCII letters on each side, both uppercase or both lowercase, no attached letter, digit, mark, underscore or slash. End-of-run or punctuation works. Any strings are scored, not checked against a dictionary. Mixed case, longer words and malformed tokens stay literal.",
+  "sample": "CRANE/SLATE\nSHEEP/SPEED\nLEVEL/HELLO",
   "keywords": "wordle guess answer tiles game",
   "technologies": [
    "Contextual (calt)",
+   "State machines",
    "COLR v0"
   ]
  },

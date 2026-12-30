@@ -42,7 +42,7 @@ STATEFUL = set("""Autogroup AxisDemo Barcode Bounce Brainfuck Burn CapitalQuiz C
  Magnitude MagnitudeWeight Markdown Mastermind Math Medical Melt Minesweeper PWStrength
  Redact Rounder SemVer SigFigs Snake Stego Syntax TemperatureWeight TicTacToe
  Volume Wave WhisperShout Wind Battleship LightsOut Carry Equation
- Turtle PixelCanvas Nested PathWriter Circuit Rewrite Tennis Tetris WordSearch""".split())
+ Turtle PixelCanvas Nested PathWriter Circuit Rewrite Tennis Tetris WordSearch Wordle""".split())
 # Deliberate advances, geometry/offsets or positioning demonstrations.
 POSITIONING = set("""Spacing Kern Ligature Guides Tracing Autogroup Rounder Gravity Wave
  Melt Wind Echo Buoyancy Bounce HeadingOptical QuoteSlant CodeMono ReadingLevel

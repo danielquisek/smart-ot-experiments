@@ -123,7 +123,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Chess** | Algebraic notation renders as drawn figurines; castling, captures and checks marked. | `Nf3 d5 2. c4 e6 3. Nc3 Nf6 O-O` |
 | **FEN** | Chess board drawn above a FEN string or fen: code (8 table positions). | `fen:start` |
 | **Sudoku** | 9-digit rows in grid cells; duplicate digits in the row flag red. | `530070000 / 112233445` |
-| **Wordle** | GUESS/ANSWER pairs colour green/yellow/grey like the game (20 table pairs). | `CRANE/SLATE SPEED/ERASE` |
+| **Wordle** | Any five-letter ASCII GUESS/ANSWER pair scores green/yellow/grey with exact duplicate accounting. | `CRANE/SLATE SPEED/ERASE` |
 | **Maze** | Type a seed (1–20, maze, labyrinth) with a boundary each side, a solvable 9×9 maze appears above it. | ` 7  13  maze ` |
 | **TicTacToe** | Play tic-tac-toe against the font: type your moves as digits 1–9 and it replies as O with perfect play — it never loses. | `529` |
 | **Snake** | A playable Snake game in the font: steer with w a s d, every letter carries the 8×8 board after that move, eat apples, do not crash. | `ddwwaass` |

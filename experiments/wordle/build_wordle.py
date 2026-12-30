@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
-"""SmartOT Wordle: guess/answer pairs colour like the game (calt + COLR).
+"""Exact Wordle-style scoring for any two five-letter ASCII strings.
 
-Type GUESS/ANSWER from the table -- "CRANE/SLATE" -- followed by a
-space or punctuation, and the guess letters sit on Wordle tiles:
-green for the right letter in the right place, yellow for a letter
-that is in the answer elsewhere, grey for a letter that is not (or
-whose copies are already accounted for -- duplicate letters are scored
-with the real game rules, computed in this builder). The answer stays
-plain ink. Uppercase and lowercase pairs both work. Text untouched.
+The slash is gated only for a complete upper- or lowercase token; all exact
+matches turn green and consume their matching answer letter. Five subsequent
+left-to-right stages mark yellow guesses and consume exactly one remaining
+copy of that answer letter, using temporary glyph state. Remaining guesses
+turn grey and answer/gate state is restored. No word-pair table, dictionary
+or JavaScript; all scoring happens in GSUB and original text is untouched.
 
-Limits: a font cannot score arbitrary pairs, so only the 20 table
-pairs colour; any other GUESS/ANSWER does nothing. The guess must come
-first, with no preceding letter/digit/underscore/slash attached and a
-trailing boundary after the answer. Tiles are square-ish blocks behind the letters, not the game's
-exact grid, and there is no keyboard, share grid or hard mode.
+Use five uppercase or five lowercase ASCII letters on both sides; no mixed
+case, spaces inside, adjacent word characters, or chained slash tokens.
+End-of-run works. This scores strings, not dictionary membership.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, letters_of
+from smartot_helpers import load, glyph_for, add_glyph, composite, set_colr, rename, fea_class
+import string
+import unicodedata
 
 PAIRS = [  # (guess, answer)
     ("CRANE", "SLATE"), ("AUDIO", "ADIEU"), ("SPEED", "ERASE"),
@@ -100,47 +99,88 @@ def build_wordle(base_path, out_path, family):
             twins[(ch, colour)] = name
         return twins[(ch, colour)]
 
-    letters = sorted({c for pair in PAIRS for w in pair for c in w})
-    for ch in letters:
-        for form in (ch, ch.lower()):
-            for colour in COLOUR_IDX:
-                twin(form, colour)
-
-    boundary = " ".join(g for g in (glyph_for(f, c) for c in " .,;:!?)]") if g)
-    slash = glyph_for(f, "/")
-    fea = ""
-    for ch in letters:            # a letter in any state (orig or tiled)
-        for form in (ch, ch.lower()):
-            g = glyph_for(f, form)
-            any_state = " ".join([g] + [twin(form, c) for c in COLOUR_IDX])
-            fea += f"@any{g} = [{any_state}];\n"
-    # All letter states and digits count as a glued prefix. Guard each
-    # position, not just the first tile, so a partially uncoloured invalid
-    # guess cannot begin scoring at its second or later letter.
-    left_guard=list(dict.fromkeys(letters_of(f)
-                                 +[glyph_for(f,c) for c in "0123456789_/"]
-                                 +list(twins.values())))
-    fea += "@wordleLeft = [" + " ".join(left_guard) + "];\n"
-    fea += "feature calt {\n  lookup WordleTiles {\n"
-    scoring=[]
-    guards=[]
-    for guess, answer in PAIRS:
-        colours = score(guess, answer)
-        for form_guess, form_answer in ((guess, answer),
-                                        (guess.lower(), answer.lower())):
-            for i in range(5):
-                before = " ".join(f"@any{glyph_for(f, c)}"
-                                  for c in form_guess[:i])
-                after = " ".join([glyph_for(f, c) for c in form_guess[i + 1:]]
-                                 + [slash]
-                                 + [glyph_for(f, c) for c in form_answer]
-                                 + [f"[{boundary}]"])
-                target = glyph_for(f, form_guess[i])
-                ctx = f"{before} " if before else ""
-                guards.append(f"    ignore sub @wordleLeft {ctx}{target}' {after};\n")
-                scoring.append(f"    sub {ctx}{target}' {after} by {twin(form_guess[i], colours[i])};\n")
-    fea += "".join(guards+scoring)
-    fea += "  } WordleTiles;\n} calt;\n"
+    letters = string.ascii_letters
+    raw = {c:glyph_for(f,c) for c in letters}
+    for c in letters:
+        for colour in COLOUR_IDX:
+            twin(c,colour)
+    slash=glyph_for(f,"/")
+    gates={}
+    consumed={}
+    fresh={}
+    for c in letters:
+        g=raw[c];adv=f["hmtx"][g][0]
+        consumed[c]=composite(f,f"{g}.wordleConsumed",[(g,0,0)],adv)
+        fresh[c]=composite(f,f"{g}.wordleFresh",[(g,0,0)],adv)
+    for case in ("U","L"):
+        gates[case]=composite(f,f"slash.wordle{case}",[(slash,0,0)],f["hmtx"][slash][0])
+    guard=sorted({g for cp,g in f.getBestCmap().items()
+                  if unicodedata.category(chr(cp))[0] in "LMN"
+                  or unicodedata.category(chr(cp))=="Pc"}|{slash})
+    fea=fea_class("Word",guard)
+    cases={"U":string.ascii_uppercase,"L":string.ascii_lowercase}
+    for case,chars in cases.items():
+        fea+=fea_class("Raw"+case,[raw[c] for c in chars])
+        fea+=fea_class("Guess"+case,[g for c in chars for g in
+                           (raw[c],twin(c,"green"),twin(c,"yellow"),twin(c,"grey"))])
+        fea+=fea_class("Ans"+case,[g for c in chars for g in (raw[c],consumed[c],fresh[c])])
+        for c in chars:
+            # At the current yellow pass, no earlier raw copy of this letter
+            # and no fresh marker may precede the answer glyph being consumed.
+            before=[raw[x] for x in chars if x!=c]+[consumed[x] for x in chars]
+            fea+=fea_class("Before"+c,before)
+    fea+="feature calt {\n  lookup Gate {\n"
+    for case in cases:
+        field=" ".join(["@Raw"+case]*5)
+        fea+=f"    ignore sub @Word {field} {slash}';\n"
+        fea+=f"    ignore sub {field} {slash}' {field} @Word;\n"
+        fea+=f"    sub {field} {slash}' {field} by {gates[case]};\n"
+    fea+="  } Gate;\n  lookup MarkGreen {\n"
+    def context(case,pos,letter,answer_pos,answer_letter,mark_guess=True):
+        # Build a complete 5/slash/5 context with the correct gate.
+        guess=["@Guess"+case]*5
+        ans=["@Ans"+case]*5
+        guess[pos]=letter+("'" if mark_guess else "")
+        ans[answer_pos]=answer_letter+("" if mark_guess else "'")
+        return " ".join(guess+[gates[case]]+ans)
+    for case,chars in cases.items():
+        for i in range(5):
+            for c in chars:
+                fea+=f"    sub {context(case,i,raw[c],i,raw[c])} by {twin(c,'green')};\n"
+    fea+="  } MarkGreen;\n  lookup ConsumeGreen {\n"
+    for case,chars in cases.items():
+        for i in range(5):
+            for c in chars:
+                fea+=f"    sub {context(case,i,twin(c,'green'),i,raw[c],False)} by {consumed[c]};\n"
+    fea+="  } ConsumeGreen;\n"
+    for i in range(5):
+        fea+=f"  lookup Yellow{i} useExtension {{\n"
+        for case,chars in cases.items():
+            for c in chars:
+                for j in range(5):
+                    fea+=f"    sub {context(case,i,raw[c],j,raw[c])} by {twin(c,'yellow')};\n"
+        fea+=f"  }} Yellow{i};\n  lookup ConsumeYellow{i} useExtension {{\n"
+        for case,chars in cases.items():
+            for c in chars:
+                for j in range(5):
+                    guess=["@Guess"+case]*5;guess[i]=twin(c,"yellow")
+                    ans=["@Before"+c]*j+[raw[c]+"'"]+["@Ans"+case]*(4-j)
+                    ctx=" ".join(guess+[gates[case]]+ans)
+                    fea+=f"    sub {ctx} by {fresh[c]};\n"
+        fea+=f"  }} ConsumeYellow{i};\n  lookup FinishYellow{i} {{\n"
+        for c in letters:fea+=f"    sub {fresh[c]} by {consumed[c]};\n"
+        fea+=f"  }} FinishYellow{i};\n"
+    fea+="  lookup MarkGrey {\n"
+    for case,chars in cases.items():
+        for i in range(5):
+            for c in chars:
+                guess=["@Guess"+case]*5;guess[i]=raw[c]+"'"
+                ctx=" ".join(guess+[gates[case]]+["@Ans"+case]*5)
+                fea+=f"    sub {ctx} by {twin(c,'grey')};\n"
+    fea+="  } MarkGrey;\n  lookup RestoreAnswer {\n"
+    for c in letters:fea+=f"    sub {consumed[c]} by {raw[c]};\n"
+    for gate in gates.values():fea+=f"    sub {gate} by {slash};\n"
+    fea+="  } RestoreAnswer;\n} calt;\n"
     addOpenTypeFeaturesFromString(f, fea, tables={"GSUB"})
     set_colr(f, layers, [GREEN, YELLOW, GREY, WHITE])
     fix_component_flags(f)
