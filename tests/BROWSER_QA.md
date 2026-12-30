@@ -31,6 +31,39 @@ unsupported colour technology, or a sample whose trigger hasn't fired.
 Do not interpret a pixel change alone as semantic correctness. The
 existing native shaping tests independently check semantic fixtures.
 
+### Expanded editing audit
+
+```sh
+# Whole registry: enter each published specimen character by character.
+python tests/playwright_browser_qa.py --browser chromium --out /tmp/qa-all-live --all-live
+# Focused exact positive/negative cases in Home cards and new detail editors.
+python tests/playwright_browser_qa.py --browser chromium --out /tmp/qa-focused --smoke --home-edges --new-edges
+```
+
+`--all-live` runs the full registry loop, compares the complete raw text,
+both calt states against the original batch-rendered specimen, and the
+render restored after switching calt off/on. True animated SVG frames are
+excluded from equality, not silently counted as static passes. The report
+stores per-specimen keyboard-entry wall time as a rough runner diagnostic,
+not an isolated shaping benchmark or user latency measurement.
+
+A stale Blink run is supported by a mismatch of live calt-on versus fresh
+calt-on while calt-off remains identical and the ordinary off/on toggle
+restores the original shape. In the 166-experiment audit there were 77
+newly reproduced cases with this exact signature (32 of them had no
+visible contextual substitution at all during typing). The existing
+native CSS feature refresh is scoped to the 90 demonstrated experiments,
+only while calt is on in Blink, and skips active composition; it does not
+rewrite raw text, change selection, or synthesize glyphs. The same
+refresh is used in the Home editable card and detail textarea.
+
+Focused tests compare malformed inputs at the same font size in the four
+size-switch examples (PixelCanvas, Turtle, Nonogram, WordSearch), so CSS
+presentation changes aren't mistaken for GSUB effects. A positive or
+negative case is not certified solely by a pixel delta: compare native
+semantic tests and verify raw input round trips independently. Rerun the
+whole-registry lane after adding or changing experiments.
+
 Linux Playwright WebKit is a surrogate and the 390×844 viewport is only
 responsive-layout testing, not native Safari or an iPhone.
 
