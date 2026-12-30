@@ -3257,10 +3257,13 @@ function renderHome(){
     });
     sample.addEventListener("input", ev => {
       if (!ev.isComposing) normaliseHomeSample(sample);
+      refreshBlinkCalt(ev, e.slug, sample.dataset.calt !== "0");
       saveHomeState(sample);
     });
-    sample.addEventListener("compositionend", () => {
-      normaliseHomeSample(sample); saveHomeState(sample);
+    sample.addEventListener("compositionend", ev => {
+      normaliseHomeSample(sample);
+      refreshBlinkCalt(ev, e.slug, sample.dataset.calt !== "0");
+      saveHomeState(sample);
     });
     if (e.slug === "pixelcanvas" || e.slug === "turtle" || e.slug === "nonogram" || e.slug === "word-search") sample.style.fontSize = sample.dataset.calt === "0" ? "20px" : "clamp(60px,8vw,80px)";
     else if (e.slug === "tetris") sample.style.fontSize = "clamp(72px,10vw,100px)";
@@ -3337,16 +3340,18 @@ $("themeBtn").onclick = () => {
   });
 };
 $("brandBtn").onclick = showHome;
-// Blink can retain the pre-edit glyph run when calt looks back from a
-// newly typed final character. The verified affected detail specimens
-// (Rounder, Expiry, Wordle, DataPlot) shape correctly on a feature change.
-// Invalidate that layout without changing the editable text, selection,
-// composition or undo history. Other engines/experiments stay unchanged.
+// Blink can retain a pre-edit glyph run when calt looks back from a
+// newly typed final character. Limit invalidation to the 13 experiments
+// reproduced in browser QA, in both the detail editor and Home specimens.
+// Never change raw text, selection, native undo or active IME composition.
 const BLINK_EDIT_RESHAPE = /\b(?:HeadlessChrome|Chrome|Chromium)\/\d/.test(navigator.userAgent) && !caps.ios;
-const BLINK_EDIT_RESHAPE_SLUGS = new Set(["rounder","expiry","wordle","data-plot"]);
-function refreshBlinkCalt(ev){
-  if (!BLINK_EDIT_RESHAPE || ev.isComposing || !current ||
-      !BLINK_EDIT_RESHAPE_SLUGS.has(current.slug) || !$("calt").checked) return;
+const BLINK_EDIT_RESHAPE_SLUGS = new Set([
+  "rounder","expiry","wordle","data-plot","carry","pathwriter","equation",
+  "circuit","rewrite","nonogram","word-search","turtle","pixelcanvas"
+]);
+function refreshBlinkCalt(ev, slug, enabled){
+  if (!BLINK_EDIT_RESHAPE || ev.isComposing || !enabled ||
+      !BLINK_EDIT_RESHAPE_SLUGS.has(slug)) return;
   const ed = ev.currentTarget;
   const settings = ed.style.fontFeatureSettings;
   ed.style.fontFeatureSettings = '"calt" 0';
@@ -3360,8 +3365,11 @@ function growEditor(){
   ed.style.height = "auto";
   ed.style.height = ed.scrollHeight + "px";
 }
-$("editor").addEventListener("input", ev => { refreshBlinkCalt(ev); growEditor(); });
-$("editor").addEventListener("compositionend", ev => { refreshBlinkCalt(ev); growEditor(); });
+function updateEditorAfterInput(ev){
+  refreshBlinkCalt(ev, current?.slug, $("calt").checked); growEditor();
+}
+$("editor").addEventListener("input", updateEditorAfterInput);
+$("editor").addEventListener("compositionend", updateEditorAfterInput);
 function select(e, push = true){
   document.body.classList.add("detail");
   current = e; paletteState = null;
