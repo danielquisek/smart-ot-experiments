@@ -108,6 +108,7 @@ pre code{background:none;padding:0}
 .picker{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:400;color:var(--ink-3)}
 .picker input{width:56px;height:40px;border:0;border-radius:16px;background:none;cursor:pointer;padding:8px}
 img.proof{max-width:100%;border-radius:var(--radius-m);background:#fff}
+#pagerName{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:8px 4px}
 .pager{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;display:none;align-items:center;gap:8px;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(14px);color:var(--paper);border-radius:var(--pill);padding:8px;}
 .pager button{border:0;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:inherit;font-size:16px;cursor:pointer}
 .pager button:active{background:var(--accent)}
@@ -261,7 +262,7 @@ body.detail .tech-chips{display:none}
 </div>
 <div class="pager" aria-label="Previous and next experiment">
 <button id="prevExp" type="button" aria-label="Previous experiment"><i data-lucide="arrow-left"></i></button>
-<span id="pagerName"></span>
+<button id="pagerName" type="button" aria-label="Open experiment menu"></button>
 <button id="nextExp" type="button" aria-label="Next experiment"><i data-lucide="arrow-right"></i></button>
 </div>
 <footer><span>Built on <a href="https://github.com/rsms/inter">Inter</a> (OFL); code MIT.</span></footer>
@@ -2252,6 +2253,7 @@ function step(d){
   document.querySelector("main").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("menuBtn").onclick = () => document.body.classList.add("menu-open");
+$("pagerName").onclick = () => document.body.classList.add("menu-open");
 let lastScrollY = window.scrollY;
 window.addEventListener("scroll", () => {
   const y = window.scrollY;
