@@ -7,8 +7,8 @@ centred over the word, in purple (COLR); the word itself stays foreground.
 Appears once a word boundary (space/punctuation) follows. Capitalised
 variants included. Text layer untouched.
 
-Limits: fixed 20-word dictionary, one respelling per word (no dialect or
-context variants -- schedule is the US "skedzul"), respellings are rough
+Limits: fixed 80-word dictionary, one respelling per word (no dialect or
+context variants -- schedule is the US "skedžul"), respellings are rough
 Czech approximations, not IPA; no inflections ("hours", "debts" do not
 match); a lower-case word at the very start of a text has no preceding
 boundary to match against, so use the capitalised form there.
@@ -28,6 +28,27 @@ DICT = {
     "queue": "kjú", "colonel": "kérnl", "receipt": "risít",
     "honest": "onest", "hour": "aur", "tongue": "tang", "genre": "žánr",
     "recipe": "resipi",
+    # -ough and friends
+    "thought": "sót", "laugh": "láf", "cough": "kof", "tough": "taf",
+    "dough": "dou", "thorough": "sara", "clothes": "klouz",
+    "rhythm": "ridm", "yacht": "jot", "chaos": "kejos",
+    "character": "keriktr", "chemistry": "kemistri", "stomach": "stamik",
+    "machine": "mašín", "lieutenant": "leftenent", "squirrel": "skvirl",
+    "iron": "ajrn", "chocolate": "čoklet", "temperature": "temprčr",
+    "library": "lajbreri", "favourite": "fejvrit", "usually": "júžuli",
+    "actually": "ekčuli", "rendezvous": "rondevú", "gaol": "džejl",
+    "vase": "váz", "tomato": "tomátou", "pyjamas": "pidžámz",
+    "honour": "onr", "knight": "najt", "know": "nou",
+    "psychology": "sajkolodži", "quay": "kí", "scheme": "skím",
+    "technique": "tekník", "unique": "juník", "colleague": "kolíg",
+    "cupboard": "kabrd", "breakfast": "brekfest", "christmas": "krismas",
+    "handkerchief": "henkrčif", "giraffe": "džiráf", "anxiety": "engzajeti",
+    "exhibition": "eksibišn", "answer": "ánsr", "sword": "sórd",
+    "climb": "klajm", "castle": "kásl", "listen": "lisn",
+    "mortgage": "morgidž", "aisle": "ajl", "weight": "vejt",
+    "height": "hajt", "business": "biznis", "women": "vimin",
+    "busy": "bizi", "sugar": "šugr", "says": "sez", "again": "egen",
+    "doubt": "daut",
 }
 PURPLE = (0x7B, 0x2C, 0xBF, 0xFF)
 SCALE = 0.42

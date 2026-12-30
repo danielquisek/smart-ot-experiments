@@ -104,6 +104,14 @@ EXPERIMENTS = [
     ("periodic", "Periodic"),
     ("phrasebook", "Phrasebook"),
     ("selfspecimen", "SelfSpecimen"),
+    ("urgency", "Urgency"),
+    ("volume", "Volume"),
+    ("era", "Era"),
+    ("price-weight", "PriceWeight"),
+    ("question-doubt", "QuestionDoubt"),
+    ("formality", "Formality"),
+    ("reading-level", "ReadingLevel"),
+    ("temperature-weight", "TemperatureWeight"),
 ]
 
 def main():

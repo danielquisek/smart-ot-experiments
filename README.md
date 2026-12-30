@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (97)
+## Experiments (105)
 
 ### Early readers & writers
 
@@ -71,20 +71,20 @@ substitution still happens, colour flagging disappears.
 
 | Experiment | What it does | Try typing |
 |---|---|---|
-| **Math** | Guess the result after =: red while wrong, green when correct. | `7 + 5 =` |
+| **Math** | Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column. | `1508 x 9 = 13572` |
 | **Rounder** | Second decimal coloured by rounding direction, later digits pale. | `3.14159  2.71828  1.005` |
 | **Magnitude** | Numbers coloured by digit count: thousands blue, millions purple, billions red. | `42  12500  12500000  3400000000` |
 | **Autogroup** | Long digit strings display grouped in threes; text stays raw. | `1234567  123456789012` |
 | **SigFigs** | First three significant figures stay ink; the rest, incl. trailing zeros, go pale. | `12345  0.0042  1.2300` |
-| **Scientific** | Scientific notation appears above small decimals and long round numbers. | `0.00042  4200000` |
-| **Prefix** | SI-scaled value above: 1500 m shows 1.5 km. | `1500 m  500 ml  12000` |
-| **FracDec** | Fraction and decimal shown above each other, both ways. | `1/2  1/3  0.5  0.125` |
-| **Ratio** | Simplifiable ratios orange with simplified form above; simplest green. | `6:9 and 10:15 and 2:3` |
+| **Scientific** | Scientific notation appears above small decimals and long round numbers, negatives included. | `0.00042  -4200000` |
+| **Prefix** | SI-scaled value above: 1500 m shows 1.5 km, -1500 m shows -1.5 km. | `-1500 m  500 ml  12000` |
+| **FracDec** | Fraction and decimal shown above each other, both ways, negatives included. | `1/2  -1/3  0.5  -0.125` |
+| **Ratio** | Simplifiable ratios orange with simplified form above; simplest green. A leading minus is kept: -6:9 shows -2:3. | `-6:9 and 10:15 and -2:3` |
 | **PercentBar** | Progress bar under integer percents; overflow past 100% taller and red. | `5% 25% 50% 87% 100% 150%` |
-| **BaseConv** | Hex and binary literals show their decimal value above. | `0xFF 0x10 0b1010 0b1111` |
-| **Checksum** | Scoped demo: known test cards/IBAN validate, altered check digit red. | `4242 4242 4242 4242` |
+| **BaseConv** | Hex and binary literals show their decimal value above, negatives included: -0xFF shows =-255. | `-0xFF 0x10 -0b1010 0b1111` |
+| **Checksum** | Real Luhn check for any 13–19 digit card number: final digit green if the checksum passes, red if it fails. | `4242 4242 4242 4242` |
 | **Dimensions** | Number+unit coloured by physical dimension. | `5 kg + 3 m; 90 min; 36,6 °C` |
-| **Variables** | Formula variables keep consistent colours; words stay ink. | `x + y = z;  2x + 3y = 10` |
+| **Variables** | Formula variables keep consistent colours, Greek included; words stay ink. | `α + β = γ;  θ = 2λ` |
 | **Chart** | Digits render as a linear bar chart. | `0123456789 11235813` |
 | **Spark** | Digit sequences render as a sparkline. | `1357924680 1123581321` |
 | **Area** | Digit sequences render as a filled area chart. | `1357924680 1123581321` |
@@ -124,7 +124,7 @@ substitution still happens, colour flagging disappears.
 | **Syntax** | Code highlighting in the font: keywords purple, strings green, numbers orange, comments grey. | `def greet(name): return "hi " + name  # say hi` |
 | **Markdown** | Markdown source restyled in place: headings bigger, **bold** faux-bold, `code` banded, list markers orange. | `` **Bold**, `code`, - item, # heading `` |
 | **Log** | Log levels coloured (ERROR red, WARN orange, INFO blue, DEBUG grey), timestamps dimmed. | `08:52:43 ERROR connection failed, 08:52:44 INFO retrying` |
-| **Diff** | Diff colouring: +/− lines (marker + space) green/red, @@ hunks purple, file headers bold. | `@@ -1,2 +1,2 @@ - old line + new line` |
+| **Diff** | Diff colouring: +/− lines green/red (spaced or real +added/−removed at line start), @@ hunks purple, file headers bold. | `@@ -1,2 +1,2 @@ -old line +new line` |
 | **SemVer** | Version segments coloured major/minor/patch; prerelease orange, build metadata grey. | `v1.4.2 2.0.0-rc.1+build.5` |
 | **IPGuard** | IPv4 octets, MAC pairs and UUID groups coloured; invalid octet over 255 red. | `192.168.0.1 10.0.0.256` |
 
@@ -168,6 +168,14 @@ substitution still happens, colour flagging disappears.
 | **QuoteSlant** | Quoted text slants like italic (shear twins); quote marks dim. | `Řekl „ahoj světe“ nahlas.` |
 | **WhisperShout** | Lowercase words whisper light (300), ALL-CAPS shouts black (900), MixedCase regular. | `ticho prosím POZOR MixedCase klid` |
 | **CodeMono** | `backtick spans` render monospaced (uniform advance, wght 500); backticks dim. | `` Run `npm install` then `x = 42`. `` |
+| **Urgency** | Urgent words (EN + CZ) swell wght 800 expanded, calm words shrink wght 300 condensed. | `urgent: send it now, deadline today. relax, later, calm.` |
+| **Volume** | Exclamation marks turn up the weight: word! 600, word!! 750, word!!! 900; stretched words (nooo) 800. | `yes! yes!! yes!!! nooo pleeease` |
+| **Era** | Years wear their age: before 1900 light and small, 1900s regular, 2000s semibold, 2020s extra-bold. | `1348  1918  1989  2010  2026` |
+| **PriceWeight** | Prices get heavier as they get bigger: under 100 light, hundreds semibold, thousands bold, ten-thousands black. | `50 Kč  500 Kč  5000 Kč  50000 Kč` |
+| **QuestionDoubt** | Doubt words (maybe, perhaps, asi, možná…) and every ? lean light and slanted (wght 300, shear); other words stay upright. | `maybe perhaps possibly? asi možná?` |
+| **Formality** | Formal words stand wide and semibold (wght 600, opsz 32, expanded); slang squeezes in light and condensed. | `therefore sincerely vážený / yeah gonna lol jo hele fakt` |
+| **ReadingLevel** | Short words (≤3 letters) light, long words (9+) semibold mono-spaced; mid-length regular — length you can see. | `a cat sat, photosynthesis complicated` |
+| **TemperatureWeight** | Temperatures step by heat: freezing light-condensed, cool regular, warm semibold, hot black-expanded. No colour. | `-5°C  8°C  21°C  36°C` |
 
 ### Codes & scanning, Games & play, Time & place, Data & tables
 

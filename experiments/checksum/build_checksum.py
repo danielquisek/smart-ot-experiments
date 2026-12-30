@@ -1,33 +1,38 @@
 #!/usr/bin/env python3
-"""SmartOT Checksum -- SCOPED DEMO, read the limits.
+"""SmartOT Checksum: real Luhn validation for any card number, in-font.
 
-Known test numbers validate themselves as you type:
-  cards  4242 4242 4242 4242 / 3782 822463 10005 (Amex) /
-         5555 5555 5555 4444 / 6011 1111 1111 1117
-         -> last (check) digit green; any other last digit red.
-  IBAN   CZ65 0800 0000 1920 0014 5399
-         -> head CZ65 green; altered check digits (CZ00 ...) red.
-Unspaced forms work too. Colour appears when the final digit is typed.
-Text layer untouched.
+Type a 13-19 digit card number and its final (check) digit turns green
+if the Luhn checksum passes, red if it fails -- for any number, not a
+list of test cards. Grouped forms with single spaces are recognised in
+the usual layouts (4-4-4-4, Amex 4-6-5, Diners 4-6-4, 4-4-4-1 for 13
+digits, 4-4-4-4-1/2/3 for 17-19). Text layer untouched.
 
-Why scoped: a font cannot compute. Luhn needs a weighted digit sum
-mod 10 over 15-16 digits and IBAN needs mod-97 over ~24 characters;
-OpenType contextual substitution is a finite pattern table with no
-arithmetic, so a general validator would need a rule per possible
-number. This font is therefore an explicit pattern table for the five
-published test numbers above (validity asserted at build time below),
-plus one generalisable extension of the table: any single-digit typo
-anywhere in a listed card (spaced form) turns its check digit red, and
-any single-digit typo in the listed IBAN body turns its head red --
-i.e. the table covers each listed number and its one-digit neighbours
-(~900 patterns), which is exactly the "did I mistype one digit?" case.
+How: Luhn is a finite-state computation, so the font runs it as one.
+Continuation digits (preceded by a letter/digit, or by a space that
+follows a digit) are pre-marked .cont, so only a standalone number's
+first digit is plain. A start pattern then matches the exact length
+(13-19 digits, grouped or not) with boundary guards -- a longer digit
+string, a glued letter, or an extra space-separated group blocks it --
+and stamps the first digit with a state glyph carrying the running
+Luhn sum mod 10 and whether the next digit is doubled. That state
+propagates digit to digit (across group spaces, which carry it too);
+the final digit, recognised by having no continuation after it, turns
+green exactly when the completed sum is 0 mod 10, red otherwise.
+Knowing the length at the start is what fixes the doubling parity,
+which is why the start patterns are exact-length.
 
-Limits, plainly: any other card/IBAN -- including a perfectly valid
-real one -- gets NO colour at all (absence of green does not mean
-invalid). Two or more altered digits, different grouping (4242-4242),
-lowercase cz65, and other countries' IBANs are not recognised. Do not
-use this to validate real payments; it is a demonstration that the
-pattern-table approach works for a known set, and where it stops.
+Limits, plainly: the number must stand alone -- not glued to letters
+or digits, and not preceded/followed by a digit plus a space, so
+separate two numbers with a newline or punctuation, not a single
+space. Only the groupings above; hyphens, double spaces and other
+groupings get no colour. Lengths outside 13-19 get no colour. This is
+Luhn only: it says nothing about whether a card exists, and there is
+no IBAN mod-97 check (that state -- remainder mod 97 combined with
+the head digits and length -- does not fit in a reasonable font; the
+separate IBAN experiment groups IBANs visually but does not validate
+them either). The old scoped demo's five test numbers all still
+validate, now as ordinary cases of the general rule; its IBAN colour
+is gone.
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
@@ -39,113 +44,161 @@ from smartot_helpers import load, glyph_for, composite, set_colr, rename
 GREEN = (0x0E, 0x7A, 0x3D, 0xFF)
 RED = (0xD9, 0x2B, 0x2B, 0xFF)
 
-CARDS = ["4242 4242 4242 4242", "3782 822463 10005",
-         "5555 5555 5555 4444", "6011 1111 1111 1117"]
-IBAN = "CZ65 0800 0000 1920 0014 5399"
+# recognised space groupings per length (unspaced always works too)
+GROUPINGS = {
+    13: [(4, 4, 4, 1)],
+    14: [(4, 6, 4)],
+    15: [(4, 6, 5)],
+    16: [(4, 4, 4, 4)],
+    17: [(4, 4, 4, 4, 1)],
+    18: [(4, 4, 4, 4, 2)],
+    19: [(4, 4, 4, 4, 3)],
+}
+
+LETTERS = ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+           "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ")
+
+
+def doubled(d):
+    return d * 2 - 9 if d * 2 > 9 else d * 2
 
 
 def luhn_ok(s):
     total = 0
     for i, ch in enumerate(reversed([c for c in s if c.isdigit()])):
         d = int(ch)
-        if i % 2 == 1:
-            d = d * 2 - 9 if d * 2 > 9 else d * 2
-        total += d
+        total += doubled(d) if i % 2 == 1 else d
     return total % 10 == 0
 
 
-def iban_ok(s):
-    s = s.replace(" ", "")
-    rearr = s[4:] + s[:4]
-    num = "".join(str(int(c, 36)) if c.isalpha() else c for c in rearr)
-    return int(num) % 97 == 1
-
-
-assert all(luhn_ok(c) for c in CARDS)
-assert iban_ok(IBAN)
-assert not luhn_ok(CARDS[0][:-1] + "3")
-assert not iban_ok("CZ00" + IBAN[4:])
+# published test numbers (valid) and one-digit alterations (invalid)
+for _n in ("4242424242424242", "378282246310005", "5555555555554444",
+           "6011111111111117", "4222222222222"):
+    assert luhn_ok(_n), _n
+    assert not luhn_ok(_n[:-1] + str((int(_n[-1]) + 1) % 10)), _n
 
 
 def build_checksum(base_path, out_path, family):
     f = load(base_path)
-    glyph = {c: glyph_for(f, c) for c in "0123456789CZ "}
+    digits = [glyph_for(f, str(d)) for d in range(10)]
+    letters = [glyph_for(f, c) for c in LETTERS]
+    space = glyph_for(f, " ")
     layers = {}
-    for c in "0123456789CZ":
-        g = glyph[c]
+    for d in range(10):
+        g = digits[d]
+        composite(f, f"{g}.cont", [(g, 0, 0)], f["hmtx"][g][0])
         for suffix, idx in (("green", 0), ("red", 1)):
             composite(f, f"{g}.{suffix}", [(g, 0, 0)], f["hmtx"][g][0])
             layers[f"{g}.{suffix}"] = [(g, idx)]
+        # state glyphs: running sum mod 10, next-digit-doubled flag
+        for total in range(10):
+            for nxt in (0, 1):
+                composite(f, f"{g}.s{total}n{nxt}", [(g, 0, 0)],
+                          f["hmtx"][g][0])
+    for g in letters:
+        composite(f, f"{g}.cont", [(g, 0, 0)], f["hmtx"][g][0])
+    composite(f, f"{space}.ad", [(space, 0, 0)], f["hmtx"][space][0])
+    for total in range(10):
+        for nxt in (0, 1):
+            composite(f, f"{space}.s{total}n{nxt}", [(space, 0, 0)],
+                      f["hmtx"][space][0])
 
-    fea = ("lookup toGreen {\n" + "".join(
-               f"  sub {glyph[c]} by {glyph[c]}.green;\n"
-               for c in "0123456789CZ") + "} toGreen;\n"
-           "lookup toRed {\n" + "".join(
-               f"  sub {glyph[c]} by {glyph[c]}.red;\n"
-               for c in "0123456789CZ") + "} toRed;\n"
-           "@csD = [" + " ".join(glyph[str(d)] for d in range(10)) + "];\n"
-           "@csGuard = [" + " ".join(sorted(
-               {glyph_for(f, c) for c in
-                "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-                if glyph_for(f, c)})) + "];\n")
+    def cls(name, glyphs):
+        return f"@{name} = [{' '.join(glyphs)}];\n"
 
-    def rule(text, mark_positions, lookup):
-        parts, plain = [], []
-        for i, ch in enumerate(text):
-            parts.append(f"{glyph[ch]}' lookup {lookup}"
-                         if i in mark_positions else glyph[ch])
-            plain.append(f"{glyph[ch]}'" if i in mark_positions else glyph[ch])
-        pat = " ".join(plain)
-        return (f"  ignore sub @csGuard {pat};\n"
-                f"  ignore sub {pat} @csGuard;\n"
-                "  sub " + " ".join(parts) + ";\n")
+    fea = cls("csD", digits)
+    fea += cls("csDc", [f"{g}.cont" for g in digits])
+    fea += cls("csAcont", [f"{g}.cont" for g in digits + letters])
+    fea += cls("csAlnum", digits + letters)
+    fea += cls("csAlnumAny", digits + letters +
+               [f"{g}.cont" for g in digits + letters])
+    for total in range(10):
+        for nxt in (0, 1):
+            fea += cls(f"csS{total}n{nxt}",
+                       [f"{digits[d]}.s{total}n{nxt}" for d in range(10)] +
+                       [f"{space}.s{total}n{nxt}"])
 
-    valid, invalid = [], []
-    for card in CARDS:
-        for form in (card, card.replace(" ", "")):
-            last = len(form) - 1
-            valid.append(rule(form, {last}, "toGreen"))
-            # any wrong check digit: prefix exact, last digit any digit
-            # (the valid one is already green by then, so it cannot match)
-            parts = [glyph[ch] for ch in form[:-1]]
-            pat = " ".join(parts) + " @csD'"
-            invalid.append(f"  ignore sub @csGuard {pat};\n"
-                           f"  ignore sub {pat} @csGuard;\n"
-                           "  sub " + " ".join(parts) +
-                           " @csD' lookup toRed;\n")
-        # one-digit typos anywhere else in the spaced form -> check red
-        for i, ch in enumerate(card):
-            if not ch.isdigit() or i == len(card) - 1:
-                continue
-            for d in "0123456789":
-                if d != ch:
-                    typo = card[:i] + d + card[i + 1:]
-                    invalid.append(rule(typo, {len(card) - 1}, "toRed"))
-    for form in (IBAN, IBAN.replace(" ", "")):
-        head = {0, 1, 2, 3}
-        valid.append(rule(form, head, "toGreen"))
-        # any altered check digits with the exact body -> head red
-        parts = [f"{glyph['C']}' lookup toRed",
-                 f"{glyph['Z']}' lookup toRed",
-                 "@csD' lookup toRed", "@csD' lookup toRed"]
-        parts += [glyph[ch] for ch in form[4:]]
-        pat = " ".join(x.split(" lookup")[0] for x in parts)
-        invalid.append(f"  ignore sub @csGuard {pat};\n"
-                       f"  ignore sub {pat} @csGuard;\n"
-                       "  sub " + " ".join(parts) + ";\n")
-    # one-digit typos in the spaced IBAN body -> head red
-    for i, ch in enumerate(IBAN):
-        if not ch.isdigit() or i < 4:
-            continue
-        for d in "0123456789":
-            if d != ch:
-                typo = IBAN[:i] + d + IBAN[i + 1:]
-                invalid.append(rule(typo, {0, 1, 2, 3}, "toRed"))
+    # nested single-substitution lookups
+    fea += "lookup csToCont {\n" + "".join(
+        f"  sub {g} by {g}.cont;\n" for g in digits + letters) + "} csToCont;\n"
+    fea += (f"lookup csToSpaceAD {{ sub {space} by {space}.ad; "
+            "} csToSpaceAD;\n")
+    for total in range(10):
+        for nxt in (0, 1):
+            fea += f"lookup csToS{total}n{nxt} {{\n"
+            for d in range(10):
+                fea += (f"  sub {digits[d]}.cont by "
+                        f"{digits[d]}.s{total}n{nxt};\n")
+            fea += f"  sub {space}.ad by {space}.s{total}n{nxt};\n"
+            fea += f"}} csToS{total}n{nxt};\n"
+    for suffix in ("green", "red"):
+        fea += f"lookup csTo{suffix.capitalize()} {{\n" + "".join(
+            f"  sub {digits[d]}.cont by {digits[d]}.{suffix};\n"
+            for d in range(10)) + f"}} csTo{suffix.capitalize()};\n"
+    # start state per length: first digit is doubled iff length is even,
+    # the second digit iff length is odd
+    for length in range(13, 20):
+        fea += f"lookup csStart{length} {{\n"
+        for d in range(10):
+            total = (doubled(d) if length % 2 == 0 else d) % 10
+            nxt = 1 if length % 2 == 1 else 0
+            fea += f"  sub {digits[d]} by {digits[d]}.s{total}n{nxt};\n"
+        fea += f"}} csStart{length};\n"
 
-    print("checksum rules", len(valid), "valid +", len(invalid), "invalid")
-    fea += ("feature calt {\n  lookup csValid {\n" + "".join(valid) +
-            "  } csValid;\n  lookup csInvalid {\n" + "".join(invalid) +
-            "  } csInvalid;\n} calt;\n")
+    fea += "feature calt {\n"
+    # a space after a digit may be a group separator (or glue to the
+    # next token); mark it before continuation marking
+    fea += ("  lookup csMarkSpace {\n"
+            f"    sub @csD {space}' lookup csToSpaceAD;\n"
+            "  } csMarkSpace;\n")
+    fea += ("  lookup csMarkCont {\n"
+            "    sub @csAlnumAny @csAlnum' lookup csToCont;\n"
+            f"    sub {space}.ad @csD' lookup csToCont;\n"
+            "  } csMarkCont;\n")
+
+    # exact-length start patterns, longest first, boundary-guarded:
+    # no glued continuation and no extra space-separated group after
+    nrules = 0
+    fea += "  lookup csStart {\n"
+    for length in range(19, 12, -1):
+        for grouping in GROUPINGS[length] + [(length,)]:
+            toks = []
+            for gi, size in enumerate(grouping):
+                if gi:
+                    toks.append(f"{space}.ad")
+                for i in range(size):
+                    toks.append("@csD'" if not toks else "@csDc")
+            pat = " ".join(toks)
+            fea += f"    ignore sub {pat} @csAcont;\n"
+            fea += f"    ignore sub {pat} {space}.ad @csAcont;\n"
+            marked = pat.replace("@csD'", f"@csD' lookup csStart{length}", 1)
+            fea += f"    sub {marked};\n"
+            nrules += 3
+    fea += "  } csStart;\n"
+
+    # propagate the running sum; the final digit (no continuation
+    # after it) is coloured by whether the completed sum is 0 mod 10
+    fea += "  lookup csProp {\n"
+    for total in range(10):
+        for nxt in (0, 1):
+            prev = f"@csS{total}n{nxt}"
+            fea += f"    sub {prev} {space}.ad' lookup csToS{total}n{nxt};\n"
+            for d in range(10):
+                new = (total + (doubled(d) if nxt else d)) % 10
+                to = f"lookup csToS{new}n{1 - nxt}"
+                fea += f"    sub {prev} {digits[d]}.cont' {to} @csDc;\n"
+                fea += (f"    sub {prev} {digits[d]}.cont' {to} "
+                        f"{space}.ad @csDc;\n")
+                nrules += 2
+            for d in range(10):
+                new = (total + (doubled(d) if nxt else d)) % 10
+                verdict = "csToGreen" if new == 0 else "csToRed"
+                fea += (f"    sub {prev} {digits[d]}.cont' "
+                        f"lookup {verdict};\n")
+                nrules += 1
+    fea += "  } csProp;\n"
+    fea += "} calt;\n"
+    print("checksum rules", nrules)
     addOpenTypeFeaturesFromString(f, fea)
     set_colr(f, layers, [GREEN, RED])
     rename(f, family)
@@ -153,17 +206,11 @@ def build_checksum(base_path, out_path, family):
     return out_path
 
 
-
-
-
-
 LINES = [
-    "4242 4242 4242 4242    4242 4242 4242 4243",
-    "3782 822463 10005    3782 822463 10006",
-    "5555 5555 5555 4444    6011 1111 1111 1117",
-    "6011 1111 1111 1118    5555 5555 5555 4445",
-    "CZ65 0800 0000 1920 0014 5399",
-    "CZ00 0800 0000 1920 0014 5399",
+    "4242 4242 4242 4242",
+    "4242 4242 4242 4241",
+    "3782 822463 10005",
+    "4222222222222",
 ]
 
 

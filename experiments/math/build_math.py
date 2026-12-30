@@ -3,8 +3,25 @@
 Pattern-matched arithmetic facts (+ - operands 0-20, x operands 0-12,
 division exact) plus column-by-column verification with carry/borrow state
 glyphs for + and - with a single-digit operand against a number of up to
-5 digits (either side for +), and x by a single digit up to 4 digits.
-Spacing variants: none and full spaces around operator and =."""
+5 digits (either side for +), and for x by a single digit against a
+2-5 digit number (either side, answer the same length or one digit
+longer). Spacing variants: none and full spaces around operator and =
+for the facts; the column modes (+, -, x) need full spaces, and large
+multiplication is recognised with the letter x only (* and the
+multiplication sign stay with the facts table). Text layer untouched.
+
+How large multiplication works without enumerating every product: each
+answer digit is first marked with the large-operand digit in its column
+(.ma<a> variants, one pattern family per operand/answer length), then
+the single-digit multiplier's value is propagated rightwards through
+the operator, = and answer (.mb<b> / .ma<a>b<b> variants), and finally
+the columns are verified right to left: the units column checks
+a*b, each higher column checks a*b+carry-in, and a correct digit
+becomes a green .m<carry-out> state glyph that the next column reads.
+A digit that fails its column (and everything above it) stays red; a
+non-zero final carry is cleaned to red by MathClean, so a short answer
+such as 1508 x 9 = 3572 is not all green. The transition table is
+shared by every length, which keeps the font a reasonable size."""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "src"))
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -27,6 +44,16 @@ def build_math(base_path, out_path, family):
     for d in range(10):
         for suffix in ["g0","g1","bad"]+[f"m{c}" for c in range(9)]:
             composite(f,f"{digits[d]}.{suffix}",[(digits[d],0,0)],f["hmtx"][digits[d]][0])
+    # multiplication state variants: answer digit marked with its column's
+    # large-operand digit (.ma<a>), then also with the multiplier
+    # (.ma<a>b<b>); both stay red until the column check passes.
+    # .mb<b> variants carry the multiplier value through the expression
+    # (ink, so the operands/operator look unchanged).
+    for d in range(10):
+        for a in range(10):
+            composite(f,f"{digits[d]}.ma{a}",[(digits[d],0,0)],f["hmtx"][digits[d]][0])
+            for b in range(10):
+                composite(f,f"{digits[d]}.ma{a}b{b}",[(digits[d],0,0)],f["hmtx"][digits[d]][0])
     layers={}
     for d in range(10):
         layers[twins[(d,"red")]]=[(twins[(d,"red")],0)]
@@ -37,16 +64,46 @@ def build_math(base_path, out_path, family):
         for suffix in ["g0","g1"]+[f"m{c}" for c in range(9)]:
             layers[f"{digits[d]}.{suffix}"]=[(f"{digits[d]}.{suffix}",1)]
         layers[f"{digits[d]}.bad"]=[(f"{digits[d]}.bad",0)]
+        for a in range(10):
+            layers[f"{digits[d]}.ma{a}"]=[(f"{digits[d]}.ma{a}",0)]
+            for b in range(10):
+                layers[f"{digits[d]}.ma{a}b{b}"]=[(f"{digits[d]}.ma{a}b{b}",0)]
     eq=glyph_for(f,"=")
     ops={"+":glyph_for(f,"+"),"-":minus,"x":glyph_for(f,"x"),
          "*":glyph_for(f,"*"),"/":glyph_for(f,"/"),"×":glyph_for(f,"×"),"÷":glyph_for(f,"÷")}
+    for g in digits+[space,ops["x"],eq]:
+        for b in range(10):
+            composite(f,f"{g}.mb{b}",[(g,0,0)],f["hmtx"][g][0])
     reds=[twins[(d,"red")] for d in range(10)]
     def cls(name,glyphs): return f"@{name} = [{' '.join(glyphs)}];\n"
     fea=cls("DIG",digits)+cls("RED",reds)
-    fea+=cls("STATE",[twins[(d,"red")] for d in range(10)]+[f"{digits[d]}.{sfx}" for d in range(10) for sfx in ["g0","g1","bad"]])
+    fea+=cls("STATE",[twins[(d,"red")] for d in range(10)]+[f"{digits[d]}.{sfx}" for d in range(10) for sfx in ["g0","g1","bad"]+[f"m{c}" for c in range(9)]])
     fea+=cls("G0",[f"{digits[d]}.g0" for d in range(10)])+cls("G1",[f"{digits[d]}.g1" for d in range(10)])
     for c in range(9): fea+=cls(f"M{c}",[f"{digits[d]}.m{c}" for d in range(10)])
     fea+=cls("BAD",[f"{digits[d]}.bad" for d in range(10)])
+    ma=[f"{digits[d]}.ma{a}" for d in range(10) for a in range(10)]
+    mab=[f"{digits[d]}.ma{a}b{b}" for d in range(10) for a in range(10) for b in range(10)]
+    fea+=cls("MA",ma)+cls("MAB",mab)+cls("MRES",reds+ma)
+    letters=[glyph_for(f,ch) for ch in
+             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    fea+=cls("MGUARD",digits+reds+ma+mab+letters+
+             [f"{digits[d]}.{sfx}" for d in range(10)
+              for sfx in ["g0","g1","bad"]+[f"m{c}" for c in range(9)]])
+    for b in range(10):
+        fea+=cls(f"MBDIG{b}",[f"{digits[d]}.mb{b}" for d in range(10)])
+        fea+=cls(f"MB{b}",[f"{digits[d]}.mb{b}" for d in range(10)]+
+                 [f"{space}.mb{b}",f"{ops['x']}.mb{b}",f"{eq}.mb{b}"]+
+                 [f"{digits[d]}.ma{a}b{b}" for d in range(10) for a in range(10)])
+    # nested single-substitution lookups that stamp the multiplier value
+    # onto the glyph the propagation rule matched
+    for b in range(10):
+        fea+=f"lookup MathToB{b} {{\n"
+        for g in [space,ops["x"],eq]+digits:
+            fea+=f"  sub {g} by {g}.mb{b};\n"
+        for d in range(10):
+            for a in range(10):
+                fea+=f"  sub {digits[d]}.ma{a} by {digits[d]}.ma{a}b{b};\n"
+        fea+=f"}} MathToB{b};\n"
     fea+="feature calt {\n  lookup MathRed {\n"
     redclass="@RED"
     for pre in ([eq],[eq,space]):
@@ -116,8 +173,111 @@ def build_math(base_path, out_path, family):
         return (total%10,total//10)
     fea+=column_lookups("MathColAdd",ops["+"],[True,False],5,step_add)
     fea+=column_lookups("MathColSub",ops["-"],[True],5,step_sub)
-    # multiplication stays with the facts table below (column version
-    # made feaLib explode); + and - get the column treatment
+    # --- large multiplication: single digit x 2-5 digits, spaced, "x" ---
+    # 1. mark each answer digit with its column's large-operand digit.
+    #    Shapes are emitted longest first; an ignore guard per shape
+    #    stops a shorter shape matching the tail of a longer operand
+    #    (e.g. the last 5 digits of a 6-digit operand), while the
+    #    longer shape's own rules, already tried, win for valid input.
+    mul_rules=0
+    fea+="  lookup MathMulMark {\n"
+    for la in range(5,1,-1):
+        for lc in (la+1,la):
+            for large_first in (True,False):
+                def mul_pattern(k,a_digit,c_digit):
+                    large=[]
+                    for i in range(la):
+                        pos=la-1-i
+                        large.append(digits[a_digit]
+                                     if pos==k and a_digit is not None
+                                     else digclass)
+                    left=large if large_first else [digclass]
+                    right=[digclass] if large_first else large
+                    toks=left+[space,ops["x"],space]+right+[space,eq,space]
+                    for i in range(lc):
+                        pos=lc-1-i
+                        toks.append(twins[(c_digit,"red")]+"'"
+                                    if pos==k and c_digit is not None
+                                    else "@MRES" if c_digit is not None
+                                    else "@RED'" if pos==k else "@MRES")
+                    return " ".join(toks)
+                for k in range(lc):
+                    fea+=f"    ignore sub @MGUARD {mul_pattern(k,None,None)};\n"
+                    mul_rules+=1
+                for k in range(lc):
+                    for a_digit in (range(10) if k<la else [None]):
+                        for c_digit in range(10):
+                            target=f"{digits[c_digit]}.ma{a_digit or 0}"
+                            fea+=f"    sub {mul_pattern(k,a_digit,c_digit)} by {target};\n"
+                            mul_rules+=1
+    fea+="  } MathMulMark;\n"
+    # 2. seed the multiplier digit with its value, then propagate that
+    #    value rightwards through the rest of the expression into the
+    #    answer digits. Lookaheads keep propagation inside the sum.
+    fea+="  lookup MathMulSeed {\n"
+    for b in range(10):
+        fea+=(f"    sub {ops['x']} {space} {digits[b]}' {space} {eq} "
+              f"{space} @MA by {digits[b]}.mb{b};\n")
+        for la in range(2,6):
+            large=" ".join([digclass]*la)
+            fea+=(f"    sub {digits[b]}' {space} {ops['x']} {space} "
+                  f"{large} {space} {eq} {space} @MA "
+                  f"by {digits[b]}.mb{b};\n")
+    fea+="  } MathMulSeed;\n"
+    fea+="  lookup MathMulProp {\n"
+    for b in range(10):
+        to=f"lookup MathToB{b}"
+        fea+=f"    sub @MBDIG{b} {space}' {to} {eq} {space} @MA;\n"
+        fea+=f"    sub {space}.mb{b} {eq}' {to} {space} @MA;\n"
+        fea+=f"    sub {eq}.mb{b} {space}' {to} @MA;\n"
+        fea+=f"    sub @MB{b} @MA' {to};\n"
+        fea+=f"    sub {digits[b]}.mb{b} {space}' {to} {ops['x']} {space} @DIG;\n"
+        fea+=f"    sub {space}.mb{b} {ops['x']}' {to} {space} @DIG;\n"
+        fea+=f"    sub {ops['x']}.mb{b} {space}' {to} @DIG;\n"
+        fea+=f"    sub @MB{b} @DIG' {to} @DIG;\n"
+        fea+=f"    sub @MB{b} @DIG' {to} {space} {eq} {space} @MA;\n"
+    fea+="  } MathMulProp;\n"
+    # the multiplier value now lives in the answer digits, so restore
+    # the operands/operator to plain glyphs (MathClean below expects a
+    # plain "= " before a leading carry digit)
+    fea+="  lookup MathMulUnmark {\n"
+    for b in range(10):
+        for g in [space,ops["x"],eq]+digits:
+            fea+=f"    sub {g}.mb{b} by {g};\n"
+    fea+="  } MathMulUnmark;\n"
+    # 3. verify columns right to left. The units column has carry-in 0
+    #    and must not be glued to a further digit/letter (extra answer
+    #    digit); each step pass then checks one more column, reading
+    #    the carry-out state glyph to its right. Carry-in never
+    #    exceeds b-1, which prunes unreachable transitions.
+    fea+="  lookup MathMulCol0 {\n"
+    fea+="    ignore sub @MAB' @MGUARD;\n"
+    # a zero multiplier's answer is a single 0, shorter than any column
+    # shape (the padded 0000 form goes through the columns as usual)
+    for la in range(2,6):
+        large=" ".join([digclass]*la)
+        fea+=(f"    sub {digits[0]} {space} {ops['x']} {space} {large} "
+              f"{space} {eq} {space} {twins[(0,'red')]}' "
+              f"by {twins[(0,'green')]};\n")
+        fea+=(f"    sub {large} {space} {ops['x']} {space} {digits[0]} "
+              f"{space} {eq} {space} {twins[(0,'red')]}' "
+              f"by {twins[(0,'green')]};\n")
+    for a_digit in range(10):
+        for b in range(10):
+            c_digit,carry_out=step_mul(0,a_digit,b,0)
+            fea+=(f"    sub {digits[c_digit]}.ma{a_digit}b{b}' "
+                  f"by {digits[c_digit]}.m{carry_out};\n")
+    fea+="  } MathMulCol0;\n"
+    for step_no in range(1,6):
+        fea+=f"  lookup MathMulCol{step_no} {{\n"
+        for a_digit in range(10):
+            for b in range(10):
+                for carry_in in range(max(b,1)):
+                    c_digit,carry_out=step_mul(1,a_digit,b,carry_in)
+                    fea+=(f"    sub {digits[c_digit]}.ma{a_digit}b{b}' "
+                          f"@M{carry_in} by {digits[c_digit]}.m{carry_out};\n")
+        fea+=f"  }} MathMulCol{step_no};\n"
+    print("mul mark rules",mul_rules)
     badclass="@BAD"
     for pos in range(8):
         fea+=f"  lookup MathClean{pos} {{\n"

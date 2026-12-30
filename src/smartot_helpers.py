@@ -114,3 +114,70 @@ def fea_class(name, glyphs):
     return f"@{name} = [{' '.join(glyphs)}];\n"
 
 
+
+
+def vf_path(base_path, here=None):
+    """Inter variable font: next to the base font, else ../../base/."""
+    cands = [os.path.join(os.path.dirname(os.path.abspath(base_path)),
+                          "Inter-Variable.ttf")]
+    if here:
+        cands.append(os.path.join(here, "..", "..", "base",
+                                  "Inter-Variable.ttf"))
+    for cand in cands:
+        if os.path.exists(cand):
+            return cand
+    raise FileNotFoundError("Inter-Variable.ttf not found in base/")
+
+
+def add_axis_twins(f, base_path, suffix, wght, opsz=14, chars="",
+                   scale=1.0, xscale=1.0, shear=0.0, mono_adv=None,
+                   here=None):
+    """Duplicate glyphs instanced from Inter variable at (wght, opsz).
+
+    calt cannot change variation coordinates per glyph, so glyphs are
+    instanced from base/Inter-Variable.ttf (axes: wght 100-900,
+    opsz 14-32; no width/italic axis), outlines decomposed and scaled
+    UPM 2048 -> 1000 into the base font as .<suffix> twins. `scale`
+    scales uniformly, `xscale` horizontally only (simulated width:
+    <1 condensed, >1 expanded), `shear` slants (x += shear*y,
+    simulated italic), `mono_adv` forces a uniform advance with
+    centred outlines (simulated mono). Returns {char: twin name}.
+    """
+    from fontTools import subset
+    from fontTools.misc.transform import Transform
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
+
+    chars = "".join(dict.fromkeys(chars))
+    vf = TTFont(vf_path(base_path, here))
+    opts = subset.Options()
+    opts.layout_features = []
+    ss = subset.Subsetter(opts)
+    ss.populate(text=chars)
+    ss.subset(vf)
+    inst = instantiateVariableFont(vf, {"wght": wght, "opsz": opsz},
+                                   inplace=False)
+    glyphset = inst.getGlyphSet()
+    inst_cmap = inst.getBestCmap()
+    s = 1000.0 / inst["head"].unitsPerEm * scale
+    sx = s * xscale
+    twins = {}
+    for ch in chars:
+        gname = glyph_for(f, ch)
+        src = inst_cmap.get(ord(ch))
+        if not gname or not src:
+            continue
+        adv_inst, lsb_inst = inst["hmtx"][src]
+        adv = mono_adv if mono_adv else round(adv_inst * sx)
+        dx = (mono_adv - adv_inst * sx) / 2.0 if mono_adv else 0.0
+        rec = DecomposingRecordingPen(glyphset)
+        glyphset[src].draw(rec)
+        pen = TTGlyphPen(None)
+        rec.replay(TransformPen(pen, Transform(sx, 0, shear * s, s, dx, 0)))
+        name = f"{gname}.{suffix}"
+        add_glyph(f, name, pen.glyph(), adv, lsb=round(lsb_inst * sx + dx))
+        twins[ch] = name
+    return twins

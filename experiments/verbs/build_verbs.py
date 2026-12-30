@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SmartOT Verbs: irregular past/participle forms glow orange as
+"""SmartOT Verbs: 150 listed irregular past/participle forms glow orange as
 whole words; for a listed set of regular verbs only the -ed ending is
 coloured by pronunciation: /t/ blue, /d/ green, /ɪd/ purple.
 Dictionary pattern-matched by calt + COLR; text layer untouched.
@@ -35,10 +35,23 @@ IRREGULAR = ("went gone saw seen took taken bought thought taught caught "
              "swam swum began begun came become did done had made said "
              "found left felt kept slept met paid sat stood told "
              "understood won lost built sent spent grew drew fell forgot "
-             "hid rode rang rose shook stole wore tore woke").split()
-ED_T = "walked watched helped finished laughed".split()       # /t/ blue
-ED_D = "played lived loved cleaned called".split()           # /d/ green
-ED_ID = "wanted needed decided visited started".split()      # /ɪd/ purple
+             "hid rode rang rose shook stole wore tore woke "
+             "was were been became drank drunk flew flown threw thrown "
+             "drawn fallen forgotten ridden rung worn shaken stolen "
+             "sold heard held bit bitten blew blown forgave forgiven "
+             "froze frozen mistook mistaken swore sworn torn grown "
+             "hidden risen woken got laid led lent lit meant bound dug "
+             "fed fought ground hung shot sought stuck stung struck "
+             "swept swung wept dealt bent bled shrank shrunk sank sunk "
+             "sprang sprung undertook undertaken withdrew withdrawn "
+             "overcame overtook overtaken dreamt leapt learnt shown "
+             "wove woven").split()
+ED_T = ("walked watched helped finished laughed asked cooked jumped "
+        "kissed looked missed washed").split()                 # /t/ blue
+ED_D = ("played lived loved cleaned called answered arrived believed "
+        "carried changed closed enjoyed").split()              # /d/ green
+ED_ID = ("wanted needed decided visited started added collected counted "
+         "ended expected invited waited").split()              # /ɪd/ purple
 
 # entries: (word, [(position, colour), ...]); positions are letter indices
 ENTRIES = []

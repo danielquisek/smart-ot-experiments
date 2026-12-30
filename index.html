@@ -341,7 +341,7 @@ const EXPERIMENTS = [
   "name": "FalseFriends",
   "group": "Language learners",
   "desc": "English words that betray Czech speakers flag red.",
-  "limits": "Only 25 exact word forms flag; inflections and longer words containing them do not.",
+  "limits": "Only 60 exact word forms flag; inflections and longer words containing them do not.",
   "sample": "Actually, the chef bought fabric.",
   "keywords": "english czech vocabulary"
  },
@@ -368,7 +368,7 @@ const EXPERIMENTS = [
   "name": "Stress",
   "group": "Language learners",
   "desc": "Stressed syllable of common English words turns blue.",
-  "limits": "Only 40 listed words, with noun stress for record and present.",
+  "limits": "Only 150 listed words, with noun stress for record and present, and a lowercase word at text start does not match.",
   "sample": "Photograph, photography,\n banana.",
   "keywords": "english pronunciation accent"
  },
@@ -377,7 +377,7 @@ const EXPERIMENTS = [
   "name": "Pronounce",
   "group": "Language learners",
   "desc": "Czech-style respelling above tricky English words.",
-  "limits": "Only 20 words with one rough Czech respelling each, no inflections, and a lowercase word at text start does not match.",
+  "limits": "Only 80 words with one rough Czech respelling each, no inflections, and a lowercase word at text start does not match.",
   "sample": "Though, through, enough,\n island.",
   "keywords": "english pronunciation respelling"
  },
@@ -395,7 +395,7 @@ const EXPERIMENTS = [
   "name": "Verbs",
   "group": "Language learners",
   "desc": "Listed irregular verb forms orange; listed regular -ed coloured by sound.",
-  "limits": "Only 70 listed irregular forms plus 15 listed -ed verbs; saw the tool glows too.",
+  "limits": "Only 150 listed irregular forms plus 36 listed -ed verbs; saw the tool glows too.",
   "sample": "went, saw, walked, wanted.",
   "keywords": "english irregular past tense"
  },
@@ -413,7 +413,7 @@ const EXPERIMENTS = [
   "name": "Translate",
   "group": "Language learners",
   "desc": "Czech translation appears above the English word.",
-  "limits": "Only a 64-word dictionary, lowercase or Capitalised, no inflections or phrases, shown once a trailing boundary is typed.",
+  "limits": "Only a 400-word dictionary, lowercase or Capitalised, no inflections or phrases, shown once a trailing boundary is typed.",
   "sample": "hello world cat dog house ",
   "keywords": "english czech dictionary"
  },
@@ -421,9 +421,9 @@ const EXPERIMENTS = [
   "slug": "math",
   "name": "Math",
   "group": "Numbers & maths",
-  "desc": "Guess the result after =: red while wrong, green when correct.",
-  "limits": "Facts cover + and − with operands 0–20, × 0–12 and exact ÷; larger + and − need full spaces and a single-digit operand against up to 5 digits, and × has no large-number mode.",
-  "sample": "7 + 5 = 12\n1508 + 2 = 1510\n9 x 8 = 71",
+  "desc": "Guess the result after =: red while wrong, green when correct — including large multiplication by a single digit, checked column by column.",
+  "limits": "Facts cover + and − with operands 0–20, × 0–12 and exact ÷; larger +/− need full spaces and a single-digit operand against up to 5 digits; larger × needs full spaces, the letter x, a single-digit multiplier against 2–5 digits (either side) and an answer the same length as the large operand or one digit longer (or a single 0). Glued 1508x9=13572, * and × stay red at that size.",
+  "sample": "7 + 5 = 12\n1508 x 9 = 13572\n9 x 8 = 71",
   "keywords": "arithmetic sums correct"
  },
  {
@@ -466,36 +466,36 @@ const EXPERIMENTS = [
   "slug": "scientific",
   "name": "Scientific",
   "group": "Numbers & maths",
-  "desc": "Scientific notation appears above small decimals and long round numbers.",
-  "limits": "Only 757 enumerated shapes with 1–2 significant digits; a leading minus is ignored and 4200000.5 still annotates.",
-  "sample": "0.00042  4200000 ",
+  "desc": "Scientific notation appears above small decimals and long round numbers, negatives included.",
+  "limits": "Only 757 enumerated shapes with 1–2 significant digits; 4200000.5 still annotates. A leading minus at a boundary is included, but 3-4200000 reads as a range.",
+  "sample": "0.00042  -4200000 ",
   "keywords": "exponent notation"
  },
  {
   "slug": "prefix",
   "name": "Prefix",
   "group": "Numbers & maths",
-  "desc": "SI-scaled value above: 1500 m shows 1.5 km.",
-  "limits": "Only round shapes for 6 unit conversions (m, g, ml, mm, W, cm, space required) plus bare k, M and G forms; a minus is ignored.",
-  "sample": "1500 m  500 ml  12000 ",
+  "desc": "SI-scaled value above: 1500 m shows 1.5 km, -1500 m shows -1.5 km.",
+  "limits": "Only round shapes for 6 unit conversions (m, g, ml, mm, W, cm, space required) plus bare k, M and G forms; a leading minus at a boundary is included.",
+  "sample": "-1500 m  500 ml  12000 ",
   "keywords": "si units kilo mega"
  },
  {
   "slug": "fracdec",
   "name": "FracDec",
   "group": "Numbers & maths",
-  "desc": "Fraction and decimal shown above each other, both ways.",
-  "limits": "Only proper fractions with denominators 2, 3, 4, 5, 8 and 10 and 15 exact reverse decimals; a minus is ignored.",
-  "sample": "1/2  1/3  0.5  0.125 ",
+  "desc": "Fraction and decimal shown above each other, both ways, negatives included.",
+  "limits": "Only proper fractions with denominators 2, 3, 4, 5, 8 and 10 and 15 exact reverse decimals; a leading minus at a boundary is included.",
+  "sample": "1/2  -1/3  0.5  -0.125 ",
   "keywords": "fraction decimal convert"
  },
  {
   "slug": "ratio",
   "name": "Ratio",
   "group": "Numbers & maths",
-  "desc": "Simplifiable ratios orange with simplified form above; simplest green.",
-  "limits": "Only parts 1–20 with no spaces around the colon, so clock times like 9:12 flag as ratios too.",
-  "sample": "6:9 and 10:15 and 2:3 ",
+  "desc": "Simplifiable ratios orange with simplified form above; simplest green. A leading minus is kept: -6:9 shows -2:3.",
+  "limits": "Only parts 1–20 with no spaces around the colon, so clock times like 9:12 flag as ratios too. Minus only before the first part.",
+  "sample": "-6:9 and 10:15 and -2:3 ",
   "keywords": "simplify proportion"
  },
  {
@@ -511,18 +511,18 @@ const EXPERIMENTS = [
   "slug": "baseconv",
   "name": "BaseConv",
   "group": "Numbers & maths",
-  "desc": "Hex and binary literals show their decimal value above.",
-  "limits": "Hex only up to 0xFF and binary up to 8 bits, needing a trailing boundary; no octal, sign or suffix.",
-  "sample": "0xFF 0x10 0b1010 0b1111 ",
+  "desc": "Hex and binary literals show their decimal value above, negatives included: -0xFF shows =-255.",
+  "limits": "Hex only up to 0xFF and binary up to 8 bits, needing a trailing boundary; no octal or suffix. A leading minus at a boundary is included (-0x0 still shows =0).",
+  "sample": "-0xFF 0x10 -0b1010 0b1111 ",
   "keywords": "hex binary developer"
  },
  {
   "slug": "checksum",
   "name": "Checksum",
   "group": "Numbers & maths",
-  "desc": "Scoped demo: known test cards/IBAN validate, altered check digit red.",
-  "limits": "Only 5 published test numbers and their one-digit typos; a valid real card or IBAN gets no colour at all.",
-  "sample": "4242 4242 4242 4242",
+  "desc": "Real Luhn check for any 13–19 digit card number: final digit green if the checksum passes, red if it fails.",
+  "limits": "The number must stand alone — not glued to letters or digits, and not next to a digit plus a space, so separate numbers with a newline or punctuation. Grouped forms only in the usual layouts (4-4-4-4, Amex 4-6-5, Diners 4-6-4, 4-4-4-1, 4-4-4-4-1/2/3); no hyphens. Luhn only: no IBAN mod-97 check, and green does not mean the card exists.",
+  "sample": "4242 4242 4242 4242\n4242 4242 4242 4241\n378282246310005",
   "keywords": "luhn card iban validation"
  },
  {
@@ -538,9 +538,9 @@ const EXPERIMENTS = [
   "slug": "variables",
   "name": "Variables",
   "group": "Numbers & maths",
-  "desc": "Formula variables keep consistent colours; words stay ink.",
-  "limits": "Only 8 variables (x, y, z, a, b, c, π, Ω); capitals and glued xy stay ink.",
-  "sample": "x + y = z;  2x + 3y = 10",
+  "desc": "Formula variables keep consistent colours, Greek included; words stay ink.",
+  "limits": "Only 13 variables (x, y, z, a, b, c, α, β, γ, θ, λ, π, Ω); capitals, other Greek and glued xy/αβ stay ink.",
+  "sample": "x + y = z;  a + b = c\nα + β = γ;  θ = 2λ,  π, Ω",
   "keywords": "algebra formula"
  },
  {
@@ -762,9 +762,9 @@ const EXPERIMENTS = [
   "slug": "diff",
   "name": "Diff",
   "group": "Code & dev",
-  "desc": "Diff colouring: +/− lines (marker + space) green/red, @@ hunks purple, file headers bold.",
-  "limits": "Segments cap at 48 chars and are ASCII only; real diff lines without a space are missed while prose a + b colours.",
-  "sample": "@@ -1,2 +1,2 @@\n- old line\n+ new line",
+  "desc": "Diff colouring: +/− lines green/red (spaced or real +added/−removed at line start), @@ hunks purple, file headers bold.",
+  "limits": "Segments cap at 48 chars, ASCII only; unspaced markers need a letter at line start (+} and space-indented lines missed, a line starting -word colours), while prose a + b still colours.",
+  "sample": "@@ -1,2 +1,2 @@\n-old line\n+new line",
   "keywords": "diff git patch review changes"
  },
  {
@@ -999,6 +999,78 @@ const EXPERIMENTS = [
   "limits": "Backtick spans cap at 32 chars, double backticks use the inner pair, and it is monospaced Inter, so i, l and 1 stay confusable.",
   "sample": "Run `npm install` then `x = 42`.",
   "keywords": "markdown code monospace backtick variable"
+ },
+ {
+  "slug": "urgency",
+  "name": "Urgency",
+  "group": "Variable axes",
+  "desc": "Urgent words (EN + CZ) swell wght 800 expanded, calm words shrink wght 300 condensed.",
+  "limits": "Fixed word list only, in lowercase/Capitalised/UPPER; unlisted urgency stays regular and listed words fire in any context.",
+  "sample": "urgent: send it now, deadline today. relax, later, calm.",
+  "keywords": "urgent calm deadline relax weight width condensed expanded variable"
+ },
+ {
+  "slug": "volume",
+  "name": "Volume",
+  "group": "Variable axes",
+  "desc": "Exclamation marks turn up the weight: word! 600, word!! 750, word!!! 900; stretched words (nooo) 800.",
+  "limits": "Marks must be glued to the word, a sentence-final ! still lifts its word to 600, and natural triples like brrr fire too.",
+  "sample": "yes! yes!! yes!!! nooo pleeease",
+  "keywords": "exclamation shout loud repeated letters weight variable"
+ },
+ {
+  "slug": "era",
+  "name": "Era",
+  "group": "Variable axes",
+  "desc": "Years wear their age: before 1900 light and small, 1900s regular, 2000s semibold, 2020s extra-bold.",
+  "limits": "Any four-digit number reads as a year, so 1500 Kč goes light; 2100 and later stay regular.",
+  "sample": "1348  1918  1989  2010  2026",
+  "keywords": "year history date age weight optical size variable"
+ },
+ {
+  "slug": "price-weight",
+  "name": "PriceWeight",
+  "group": "Variable axes",
+  "desc": "Prices get heavier as they get bigger: under 100 light, hundreds semibold, thousands bold, ten-thousands black.",
+  "limits": "Only Kč/€/$/£ count (not CZK or korun), grouped and decimal amounts included; plain numbers stay regular.",
+  "sample": "50 Kč  500 Kč  5000 Kč  50000 Kč",
+  "keywords": "price money currency amount koruna euro weight variable"
+ },
+ {
+  "slug": "question-doubt",
+  "name": "QuestionDoubt",
+  "group": "Variable axes",
+  "desc": "Doubt words (maybe, perhaps, asi, možná…) and every ? lean light and slanted (wght 300, shear); other words stay upright.",
+  "limits": "Only the nine listed doubt words in lower/Capitalised/ALL-CAPS forms; shear is an oblique, not a true italic.",
+  "sample": "maybe perhaps possibly? asi možná?",
+  "keywords": "doubt question slant italic oblique light uncertainty czech variable"
+ },
+ {
+  "slug": "formality",
+  "name": "Formality",
+  "group": "Variable axes",
+  "desc": "Formal words stand wide and semibold (wght 600, opsz 32, expanded); slang squeezes in light and condensed.",
+  "limits": "Only the 17 listed formal/slang words; width is horizontal scaling, not a true width axis, and “jo”/“cool” fire in any sense.",
+  "sample": "therefore sincerely vážený / yeah gonna lol jo hele fakt",
+  "keywords": "formality register formal slang width condensed expanded optical variable czech"
+ },
+ {
+  "slug": "reading-level",
+  "name": "ReadingLevel",
+  "group": "Variable axes",
+  "desc": "Short words (≤3 letters) light, long words (9+) semibold mono-spaced; mid-length regular — length you can see.",
+  "limits": "Hyphens/apostrophes/digits split words and each part is judged alone; mono is uniform-advance Inter, so long words run wide.",
+  "sample": "a cat sat, photosynthesis complicated",
+  "keywords": "reading word length mono monospace light difficulty variable"
+ },
+ {
+  "slug": "temperature-weight",
+  "name": "TemperatureWeight",
+  "group": "Variable axes",
+  "desc": "Temperatures step by heat: freezing light-condensed, cool regular, warm semibold, hot black-expanded. No colour.",
+  "limits": "Bucket by integer part (25.9°C is warm); °F converted to Celsius-equivalent buckets; plain numbers without °C/°F stay regular.",
+  "sample": "-5°C  8°C  21°C  36°C",
+  "keywords": "temperature celsius fahrenheit weight width hot cold variable"
  },
  {
   "slug": "spreadsheet",
