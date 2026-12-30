@@ -157,6 +157,9 @@ button.act,.top-links a,.switch,.sum-label{display:inline-flex;align-items:cente
 .search-wrap .search{padding-left:46px}
 .pager button{display:grid;place-items:center}
 .menu-btn,.sheet-close,.backdrop{display:none}
+.show-all-btn{display:none}
+@media(max-width:860px){.show-all-btn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--ink);color:var(--paper);border-radius:var(--pill);padding:8px 16px;font-size:13px;font-family:inherit;cursor:pointer}
+body.detail .show-all-btn{display:none}}
 @media(max-width:860px){
   .menu-btn{display:inline-flex;align-items:center;gap:8px;border:0;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(14px);color:var(--paper);border-radius:var(--pill);padding:18px 24px;font-size:13px;font-family:inherit;cursor:pointer;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;transition:transform .3s ease,opacity .3s ease}
   body.chip-hidden .menu-btn{transform:translateX(-50%) translateY(96px);opacity:0;pointer-events:none}
@@ -219,7 +222,7 @@ body.detail .tech-chips{display:none}
 <body x-apple-data-detectors="false">
 <div class="topbar">
 <button class="brand" id="brandBtn" type="button"><span class="dot"></span>Smart Fonts</button>
-<span class="top-links"><a href="https://github.com/danielquisek/smart-ot-experiments"><i data-lucide="github"></i>GitHub</a></span>
+<button class="show-all-btn" id="showAllBtn" type="button"><i data-lucide="layout-grid"></i>Show all</button><span class="top-links"><a href="https://github.com/danielquisek/smart-ot-experiments"><i data-lucide="github"></i>GitHub</a></span>
 </div>
 <button class="menu-btn" id="menuBtn" type="button" aria-label="Open experiment menu"><i data-lucide="menu"></i>Experiments</button>
 <div class="chips tech-chips" id="homeGroupChips"></div>
@@ -2367,6 +2370,8 @@ $("shareBtn").onclick = async () => {
     b.textContent = "Link copied"; setTimeout(() => { b.innerHTML = old; if (window.lucide) lucide.createIcons(); }, 1600);
   }
 };
+document.body.classList.add("chip-hidden");
+$("showAllBtn").onclick = () => document.body.classList.add("menu-open");
 $("menuBtn").onclick = () => document.body.classList.add("menu-open");
 $("pagerName").onclick = () => document.body.classList.add("menu-open");
 /* Phone: header hides scrolling down, reappears scrolling up. */
@@ -2375,7 +2380,8 @@ window.addEventListener("scroll", () => {
   const y = window.scrollY;
   if (window.innerWidth <= 860 && !document.body.classList.contains("menu-open")){
     if (y > lastScrollY + 6 && y > 140) document.body.classList.add("chip-hidden");
-    else if (y < lastScrollY - 4 || y <= 140) document.body.classList.remove("chip-hidden");
+    else if (y < lastScrollY - 4 && y > 140) document.body.classList.remove("chip-hidden");
+    else if (y <= 140) document.body.classList.add("chip-hidden");
   } else document.body.classList.remove("chip-hidden");
   lastScrollY = y;
 }, {passive:true});
