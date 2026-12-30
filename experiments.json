@@ -148,7 +148,7 @@
   "name": "Math",
   "group": "Numbers & maths",
   "desc": "Guess the result after =: red while wrong, green when correct.",
-  "sample": "7 + 5 = \n1508 + 2 = \n9 x 8 = ",
+  "sample": "7 + 5 = 12\n1508 + 2 = \n9 x 8 = ",
   "keywords": "arithmetic sums correct"
  },
  {

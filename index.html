@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="format-detection" content="telephone=no">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
 <title>Smart OT — try them</title>
 <meta name="description" content="Fonts that react to what you type: contextual alternates + colour. Editable specimen, code included.">
 <style>
@@ -181,9 +181,10 @@ body:not(.detail) #detail,body:not(.detail) .pager{display:none!important}
 .home-desc{color:var(--ink-2);font-size:16px;display:block;margin:8px 0 16px;max-width:42rem}
 .home-sample{display:block;font-size:32px;line-height:1.7;overflow-wrap:break-word;background:var(--surface-2);border-radius:var(--radius-m);padding:56px 24px 24px}
 footer{max-width:1280px;margin:auto;padding:32px 24px 48px;color:var(--ink-3);font-size:13px;line-height:1.7;display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
+.home-sample a,#editor a{color:inherit;text-decoration:none;pointer-events:none}
 </style>
 </head>
-<body>
+<body x-apple-data-detectors="false">
 <div class="topbar">
 <button class="brand" id="brandBtn" type="button"><span class="dot"></span>Smart OT</button>
 <button class="menu-btn" id="menuBtn" type="button" aria-label="Open experiment menu"><i data-lucide="menu"></i>Experiments</button><span class="top-links"><a href="https://github.com/danielquisek/smart-ot-experiments"><i data-lucide="github"></i>GitHub</a></span>
@@ -392,7 +393,7 @@ const EXPERIMENTS = [
   "name": "Math",
   "group": "Numbers & maths",
   "desc": "Guess the result after =: red while wrong, green when correct.",
-  "sample": "7 + 5 = \n1508 + 2 = \n9 x 8 = ",
+  "sample": "7 + 5 = 12\n1508 + 2 = \n9 x 8 = ",
   "keywords": "arithmetic sums correct"
  },
  {
