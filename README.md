@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (111)
+## Experiments (108)
 
 ### Early readers & writers
 
@@ -48,7 +48,6 @@ substitution still happens, colour flagging disappears.
 | **Spacing** | Beginner spacing: word space ×2.2, wider sentence punctuation. | `The cat sat. Then it ran.` |
 | **Syllable** | Czech syllables alternate ink/blue, incl. diphthongs and syllabic r/l. | `Babička peče buchty, Petr běží do parku.` |
 | **BDPQ** | b/d/p/q redrawn as non-mirror shapes, colour-coded. | `b d p q   bd pq db qp` |
-| **ReadingRuler** | Alternate lines sit on a soft yellow ruler band; hard line breaks toggle it. | `Rychlá hnědá liška ⏎ líného psa, běží dál ⏎ Babička peče buchty` |
 
 ### Language learners
 
@@ -89,7 +88,6 @@ substitution still happens, colour flagging disappears.
 | **Chart** | Digits render as a linear bar chart. | `0123456789 11235813` |
 | **Spark** | Digit sequences render as a sparkline. | `1357924680 1123581321` |
 | **Area** | Digit sequences render as a filled area chart. | `1357924680 1123581321` |
-| **LogChart** | Digits as log-scale bars. | `0123456789 11235813` |
 | **Temp** | Temperature values coloured blue→red by heat. | `-5°C 8°C 18°C 27°C 36°C` |
 
 ### Writing & proofing
@@ -110,7 +108,6 @@ substitution still happens, colour flagging disappears.
 | **Units** | Imperial values show a raised metric equivalent. | `6 ft, 12 in, 5 mi, 10 lb, 72°F` |
 | **Typing** | Touch-typing finger-zone colours, home-row underlines, f/j bump dots. | `a s d f g h j k l ;` |
 | **PWStrength** | Password character classes coloured; repeats and common sequences red. | `heslo123  Tr0ub4dor&3  aaaBBB111` |
-| **SmartEdition** | Czech lint + data colouring in one feature. | `Cena 400Kč , rozsah 3-5 ks a růst 8 %.` |
 
 ### Colour
 

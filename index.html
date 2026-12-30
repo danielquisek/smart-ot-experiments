@@ -351,16 +351,6 @@ const EXPERIMENTS = [
   "keywords": "dyslexia mirror letters"
  },
  {
-  "slug": "reading-ruler",
-  "name": "ReadingRuler",
-  "group": "Early readers & writers",
-  "tech": "Colour",
-  "desc": "Alternate lines sit on a soft yellow ruler band; hard line breaks toggle the band.",
-  "limits": "Counts hard line breaks only when a paragraph is shaped as one run: browsers and most editors shape line by line, so every line resets plain there and soft wraps never toggle. Latin letters, digits and common punctuation carry the band; other scripts or a combining mark with no precomposed form break it and reset the rest of the line.",
-  "sample": "Rychlá hnědá liška skáče přes\nlíného psa, běží dál k lesu!\nBabička peče 12 buchet a Petr\npije čaj, čte si a pak spí.",
-  "keywords": "reading ruler lines band tracking children dyslexia"
- },
- {
   "slug": "falsefriends",
   "name": "FalseFriends",
   "group": "Language learners",
@@ -621,16 +611,6 @@ const EXPERIMENTS = [
   "keywords": "area chart data"
  },
  {
-  "slug": "logchart",
-  "name": "LogChart",
-  "group": "Numbers & maths",
-  "tech": "Annotation",
-  "desc": "Digits as log-scale bars.",
-  "limits": "Bars are single digits 0–9 on a log scale, not plotted values.",
-  "sample": "0123456789 11235813",
-  "keywords": "logarithm bar chart"
- },
- {
   "slug": "temp",
   "name": "Temp",
   "group": "Numbers & maths",
@@ -676,7 +656,7 @@ const EXPERIMENTS = [
   "group": "Writing & proofing",
   "tech": "Colour",
   "desc": "Amounts, currency and units colour with their sign; percents get a bar.",
-  "limits": "Only 13 listed currencies and units; percents colour up to 3 digits and unit amounts up to 4, longer numbers only partially.",
+  "limits": "Only 13 listed currencies and units; amount colouring walks back about 16 glyphs, so very long grouped amounts may leave leading digits plain.",
   "sample": "Tržby -12,5 %, zisk 400 Kč, ztráta -400 Kč.",
   "keywords": "money currency percent"
  },
@@ -779,16 +759,6 @@ const EXPERIMENTS = [
   "limits": "Character classes plus 3-or-more repeats and 6 common sequences only; there is no overall strength score.",
   "sample": "heslo123  Tr0ub4dor&3  aaaBBB111",
   "keywords": "password strength"
- },
- {
-  "slug": "smart-edition",
-  "name": "SmartEdition",
-  "group": "Writing & proofing",
-  "tech": "Colour",
-  "desc": "Czech lint + data colouring in one feature.",
-  "limits": "Inherits Lint’s Czech-only checks and Data’s 13 currencies and units; glued 400Kč flags red and the amount stays black.",
-  "sample": "Cena 400Kč , rozsah 3-5 ks a růst 8 %.",
-  "keywords": "czech lint data combined"
  },
  {
   "slug": "colourconv",
