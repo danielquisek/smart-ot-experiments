@@ -1,6 +1,7 @@
 """Audit visual inspection assets against the exact released fonts."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import unittest
 from xml.etree import ElementTree as ET
@@ -10,6 +11,32 @@ OUT = ROOT / "construction"
 
 
 class DiagramTests(unittest.TestCase):
+    def test_layer_captions_distinguish_partial_and_complete_stacks(self):
+        manifest = json.loads((OUT / "manifest.json").read_text())
+        partial = 0
+        complete = 0
+        for m in manifest:
+            if len(m["layers"]) <= 1 or m["slug"] == "pixelcanvas":
+                continue
+            with self.subTest(slug=m["slug"]):
+                tree = ET.parse(OUT / f'{m["slug"]}.svg').getroot()
+                texts = [node.text or "" for node in tree.iter("{http://www.w3.org/2000/svg}text")]
+                headers = [re.match(r"(\d+) of (\d+) layers in ", t) for t in texts]
+                counts = [match.groups() for match in headers if match]
+                self.assertEqual(len(counts), 1)
+                shown, total = map(int, counts[0])
+                self.assertEqual(shown, len(m["layers"]))
+                self.assertLessEqual(shown, total)
+                if shown < total:
+                    partial += 1
+                    self.assertIn(f"Selected layers shown in place. The finished glyph uses all {total} layers.", texts)
+                    self.assertFalse(any("Combine them to obtain" in t for t in texts))
+                else:
+                    complete += 1
+                    self.assertIn("Individual layers shown in their original relative positions. Combine them to obtain the alternate above.", texts)
+        self.assertGreater(partial, 0)
+        self.assertGreater(complete, 0)
+
     def test_complete_source_verified_assets(self):
         rows = json.loads((ROOT / "experiments.json").read_text())
         manifest = json.loads((OUT / "manifest.json").read_text())

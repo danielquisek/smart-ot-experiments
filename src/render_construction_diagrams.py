@@ -420,7 +420,10 @@ def diagram(entry,path):
             out.append(rect(fmt(x),742,fmt(lw),111,"#bdbdbb" if color.upper()=="#FFFFFF" else "#ffffff"))
             out.append(draw(ft.visual(g,ploc,[(g,col)]),(x+10,748,lw-20,72),fitbounds=full))
             out.append(txt(x+lw/2,843,truncate(g,30),18,MUTED,"middle"))
-        footer="Individual layers shown in their original relative positions. Combine them to obtain the alternate above."
+        if len(rows) < len(ls):
+            footer=f"Selected layers shown in place. The finished glyph uses all {len(ls)} layers."
+        else:
+            footer="Individual layers shown in their original relative positions. Combine them to obtain the alternate above."
     else:
         if slug=="pixelcanvas":footer="Each square is already offset to its position on the canvas. Zero advances let all 64 tiles overlay."
         elif commoncards:footer="Glyphs are shown at a common scale and origin; dashed lines indicate the baseline. Advances are in font units."
