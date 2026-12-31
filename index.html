@@ -240,6 +240,7 @@ footer{max-width:1280px;margin:auto;padding:32px var(--gutter) 48px;color:var(--
 body.detail .tech-chips{display:none}
 .how-steps{margin:0;padding-left:20px}.how-steps li{margin:4px 0}
 .home-limits{color:var(--ink-3);font-size:13px;line-height:1.5;padding:0 8px 8px;max-width:560px}
+.construction-diagram{margin:16px 0 0}.construction-diagram img{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--line);border-radius:var(--radius-m);background:#fafaf8}.construction-diagram figcaption{margin-top:8px}.construction-diagram figcaption a{color:inherit;text-decoration:underline}
 .plot-download{margin-top:16px;font-size:13px;color:var(--ink)}
 .plot-download[hidden]{display:none}
 </style>
@@ -311,6 +312,7 @@ body.detail .tech-chips{display:none}
 <details id="constructionBox" class="more-panel">
 <summary><span class="sum-label">Font construction</span></summary>
 <p class="note" id="constructionText"></p>
+<div id="constructionVisual"></div>
 </details>
 
 <details id="howBox" class="more-panel">
@@ -3318,6 +3320,23 @@ function renderHow(el, text){
     el.appendChild(ol);
   } else el.textContent = text;
 }
+function renderConstructionVisual(container, e){
+  container.textContent = "";
+  if (!e?.construction) return;
+  const url = "construction/" + encodeURIComponent(e.slug) + ".svg?v=20261231";
+  const figure = document.createElement("figure"); figure.className = "construction-diagram";
+  const link = document.createElement("a"); link.href = url; link.target = "_blank"; link.rel = "noopener";
+  link.setAttribute("aria-label", "Open full-size " + e.name + " construction diagram");
+  const img = document.createElement("img"); img.src = url; img.width = 1600; img.height = 900;
+  img.alt = e.name + ": actual input and result, named glyphs and their construction from the font file.";
+  img.decoding = "async";
+  const caption = document.createElement("figcaption"); caption.className = "note";
+  caption.textContent = "Actual glyph outlines from the shipped font. ";
+  const full = document.createElement("a"); full.href = url; full.target = "_blank"; full.rel = "noopener";
+  full.textContent = "Open full-size diagram";
+  caption.appendChild(full); link.appendChild(img); figure.append(link, caption);
+  container.appendChild(figure);
+}
 function showHome(push = true){
   document.body.classList.remove("detail");
   const h = $("home"); h.classList.remove("view-in"); void h.offsetWidth; h.classList.add("view-in");
@@ -3466,16 +3485,18 @@ function renderHome(){
     {
       const row = document.createElement("div");
       const lp = document.createElement("div"); lp.className = "home-limits"; lp.hidden = true;
-      const mkBtn = (label, text) => {
+      const mkBtn = (label, text, visual = false) => {
         const btn = document.createElement("button"); btn.type = "button"; btn.className = "home-limits-btn";
         btn.innerHTML = label;
         btn.onclick = ev => { ev.stopPropagation();
           const show = lp.hidden || lp.dataset.text !== text; lp.dataset.text = text;
-          renderHow(lp, text); lp.hidden = !show; };
+          renderHow(lp, text);
+          if (visual && show) { const wrap = document.createElement("div"); lp.appendChild(wrap); renderConstructionVisual(wrap, e); }
+          lp.hidden = !show; };
         return btn;
       };
       if (e.how) row.appendChild(mkBtn('<i data-lucide="circle-help"></i> How it works', e.how));
-      if (e.construction) row.appendChild(mkBtn('<i data-lucide="layers"></i> Font construction', e.construction));
+      if (e.construction) row.appendChild(mkBtn('<i data-lucide="layers"></i> Font construction', e.construction, true));
       if (e.limits) row.appendChild(mkBtn('<i data-lucide="alert-triangle"></i> Limitations', e.limits));
       b.append(row, lp);
     }
@@ -3592,6 +3613,8 @@ function select(e, push = true){
   renderHow($("howText"), e.how || "");
   $("howBtn").style.display = e.how ? "" : "none";
   $("constructionText").textContent = e.construction || "";
+  if ($("constructionBox").classList.contains("open")) renderConstructionVisual($("constructionVisual"), e);
+  else $("constructionVisual").textContent = "";
   $("constructionBtn").style.display = e.construction ? "" : "none";
   $("dataPlotDownload").hidden = !["data-plot","equation"].includes(e.slug);
   if (!$("dataPlotDownload").hidden) $("dataPlotDownload").querySelector("a").href = `fonts-ttf/SmartOT-${e.name}.ttf?v=${FONT_V}`;
@@ -3622,7 +3645,8 @@ document.querySelectorAll(".more-btn").forEach(btn => btn.onclick = () => {
   document.querySelectorAll(".more-panel").forEach(x => x.classList.remove("open"));
   document.querySelectorAll(".more-btn").forEach(x => x.setAttribute("aria-pressed","false"));
   if (!was){ panel.classList.add("open"); panel.open = true; btn.setAttribute("aria-pressed","true");
-    if (panel.id === "codeBox") loadCode(); }
+    if (panel.id === "codeBox") loadCode();
+    if (panel.id === "constructionBox") renderConstructionVisual($("constructionVisual"), current); }
 });
 $("copyCode").onclick = async () => {
   try { await navigator.clipboard.writeText($("code").textContent); $("copyCode").innerHTML = '<i data-lucide="check"></i>Copied'; }
