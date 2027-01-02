@@ -307,6 +307,23 @@ This collection is a sketchbook exploring the same territory; where an
 experiment overlaps with the work above, the earlier project is the reference
 implementation.
 
+## More interesting fonts
+
+Related experiments worth exploring, with thanks to Rainer Erich
+Scheichelbauer for the pointers:
+
+- [Variable Font Math](https://lorp.github.io/variable-font-math/) — maths
+  typeset and computed through variable font axes.
+- [Shellvetica](https://eieio.games/shellvetica/) — a tiny operating system
+  that runs inside a font.
+- [Smart Fonts](https://taylor.fyi/smartfonts/) by Taylor — fonts that do
+  things when you type.
+- [TexFont](https://theblazehen.github.io/texfont/) — a font that typesets
+  LaTeX.
+- [Kol-Ot](https://kol-ot.com/) — a Hebrew font that shows how words sound.
+- [Two Ring](https://behdadesfahbod.github.io/2ring/) by Behdad Esfahbod —
+  a universal Turing machine inside a font.
+
 ## Licences
 
 - Code (`src/`, `experiments/`, `index.html`): MIT, see `LICENSE`.
