@@ -288,6 +288,25 @@ Note: the palette changer and code panel use `fetch`, so they need the folder
 served over HTTP (GitHub Pages, or `python3 -m http.server`). The specimen
 itself works from `file://`.
 
+## Prior art
+
+Several ideas here have well-known predecessors, and they deserve the credit
+for getting there first:
+
+- [Chartwell](https://typographica.org/typeface-reviews/chartwell/) by Travis
+  Kochel (2011) — charting fonts that turn typed numbers into bar, line and
+  pie charts.
+- [Libre Barcode](https://github.com/graphicore/librebarcode) — barcode fonts
+  for Code 39, Code 128 and EAN-13.
+- [qr-font](https://github.com/jimparis/qr-font) by Jim Paris — a QR code
+  generator inside a TrueType font.
+- [FENwright](https://philatype.github.io/fenwright/) — a FEN-to-chessboard
+  font that renders a chess position from its notation.
+
+This collection is a sketchbook exploring the same territory; where an
+experiment overlaps with the work above, the earlier project is the reference
+implementation.
+
 ## Licences
 
 - Code (`src/`, `experiments/`, `index.html`): MIT, see `LICENSE`.
