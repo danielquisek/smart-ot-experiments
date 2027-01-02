@@ -14410,93 +14410,6 @@
     "glyph_count": 7708
   },
   {
-    "slug": "browser",
-    "font": "SmartOT-Browser.woff2",
-    "font_sha256": "6fae4f0cc4394496471dfc3dfa55e2773a1dee08859ecf4373baa329d067d131",
-    "input": "example.com wikipedia.org ",
-    "input_glyphs": [
-      "e",
-      "x",
-      "a",
-      "m",
-      "p",
-      "l",
-      "e",
-      "period",
-      "c",
-      "o",
-      "m",
-      "space",
-      "w",
-      "i",
-      "k",
-      "i",
-      "p",
-      "e",
-      "d",
-      "i",
-      "a",
-      "period",
-      "o",
-      "r",
-      "g",
-      "space"
-    ],
-    "output_glyphs": [
-      "e.p3_0",
-      "x.p3_1",
-      "a.p3_2",
-      "m.p3_3",
-      "p.p3_4",
-      "l.p3_5",
-      "e.p3_6",
-      "period.p3_7",
-      "c.p3_8",
-      "o.p3_9",
-      "m.p3_10",
-      "space",
-      "w.p1_0",
-      "i.p1_1",
-      "k.p1_2",
-      "i.p1_3",
-      "p.p1_4",
-      "e.p1_5",
-      "d.p1_6",
-      "i.p1_7",
-      "a.p1_8",
-      "period.p1_9",
-      "o.p1_10",
-      "r.p1_11",
-      "g.p1_12",
-      "space"
-    ],
-    "cards": [
-      {
-        "glyph": "e.p3_0",
-        "axes": {},
-        "advance": 583
-      },
-      {
-        "glyph": "d.p2_0",
-        "axes": {},
-        "advance": 612
-      },
-      {
-        "glyph": "m.genericwin",
-        "axes": {},
-        "advance": 876
-      }
-    ],
-    "layers": [
-      "d.p2_0.base",
-      "d.p2_0.art.dec0",
-      "d.p2_0.art.dec13",
-      "D.small140.at132_2277"
-    ],
-    "changed_visible": 24,
-    "glyph_count": 3996
-  },
-  {
     "slug": "apps",
     "font": "SmartOT-Apps.woff2",
     "font_sha256": "e959cf6f34bf167cc1a1259cad3e5aab51b1ce5b0702b4a7eb765fa7463a705f",
@@ -14582,5 +14495,433 @@
     ],
     "changed_visible": 22,
     "glyph_count": 4395
+  },
+  {
+    "slug": "remote-control",
+    "font": "SmartOT-RemoteControl.woff2",
+    "font_sha256": "82878da89e9834ee814fd26341283dca84fd65e598e78c0b27121a73196a0967",
+    "input": "power ch+ ch+ vol+ vol+ 5 ok ",
+    "input_glyphs": [
+      "p",
+      "o",
+      "w",
+      "e",
+      "r",
+      "space",
+      "c",
+      "h",
+      "plus",
+      "space",
+      "c",
+      "h",
+      "plus",
+      "space",
+      "v",
+      "o",
+      "l",
+      "plus",
+      "space",
+      "v",
+      "o",
+      "l",
+      "plus",
+      "space",
+      "five",
+      "space",
+      "o",
+      "k",
+      "space"
+    ],
+    "output_glyphs": [
+      "p",
+      "o.prot",
+      "w.prot",
+      "e.prot",
+      "r.rc1",
+      "space",
+      "c",
+      "h.prot",
+      "plus.rc10",
+      "space",
+      "c",
+      "h.prot",
+      "plus.rc58",
+      "space",
+      "v",
+      "o.prot",
+      "l.prot",
+      "plus.rc102",
+      "space",
+      "v",
+      "o.prot",
+      "l.prot",
+      "plus.rc102",
+      "space",
+      "five.rc35",
+      "space",
+      "o",
+      "k.rc207",
+      "space"
+    ],
+    "cards": [
+      {
+        "glyph": "r.rc1",
+        "axes": {},
+        "advance": 376
+      },
+      {
+        "glyph": "plus.rc10",
+        "axes": {},
+        "advance": 662
+      },
+      {
+        "glyph": "plus.rc58",
+        "axes": {},
+        "advance": 662
+      }
+    ],
+    "layers": [
+      "r.rc1.base",
+      "sh0.dec0",
+      "sh13.dec0",
+      "four.small30.at1256_2180"
+    ],
+    "changed_visible": 16,
+    "glyph_count": 6935
+  },
+  {
+    "slug": "platformer",
+    "font": "SmartOT-Platformer.woff2",
+    "font_sha256": "68719c2585acbec6db6b0ce641473b0491ec37d6d4f134525269dfcc51a7c876",
+    "input": "dddwdddddd",
+    "input_glyphs": [
+      "d",
+      "d",
+      "d",
+      "w",
+      "d",
+      "d",
+      "d",
+      "d",
+      "d",
+      "d"
+    ],
+    "output_glyphs": [
+      "d.game1",
+      "d.game3",
+      "d.game7",
+      "w.game11",
+      "d.game15",
+      "d.game23",
+      "d.game35",
+      "d.game45",
+      "d.game52",
+      "d.game63"
+    ],
+    "cards": [
+      {
+        "glyph": "d.game1",
+        "axes": {},
+        "advance": 612
+      },
+      {
+        "glyph": "d.game3",
+        "axes": {},
+        "advance": 612
+      },
+      {
+        "glyph": "d.game7",
+        "axes": {},
+        "advance": 612
+      }
+    ],
+    "layers": [
+      "d.game1.base",
+      "d.game1.art.dec0",
+      "d.game1.art.dec9",
+      "zero.small32.at-80_1285"
+    ],
+    "changed_visible": 10,
+    "glyph_count": 11955
+  },
+  {
+    "slug": "marble-run",
+    "font": "SmartOT-MarbleRun.woff2",
+    "font_sha256": "6e34ef1ffc5dec679477d248fc2245bc2cc4133cf0274581320860dae7e9c7fb",
+    "input": "ddddddddd",
+    "input_glyphs": [
+      "d",
+      "d",
+      "d",
+      "d",
+      "d",
+      "d",
+      "d",
+      "d",
+      "d"
+    ],
+    "output_glyphs": [
+      "d.game2",
+      "d.game6",
+      "d.game13",
+      "d.game21",
+      "d.game29",
+      "d.game38",
+      "d.game47",
+      "d.game55",
+      "d.game64"
+    ],
+    "cards": [
+      {
+        "glyph": "d.game2",
+        "axes": {},
+        "advance": 612
+      },
+      {
+        "glyph": "d.game6",
+        "axes": {},
+        "advance": 612
+      },
+      {
+        "glyph": "d.game13",
+        "axes": {},
+        "advance": 612
+      }
+    ],
+    "layers": [
+      "d.game2.base",
+      "d.game2.art.dec0",
+      "d.game2.art.dec14",
+      "zero.small32.at-80_1555"
+    ],
+    "changed_visible": 9,
+    "glyph_count": 9142
+  },
+  {
+    "slug": "fireworks",
+    "font": "SmartOT-Fireworks.woff2",
+    "font_sha256": "d68f4600cb74cbf41ff9d41c081c7738f46f427a1ad6e48d819f6e29c62e0dd0",
+    "input": "Wow! Yay!",
+    "input_glyphs": [
+      "W",
+      "o",
+      "w",
+      "exclam",
+      "space",
+      "Y",
+      "a",
+      "y",
+      "exclam"
+    ],
+    "output_glyphs": [
+      "W.fw",
+      "o.fw",
+      "w.fw",
+      "exclam.fwfinale",
+      "space",
+      "Y.fw",
+      "a.fw",
+      "y.fw",
+      "exclam.fwfinale"
+    ],
+    "cards": [
+      {
+        "glyph": "W.fw",
+        "axes": {},
+        "advance": 985
+      },
+      {
+        "glyph": "exclam.fwfinale",
+        "axes": {},
+        "advance": 288
+      },
+      {
+        "glyph": "o.fw",
+        "axes": {},
+        "advance": 600
+      }
+    ],
+    "layers": [
+      "exclam.fwfinale.base",
+      "exclam.fwfinale.art.dec0",
+      "exclam.fwfinale.art.dec32",
+      "exclam.fwfinale.art.dec64"
+    ],
+    "changed_visible": 8,
+    "glyph_count": 4541
+  },
+  {
+    "slug": "prague-map",
+    "font": "SmartOT-PragueMap.woff2",
+    "font_sha256": "906da72d382a82cebb2f430c523f6156959d77a2c33d292900d9c57587413518",
+    "input": "Castle Charles Bridge Old Town ",
+    "input_glyphs": [
+      "C",
+      "a",
+      "s",
+      "t",
+      "l",
+      "e",
+      "space",
+      "C",
+      "h",
+      "a",
+      "r",
+      "l",
+      "e",
+      "s",
+      "space",
+      "B",
+      "r",
+      "i",
+      "d",
+      "g",
+      "e",
+      "space",
+      "O",
+      "l",
+      "d",
+      "space",
+      "T",
+      "o",
+      "w",
+      "n",
+      "space"
+    ],
+    "output_glyphs": [
+      "C",
+      "a.prot",
+      "s.prot",
+      "t.prot",
+      "l.prot",
+      "e.pmNone_3",
+      "space",
+      "C",
+      "h.prot",
+      "a.prot",
+      "r.prot",
+      "l.prot",
+      "e.prot",
+      "s.prot",
+      "space",
+      "B",
+      "r.prot",
+      "i.prot",
+      "d.prot",
+      "g.prot",
+      "e.pm3_1",
+      "space",
+      "O",
+      "l.prot",
+      "d.prot",
+      "space",
+      "T",
+      "o.prot",
+      "w.prot",
+      "n.pm1_2",
+      "space"
+    ],
+    "cards": [
+      {
+        "glyph": "e.pmNone_3",
+        "axes": {},
+        "advance": 583
+      },
+      {
+        "glyph": "e.pm3_1",
+        "axes": {},
+        "advance": 583
+      },
+      {
+        "glyph": "n.pm1_2",
+        "axes": {},
+        "advance": 591
+      }
+    ],
+    "layers": [
+      "e.pm3_1.base",
+      "sh0.dec0",
+      "sh21.dec0",
+      "E.small51.at3396_3077"
+    ],
+    "changed_visible": 21,
+    "glyph_count": 6094
+  },
+  {
+    "slug": "history-year",
+    "font": "SmartOT-HistoryYear.woff2",
+    "font_sha256": "bcbd8d74dfdfb7a3dd4b4bde75f043723269a145ade8b64aa75d0c91bc3a1827",
+    "input": "44 BC 1348 1969 1989 ",
+    "input_glyphs": [
+      "four",
+      "four",
+      "space",
+      "B",
+      "C",
+      "space",
+      "one",
+      "three",
+      "four",
+      "eight",
+      "space",
+      "one",
+      "nine",
+      "six",
+      "nine",
+      "space",
+      "one",
+      "nine",
+      "eight",
+      "nine",
+      "space"
+    ],
+    "output_glyphs": [
+      "four.p8_0",
+      "four.p8_1",
+      "space",
+      "B.p8_3",
+      "C.p8_4",
+      "space",
+      "one.p18_0",
+      "three.p18_1",
+      "four.p18_2",
+      "eight.p18_3",
+      "space",
+      "one.p64_0",
+      "nine.p64_1",
+      "six.p64_2",
+      "nine.p64_3",
+      "space",
+      "one.p68_0",
+      "nine.p68_1",
+      "eight.p68_2",
+      "nine.p68_3",
+      "space"
+    ],
+    "cards": [
+      {
+        "glyph": "four.p8_0",
+        "axes": {},
+        "advance": 646
+      },
+      {
+        "glyph": "one.p18_0",
+        "axes": {},
+        "advance": 407
+      },
+      {
+        "glyph": "one.p64_0",
+        "axes": {},
+        "advance": 407
+      }
+    ],
+    "layers": [
+      "one.p18_0.base",
+      "C.small20.at-60_780",
+      "e.small20.at1138_780",
+      "d.small20.at2379_780"
+    ],
+    "changed_visible": 16,
+    "glyph_count": 18399
   }
 ]

@@ -3137,5 +3137,117 @@
    "Annotation",
    "COLR v0"
   ]
+ },
+ {
+  "slug": "remote-control",
+  "name": "RemoteControl",
+  "group": "Data & graphics",
+  "tech": "Annotation",
+  "desc": "Type remote buttons and a TV remote draws above, tracking power, volume and channel.",
+  "how": "1. Type power to switch on.\n2. Press ch+, vol+, mute, menu or a digit, space separated.\n3. The remote display and highlighted button update each press.",
+  "construction": "Token state machine in calt: each button word's last glyph carries a COLR remote for the resulting power/volume/channel/mute/menu state; shared shape glyphs keep 1,008 states manageable.",
+  "limits": "Buttons are exact lowercase tokens separated by spaces and need a trailing space or punctuation; volume is 0-8 in steps of 4, channels 1-9 (0 does nothing). It controls no real TV.",
+  "sample": "power ch+ ch+ vol+ vol+ 5 ok ",
+  "keywords": "remote tv television volume channel power mute",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "platformer",
+  "name": "Platformer",
+  "group": "Games & puzzles",
+  "tech": "Annotation",
+  "desc": "a/d move, w jump: collect coins, stomp the enemy, cross pits and reach the flag.",
+  "how": "1. Type d to run right, a for left.\n2. Type w to jump pits and reach coins.\n3. Land on the enemy to stomp it; reach the green flag to win. Backspace undoes.",
+  "construction": "Deterministic calt finite-state game; every key carries the board after that move, state passed glyph to glyph. Original mechanics, no Nintendo assets or names.",
+  "limits": "One short level, one life; a/d/w anywhere start the game, including in words. Board sits above the keys and can overlap lines above.",
+  "sample": "dddwdddddd",
+  "keywords": "platformer game jump coins flag plumber",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "marble-run",
+  "name": "MarbleRun",
+  "group": "Games & puzzles",
+  "tech": "Annotation",
+  "desc": "a/d tilt, s drop: roll the marble through ramps, loop, funnel and lift to the cup.",
+  "how": "1. Type s to drop the marble.\n2. Tilt with a and d to change its speed.\n3. Collect three stars and reach the green cup. Backspace undoes.",
+  "construction": "Deterministic calt state machine over track position, velocity and collected stars; slope of each track piece changes velocity.",
+  "limits": "Physics is a scoped slope table, not simulation; a/d/s anywhere play. The track is fixed.",
+  "sample": "ddddddddd",
+  "keywords": "marble run ball track tilt gravity game",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "fireworks",
+  "name": "Fireworks",
+  "group": "Expressive type",
+  "tech": "Annotation",
+  "desc": "Every typed character launches a colour burst above it; ! is the grand finale.",
+  "how": "1. Type anything.\n2. Each character launches its own burst, colour cycling by character.\n3. Type ! for a double-ring finale.",
+  "construction": "Per-character COLR burst twins selected by calt; baked line and circle layers above each glyph.",
+  "limits": "Scoped charset (letters, digits, basic punctuation); bursts are static, no animation, and overlap at tight line spacing.",
+  "sample": "Wow! Yay!",
+  "keywords": "fireworks burst celebrate colour party",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "prague-map",
+  "name": "PragueMap",
+  "group": "Time & place",
+  "tech": "Annotation",
+  "desc": "Type Prague place names and a stylised map draws above, routing between them.",
+  "how": "1. Type a place: Castle, Charles Bridge, Old Town, Žižkov...\n2. The map marks it by the Vltava and bridges.\n3. Type another place and a red route segment connects them.",
+  "construction": "Scoped EN/CZ place table; calt state carries the previous place so each map can draw the route segment. Shared COLR shape glyphs for river, bridges and districts.",
+  "limits": "Stylised map, not to scale and not for navigation; 12 places, exact names, trailing space needed. Route shows the latest segment.",
+  "sample": "Castle Charles Bridge Old Town ",
+  "keywords": "prague map vltava castle bridge route",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "history-year",
+  "name": "HistoryYear",
+  "group": "Time & place",
+  "tech": "Annotation",
+  "desc": "Type a year and the font tells you what happened, from 776 BC to today.",
+  "how": "1. Type a year like 44 BC, 1348 or 1969.\n2. A notable event appears above it.\n3. Unknown years get an era label instead.",
+  "construction": "Pattern table of about 100 notable years plus era labels for other years 100-2026, annotated above the digits by calt and COLR text layers.",
+  "limits": "One chosen event per year, scoped table; years before 100 only as listed BC/early examples. Dates like 33 are traditional.",
+  "sample": "44 BC 1348 1969 1989 ",
+  "keywords": "history year event timeline ancient",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
  }
 ]

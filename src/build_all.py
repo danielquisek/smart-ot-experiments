@@ -189,6 +189,12 @@ EXPERIMENTS = [
     ("flappy", "Flappy"),
     ("runner", "Runner"),
     ("apps", "Apps"),
+    ("remote-control", "RemoteControl"),
+    ("platformer", "Platformer"),
+    ("marble-run", "MarbleRun"),
+    ("fireworks", "Fireworks"),
+    ("prague-map", "PragueMap"),
+    ("history-year", "HistoryYear"),
 ]
 
 def main():

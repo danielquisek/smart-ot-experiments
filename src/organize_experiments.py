@@ -15,23 +15,23 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
 CATEGORIES = {
-    "Expressive type": "Gravity Wave Erosion Melt Freeze Burn Sprout Wind Echo Buoyancy Bounce Emphasis HeadingOptical QuoteSlant WhisperShout Urgency Volume Formality QuestionDoubt ReadingLevel Era PathWriter Weather Tide Dream HeavyLight TimeTravel",
+    "Expressive type": "Gravity Wave Erosion Melt Freeze Burn Sprout Wind Echo Buoyancy Bounce Emphasis HeadingOptical QuoteSlant WhisperShout Urgency Volume Formality QuestionDoubt ReadingLevel Era PathWriter Weather Tide Dream HeavyLight TimeTravel Fireworks",
     "Math & computation": "Math Ratio FracDec BaseConv Variables Spreadsheet Life Brainfuck Sort Quine Carry Equation Circuit",
-    "Data & graphics": "Chart Spark Area PercentBar CSVChart DataPlot Data Colour Contrast HashIdenticon Turtle PixelCanvas Browser Apps",
+    "Data & graphics": "Chart Spark Area PercentBar CSVChart DataPlot Data Colour Contrast HashIdenticon Turtle PixelCanvas Apps RemoteControl",
     "Typography & font technology": "Kern Ligature Guides Anatomy FeatureExplorer AxisDemo SelfSpecimen ZWJ Gradients AnimatedSVG VariableCOLR ModeSwitch",
-    "Games & puzzles": "FEN Chess Sudoku Wordle TicTacToe Snake Mastermind Minesweeper ConnectFour Battleship LightsOut CapitalQuiz FlagQuiz Hangman Maze Nonogram Tennis Tetris WordSearch Breakout Flappy Runner",
+    "Games & puzzles": "FEN Chess Sudoku Wordle TicTacToe Snake Mastermind Minesweeper ConnectFour Battleship LightsOut CapitalQuiz FlagQuiz Hangman Maze Nonogram Tennis Tetris WordSearch Breakout Flappy Runner Platformer MarbleRun",
     "Numbers & conversions": "Rounder Magnitude Autogroup SigFigs Scientific Prefix Dimensions Temp Units Shoes Aspect Paper Pace Tempo Recipe PricePerUnit ScaleBar PriceWeight MagnitudeWeight TemperatureWeight RecipeScale",
     "Writing & proofing": "Lint Proof Mask Redact Legal LocQA Entities Icons Rarity Haiku Highlighter Rewrite LieDetector Memory ApologyMeter",
     "Code & markup": "Syntax Markdown Log Diff SemVer CodeMono Nested",
     "Identifiers & encodings": "Checksum IBAN IPGuard QR Barcode Morse Braille Stego PWStrength",
-    "Time & place": "DateTime Moon Timezone Calendar WorldMap Timeline AirportCodes Distance Compass Expiry Timetable",
+    "Time & place": "DateTime Moon Timezone Calendar WorldMap Timeline AirportCodes Distance Compass Expiry Timetable PragueMap HistoryYear",
     "Science & reference": "Elements DNA Periodic Medical Allergen Chords ABCMusic Heartbeat Fossil",
     "Reading & languages": "Phonics Vowels Capitals Tracing WordShape Rhyme Spacing Syllable FalseFriends Gender Cases Stress Pronounce Cognates Verbs Minimal Translate Homophones Pinyin Phrasebook LanguageID Typing Accent",
 }
 CATEGORY_NAMES = [name for members in CATEGORIES.values() for name in members.split()]
 COUNTS = Counter(CATEGORY_NAMES)
-if any(n != 1 for n in COUNTS.values()) or len(COUNTS) != 183:
-    raise ValueError(f"Taxonomy requires 183 distinct names; got {COUNTS}")
+if any(n != 1 for n in COUNTS.values()) or len(COUNTS) != 188:
+    raise ValueError(f"Taxonomy requires 188 distinct names; got {COUNTS}")
 CATEGORY = {name: group for group, members in CATEGORIES.items() for name in members.split()}
 
 # Reviewed behaviors, not inferred merely from the presence of GSUB/GPOS.
@@ -42,17 +42,17 @@ STATEFUL = set("""Autogroup AxisDemo Barcode Bounce Brainfuck Burn CapitalQuiz C
  Magnitude MagnitudeWeight Markdown Mastermind Math Medical Melt Minesweeper PWStrength
  Redact Rounder SemVer SigFigs Snake Stego Syntax TemperatureWeight TicTacToe
  Volume Wave WhisperShout Wind Battleship LightsOut Carry Equation
- Turtle PixelCanvas Nested PathWriter Circuit Rewrite Tennis Tetris WordSearch Wordle Weather Tide Dream Accent TimeTravel Breakout Flappy Runner""".split())
+ Turtle PixelCanvas Nested PathWriter Circuit Rewrite Tennis Tetris WordSearch Wordle Weather Tide Dream Accent TimeTravel Breakout Flappy Runner RemoteControl PragueMap Platformer MarbleRun""".split())
 # Deliberate advances, geometry/offsets or positioning demonstrations.
 POSITIONING = set("""Spacing Kern Ligature Guides Tracing Autogroup Rounder Gravity Wave
  Melt Wind Echo Buoyancy Bounce HeadingOptical QuoteSlant CodeMono ReadingLevel
  Urgency Formality TemperatureWeight FeatureExplorer SelfSpecimen
- DataPlot PathWriter Equation Carry Turtle PixelCanvas Timetable Nonogram Tennis Tetris WordSearch Breakout Flappy Runner""".split())
+ DataPlot PathWriter Equation Carry Turtle PixelCanvas Timetable Nonogram Tennis Tetris WordSearch Breakout Flappy Runner RemoteControl PragueMap Fireworks HistoryYear Platformer MarbleRun""".split())
 OUTLINES = set("""Tracing WordShape Mask Redact Chess Morse Braille
  Gravity Wave Melt Freeze Sprout Wind Buoyancy Bounce Erosion
  FeatureExplorer SelfSpecimen ZWJ AxisDemo ModeSwitch PathWriter""".split())
 ANNOTATIONS = set("""Morse Braille Guides Kern Ligature Rounder Carry
- Equation PathWriter Turtle PixelCanvas Nested Circuit Timetable Nonogram Tennis Tetris WordSearch Breakout Flappy Runner""".split())
+ Equation PathWriter Turtle PixelCanvas Nested Circuit Timetable Nonogram Tennis Tetris WordSearch Breakout Flappy Runner RemoteControl PragueMap Fireworks HistoryYear Platformer MarbleRun""".split())
 CUSTOM_GPOS = {"Equation", "PathWriter"}
 TECH_ORDER = (
     "Contextual (calt)", "State machines", "Annotation", "Positioning",

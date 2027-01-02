@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (182)
+## Experiments (188)
 
 Stretching the technology: interpreters, automata, physics and materials in a font.
 
@@ -68,6 +68,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Dream** | Each sentence drifts, pales and melts as it lengthens; a full stop wakes it. | `The corridor kept stretching and the doors forgot their names. Awake.` |
 | **HeavyLight** | Heavy words sink dark and bold; light words float pale. | `lead stone debt, feather hope breeze` |
 | **TimeTravel** | 1450: 1890: 1960: 1984: — following text wears that era. | `1450: old words here.` |
+| **Fireworks** | Every typed character launches a colour burst above it; ! is the grand finale. | `Wow! Yay!` |
 
 ### Math & computation
 
@@ -104,6 +105,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Turtle** | F/L/R commands propagate position and heading on a 7×7 grid, drawing one continuous path entirely in glyphs. | `turtle[FFLFRF]` |
 | **HashIdenticon** | Type a username and its deterministic 5×5 mirrored identicon appears above it, GitHub-avatar style. | `daniel daniek alice bob` |
 | **Apps** | Type word, excel, figma or .docx and that app window draws above. | `word excel figma terminal` |
+| **RemoteControl** | Type remote buttons and a TV remote draws above, tracking power, volume and channel. | `power ch+ ch+ vol+ vol+ 5 ok` |
 
 ### Typography & font technology
 
@@ -148,6 +150,8 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Breakout** | Play Breakout: a/d move the paddle, s stays, bricks break. | `adasddaaaadsdaas` |
 | **Flappy** | Play Flappy: f flaps, s glides, thread the pipes. | `sssffssfffsssfsf` |
 | **Runner** | Play Runner: a/d change lane, w jumps, dodge the blocks. | `aaawdwwdadsswswa` |
+| **Platformer** | a/d move, w jump: collect coins, stomp the enemy, cross pits and reach the flag. | `dddwdddddd` |
+| **MarbleRun** | a/d tilt, s drop: roll the marble through ramps, loop, funnel and lift to the cup. | `ddddddddd` |
 
 ### Numbers & conversions
 
@@ -236,6 +240,8 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Distance** | Type Prague-Berlin and the distance and bearing appear above it (20 European cities, all pairs). | `Prague-Berlin / Paris-London` |
 | **Compass** | Every integer bearing 0–359° or one of 16 uppercase winds draws a compass rose. | `45° SW 135° NE` |
 | **Timetable** | Two half-hour appointments on an 08:00–18:00 timeline; conflicting blocks hatch. | `day[08:00-10:30,09:30-11:00]` |
+| **PragueMap** | Type Prague place names and a stylised map draws above, routing between them. | `Castle Charles Bridge Old Town` |
+| **HistoryYear** | Type a year and the font tells you what happened, from 776 BC to today. | `44 BC 1348 1969 1989` |
 
 ### Science & reference
 
@@ -303,6 +309,7 @@ means one builder folder, one registry entry, one `build_all.py` line.
 Note: the palette changer and code panel use `fetch`, so they need the folder
 served over HTTP (GitHub Pages, or `python3 -m http.server`). The specimen
 itself works from `file://`.
+
 
 ## Prior art
 
