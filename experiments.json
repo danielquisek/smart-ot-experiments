@@ -3122,23 +3122,6 @@
   ]
  },
  {
-  "slug": "browser",
-  "name": "Browser",
-  "group": "Data & graphics",
-  "tech": "Annotation",
-  "desc": "Type a domain and a browser window mock draws above it.",
-  "how": "1. Type a domain like example.com.\n2. A browser window with chrome bar and page mock appears above.\n3. Unknown domains get a generic page.",
-  "construction": "Scoped site table plus generic domain pattern; window artwork baked above the first glyph. Inspired by Arc Font in Taylor's Smart Fonts directory.",
-  "limits": "The font cannot fetch the network or show a live page; baked mocks and generic fallback only, not a real browser.",
-  "sample": "example.com wikipedia.org \ndisplaay.net mysite.io ",
-  "keywords": "browser web url domain window arc",
-  "technologies": [
-   "Contextual (calt)",
-   "Annotation",
-   "COLR v0"
-  ]
- },
- {
   "slug": "apps",
   "name": "Apps",
   "group": "Data & graphics",

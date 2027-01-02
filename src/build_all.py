@@ -188,7 +188,6 @@ EXPERIMENTS = [
     ("breakout", "Breakout"),
     ("flappy", "Flappy"),
     ("runner", "Runner"),
-    ("browser", "Browser"),
     ("apps", "Apps"),
 ]
 

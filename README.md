@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (183)
+## Experiments (182)
 
 Stretching the technology: interpreters, automata, physics and materials in a font.
 
@@ -103,7 +103,6 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **PixelCanvas** | Draw an 8 × 8 image from 64 digits (four colours), with contextual glyphs rather than a pre-drawn image. | `pix[00033000/00333300/00333300/11033110/21111112/22211222/00233000/00033000]` |
 | **Turtle** | F/L/R commands propagate position and heading on a 7×7 grid, drawing one continuous path entirely in glyphs. | `turtle[FFLFRF]` |
 | **HashIdenticon** | Type a username and its deterministic 5×5 mirrored identicon appears above it, GitHub-avatar style. | `daniel daniek alice bob` |
-| **Browser** | Type a domain and a browser window mock draws above it. | `example.com wikipedia.org` |
 | **Apps** | Type word, excel, figma or .docx and that app window draws above. | `word excel figma terminal` |
 
 ### Typography & font technology
