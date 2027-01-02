@@ -3221,7 +3221,7 @@
   "desc": "Type Prague place names and a stylised map draws above, routing between them.",
   "how": "1. Type a place: Castle, Charles Bridge, Old Town, Žižkov...\n2. The map marks it by the Vltava and bridges.\n3. Type another place and a red route segment connects them.",
   "construction": "Scoped EN/CZ place table; calt state carries the previous place so each map can draw the route segment. Shared COLR shape glyphs for river, bridges and districts.",
-  "limits": "Stylised map, not to scale and not for navigation; 12 places, exact names, trailing space needed. Route shows the latest segment.",
+  "limits": "Stylised map, not to scale and not for navigation; 12 places, exact names (lowercase works), trailing space needed. Route shows the latest segment.",
   "sample": "Castle Charles Bridge Old Town ",
   "keywords": "prague map vltava castle bridge route",
   "technologies": [
@@ -3240,7 +3240,7 @@
   "desc": "Type a year and the font tells you what happened, from 776 BC to today.",
   "how": "1. Type a year like 44 BC, 1348 or 1969.\n2. A notable event appears above it.\n3. Unknown years get an era label instead.",
   "construction": "Pattern table of about 100 notable years plus era labels for other years 100-2026, annotated above the digits by calt and COLR text layers.",
-  "limits": "One chosen event per year, scoped table; years before 100 only as listed BC/early examples. Dates like 33 are traditional.",
+  "limits": "One chosen event per year, scoped table; years before 100 only as listed BC/early examples. Dates like 33 are traditional. Needs a trailing space or punctuation.",
   "sample": "44 BC 1348 1969 1989 ",
   "keywords": "history year event timeline ancient",
   "technologies": [

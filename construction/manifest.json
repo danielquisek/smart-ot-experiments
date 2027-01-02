@@ -14647,7 +14647,7 @@
   {
     "slug": "marble-run",
     "font": "SmartOT-MarbleRun.woff2",
-    "font_sha256": "6e34ef1ffc5dec679477d248fc2245bc2cc4133cf0274581320860dae7e9c7fb",
+    "font_sha256": "748903d0593a124e610f6048a68d9cbeb95f833dfe94cfe0aa058efbc3a43279",
     "input": "ddddddddd",
     "input_glyphs": [
       "d",
@@ -14661,41 +14661,41 @@
       "d"
     ],
     "output_glyphs": [
-      "d.game2",
-      "d.game6",
-      "d.game13",
-      "d.game21",
-      "d.game29",
-      "d.game38",
-      "d.game47",
-      "d.game55",
-      "d.game64"
+      "d.game1",
+      "d.game3",
+      "d.game7",
+      "d.game12",
+      "d.game17",
+      "d.game22",
+      "d.game28",
+      "d.game34",
+      "d.game40"
     ],
     "cards": [
       {
-        "glyph": "d.game2",
+        "glyph": "d.game1",
         "axes": {},
         "advance": 612
       },
       {
-        "glyph": "d.game6",
+        "glyph": "d.game3",
         "axes": {},
         "advance": 612
       },
       {
-        "glyph": "d.game13",
+        "glyph": "d.game7",
         "axes": {},
         "advance": 612
       }
     ],
     "layers": [
-      "d.game2.base",
-      "d.game2.art.dec0",
-      "d.game2.art.dec14",
+      "d.game1.base",
+      "d.game1.art.dec0",
+      "d.game1.art.dec14",
       "zero.small32.at-80_1555"
     ],
     "changed_visible": 9,
-    "glyph_count": 9142
+    "glyph_count": 9232
   },
   {
     "slug": "fireworks",
@@ -14753,7 +14753,7 @@
   {
     "slug": "prague-map",
     "font": "SmartOT-PragueMap.woff2",
-    "font_sha256": "906da72d382a82cebb2f430c523f6156959d77a2c33d292900d9c57587413518",
+    "font_sha256": "daeb741d70300a668ed75e184fc7c2223f7a8e8d85c9413fc7c40b989c8547b1",
     "input": "Castle Charles Bridge Old Town ",
     "input_glyphs": [
       "C",
@@ -14845,7 +14845,7 @@
       "E.small51.at3396_3077"
     ],
     "changed_visible": 21,
-    "glyph_count": 6094
+    "glyph_count": 6096
   },
   {
     "slug": "history-year",

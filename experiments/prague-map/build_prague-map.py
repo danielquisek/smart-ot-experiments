@@ -53,6 +53,9 @@ def art(idx,prev=None):
     texts=[(tx,round(x*k)-700,round(y*k),sc*k,col) for tx,x,y,sc,col in texts]
     return {'shapes':shapes,'texts':texts}
 
+for _n,_als,_x,_y in PLACES:
+    for _a in list(_als):
+        if _a.lower() not in _als: _als.append(_a.lower())
 def build(base,out,family):
     b=Builder(base,family); f=b.f
     cache={}

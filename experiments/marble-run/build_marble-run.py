@@ -21,7 +21,7 @@ def step(s,inp):
     elif inp=='d': vel=min(2,vel+1)
     elif inp=='s': vel=max(vel,1)
     vel=max(0,min(2,vel+SLOPE[pos]))
-    pos=min(len(PATH)-1,pos+1+vel)
+    pos=min(len(PATH)-1,pos+vel)
     for p,i in STARS.items():
         if pos>=p: stars|=1<<i
     if pos>=len(PATH)-1: over=2
