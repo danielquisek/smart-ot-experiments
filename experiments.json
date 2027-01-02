@@ -2859,5 +2859,300 @@
    "Positioning",
    "COLR v0"
   ]
+ },
+ {
+  "slug": "weather",
+  "name": "Weather",
+  "group": "Expressive type",
+  "tech": "Glyphs",
+  "desc": "rain: snow: wind: sun: — the forecast changes the following sentence.",
+  "how": "1. Type rain:, snow:, wind: or sun:.\n2. The rest of the sentence gets drips, frost spikes, a lean or warm rays.\n3. A full stop resets it.",
+  "construction": "Trigger words carry a weather state glyph to glyph through calt; each letter has pre-drawn weather twins with COLR decorations.",
+  "limits": "Only rain/snow/wind/sun (plus sunny/storm/frost) with a colon; state resets at . ! ? and on line breaks.",
+  "sample": "rain: the street shines. \nsun: warm light returns. ",
+  "keywords": "weather rain snow wind sun forecast",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "tide",
+  "name": "Tide",
+  "group": "Expressive type",
+  "tech": "Glyphs",
+  "desc": "high: low: rising: falling: — text rides the tide curve.",
+  "how": "1. Type high:, low:, rising: or falling:.\n2. Following letters ride a sine curve at that tide height.\n3. A full stop resets it.",
+  "construction": "Phase twins at eight sine heights; calt passes phase from letter to letter.",
+  "limits": "Scoped trigger words with colon; no real tide data, resets at sentence end.",
+  "sample": "high: boats float home. \nlow: mud and shells. ",
+  "keywords": "tide sea harbour high low wave",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "heartbeat",
+  "name": "Heartbeat",
+  "group": "Science & reference",
+  "tech": "Annotation",
+  "desc": "72 bpm, resting, running, panic — ECG trace and zone above.",
+  "how": "1. Type a BPM value like 72 bpm, or resting/running/panic.\n2. An ECG trace and heart-rate zone appear above.\n3. Colour follows the zone.",
+  "construction": "Pattern table of even BPM 40–190 and five state words; annotation artwork baked above the first glyph.",
+  "limits": "Even BPM 40–190 only; no sensor, zones are illustrative.",
+  "sample": "62 bpm resting \n148 bpm running panic ",
+  "keywords": "heartbeat bpm ecg pulse heart rate",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "lie-detector",
+  "name": "LieDetector",
+  "group": "Writing & proofing",
+  "tech": "Colour",
+  "desc": "Hedging words shift, pale and sweat: maybe, honestly, trust me.",
+  "how": "1. Type hedging words like maybe or honestly.\n2. They shift and grow sweat drops.\n3. Stronger phrases like trust me sweat more.",
+  "construction": "Fixed phrase dictionary swaps to sheared coloured twins with COLR sweat drops.",
+  "limits": "A joke, not a detector; only listed phrases, context-blind.",
+  "sample": "Maybe honestly, trust me, it was probably fine. ",
+  "keywords": "hedging lie detector sweat maybe honestly",
+  "technologies": [
+   "Contextual (calt)",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "memory",
+  "name": "Memory",
+  "group": "Writing & proofing",
+  "tech": "Axis",
+  "desc": "Listed words repeated in a row grow bolder each return: home home home.",
+  "how": "1. Repeat a listed word in a row.\n2. Each return is bolder than the last.\n3. The fourth turns red-black.",
+  "construction": "Chain patterns for twenty words, positions mapped to wght 400/600/800/900 twins.",
+  "limits": "Only twenty listed words, only adjacent repetition, caps at four.",
+  "sample": "home home home home \nlight light light ",
+  "keywords": "memory repetition bold recall",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "accent",
+  "name": "Accent",
+  "group": "Reading & languages",
+  "tech": "Glyphs",
+  "desc": "czech: french: texan: — following text respells itself by accent rules.",
+  "how": "1. Type czech:, french: or texan:.\n2. Following letters respell by simple accent rules.\n3. A full stop resets it.",
+  "construction": "Accent state carried by calt; letter twins render substitute letters or fade silent ones.",
+  "limits": "Caricature letter rules only, not phonetics; scoped triggers with colon.",
+  "sample": "czech: we think well. \nfrench: hello house. \ntexan: my time flies. ",
+  "keywords": "accent czech french texan pronunciation",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "dream",
+  "name": "Dream",
+  "group": "Expressive type",
+  "tech": "Glyphs",
+  "desc": "Each sentence drifts, pales and melts as it lengthens; a full stop wakes it.",
+  "how": "1. Type a sentence.\n2. Letters progressively drift, pale and squash.\n3. A full stop starts the next sentence awake.",
+  "construction": "Eight stage twins per letter; calt advances the stage letter by letter.",
+  "limits": "Stage caps at eight, so long sentences level out; resets each sentence.",
+  "sample": "The corridor kept stretching and the doors forgot their names. Awake. ",
+  "keywords": "dream sleep drift melt sentence",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "fossil",
+  "name": "Fossil",
+  "group": "Science & reference",
+  "tech": "Annotation",
+  "desc": "Species sink into strata with era and age above: trilobite, mammoth.",
+  "how": "1. Type a listed species like trilobite.\n2. Its era and approximate age appear above.\n3. Older species sink deeper.",
+  "construction": "Fixed species table; annotation and strata lines baked above and below.",
+  "limits": "Twelve species, approximate ages, exact names only.",
+  "sample": "trilobite stegosaurus mammoth ",
+  "keywords": "fossil dinosaur era geology species",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "recipe-scale",
+  "name": "RecipeScale",
+  "group": "Numbers & conversions",
+  "tech": "Annotation",
+  "desc": "for 8: or for a wedding: rescales a fixed recipe above.",
+  "how": "1. Type for 2:, for 8: or for a wedding: with the recipe.\n2. Scaled amounts appear above.\n3. Only the built-in recipe scales.",
+  "construction": "Scoped serving phrases mapped to precomputed scaled amounts in an annotation.",
+  "limits": "One fixed recipe and six serving labels; not general arithmetic.",
+  "sample": "for 8: 200 g flour, 2 eggs, 1 cup milk ",
+  "keywords": "recipe scale cooking servings wedding",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "apology-meter",
+  "name": "ApologyMeter",
+  "group": "Writing & proofing",
+  "tech": "Axis",
+  "desc": "sorry scales with sincerity: sorry not sorry is tiny, truly sorry is huge.",
+  "how": "1. Type sorry.\n2. Add really or truly and it grows.\n3. sorry not sorry shrinks it.",
+  "construction": "Fixed sincerity phrases mapped to scaled weight twins.",
+  "limits": "Only listed phrases; sincerity is not really measured.",
+  "sample": "sorry not sorry \nreally sorry \nI am truly sorry ",
+  "keywords": "apology sorry sincerity scale",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "heavy-light",
+  "name": "HeavyLight",
+  "group": "Expressive type",
+  "tech": "Axis",
+  "desc": "Heavy words sink dark and bold; light words float pale.",
+  "how": "1. Type heavy words like lead or debt.\n2. They sink, dark and bold.\n3. Light words like feather or hope float.",
+  "construction": "Fixed heavy/light dictionaries swap to offset weight twins.",
+  "limits": "Dictionary only; metaphor is editorial, unlisted words stay plain.",
+  "sample": "lead stone debt, feather hope breeze ",
+  "keywords": "heavy light weight float sink",
+  "technologies": [
+   "Contextual (calt)",
+   "Outline variants",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "time-travel",
+  "name": "TimeTravel",
+  "group": "Expressive type",
+  "tech": "Axis",
+  "desc": "1450: 1890: 1960: 1984: — following text wears that era.",
+  "how": "1. Type a listed year and a colon.\n2. Following text restyles for that era.\n3. A full stop resets it.",
+  "construction": "Era state carried by calt; condensed, serif-like, Swiss, terminal and future twins from Inter.",
+  "limits": "Eight listed years; Inter twins only, no true blackletter or serif.",
+  "sample": "1450: old words here. \n1960: clean swiss type. \n1984: terminal green. ",
+  "keywords": "time travel era year history typography",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Outline variants",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "breakout",
+  "name": "Breakout",
+  "group": "Games & puzzles",
+  "tech": "Annotation",
+  "desc": "Play Breakout: a/d move the paddle, s stays, bricks break.",
+  "how": "1. Type a or d to move the paddle, s to stay.\n2. The ball advances every key and breaks bricks.\n3. Miss the ball and the game ends; backspace undoes.",
+  "construction": "Deterministic finite-state machine; every key glyph carries the board after that move, state passed by calt.",
+  "limits": "a/d/s anywhere start a game; one fixed brick wall, score caps at nine.",
+  "sample": "adasddaaaadsdaas ",
+  "keywords": "breakout pong arcade game paddle bricks",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "flappy",
+  "name": "Flappy",
+  "group": "Games & puzzles",
+  "tech": "Annotation",
+  "desc": "Play Flappy: f flaps, s glides, thread the pipes.",
+  "how": "1. Type f to flap, s to glide.\n2. Pipes scroll towards the bird every key.\n3. Hit a pipe, floor or ceiling and it ends.",
+  "construction": "Deterministic finite-state machine; board baked above each key glyph.",
+  "limits": "f/s anywhere start a game; fixed pipe gaps, score caps at nine.",
+  "sample": "sssffssfffsssfsf ",
+  "keywords": "flappy bird game pipes arcade",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "runner",
+  "name": "Runner",
+  "group": "Games & puzzles",
+  "tech": "Annotation",
+  "desc": "Play Runner: a/d change lane, w jumps, dodge the blocks.",
+  "how": "1. Type a/d to change lane, w to jump, s to run.\n2. Obstacles scroll towards you every key.\n3. Crash and it ends; backspace undoes.",
+  "construction": "Deterministic finite-state machine with lane, airtime and obstacle cycle in glyph state.",
+  "limits": "a/d/w/s anywhere start a game; fixed obstacle pattern, score caps at nine.",
+  "sample": "aaawdwwdadsswswa ",
+  "keywords": "runner race game dodge jump lanes",
+  "technologies": [
+   "Contextual (calt)",
+   "State machines",
+   "Annotation",
+   "Positioning",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "browser",
+  "name": "Browser",
+  "group": "Data & graphics",
+  "tech": "Annotation",
+  "desc": "Type a domain and a browser window mock draws above it.",
+  "how": "1. Type a domain like example.com.\n2. A browser window with chrome bar and page mock appears above.\n3. Unknown domains get a generic page.",
+  "construction": "Scoped site table plus generic domain pattern; window artwork baked above the first glyph. Inspired by Arc Font in Taylor's Smart Fonts directory.",
+  "limits": "The font cannot fetch the network or show a live page; baked mocks and generic fallback only, not a real browser.",
+  "sample": "example.com wikipedia.org \ndisplaay.net mysite.io ",
+  "keywords": "browser web url domain window arc",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
+ },
+ {
+  "slug": "apps",
+  "name": "Apps",
+  "group": "Data & graphics",
+  "tech": "Annotation",
+  "desc": "Type word, excel, figma or .docx and that app window draws above.",
+  "how": "1. Type an app name or file extension.\n2. Its window mock appears above: document, grid, slides or canvas.\n3. Unknown extensions get a generic document.",
+  "construction": "Scoped app table plus generic extension pattern; window artwork baked above the first glyph.",
+  "limits": "Baked mocks only; no real app, file or document is opened.",
+  "sample": "word excel figma terminal \nreport.docx data.xlsx notes.zzz ",
+  "keywords": "apps software word excel figma window",
+  "technologies": [
+   "Contextual (calt)",
+   "Annotation",
+   "COLR v0"
+  ]
  }
 ]

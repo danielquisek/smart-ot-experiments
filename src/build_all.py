@@ -173,6 +173,23 @@ EXPERIMENTS = [
     ("connect-four", "ConnectFour"),
     ("battleship", "Battleship"),
     ("lights-out", "LightsOut"),
+    ("weather", "Weather"),
+    ("tide", "Tide"),
+    ("heartbeat", "Heartbeat"),
+    ("lie-detector", "LieDetector"),
+    ("memory", "Memory"),
+    ("accent", "Accent"),
+    ("dream", "Dream"),
+    ("fossil", "Fossil"),
+    ("recipe-scale", "RecipeScale"),
+    ("apology-meter", "ApologyMeter"),
+    ("heavy-light", "HeavyLight"),
+    ("time-travel", "TimeTravel"),
+    ("breakout", "Breakout"),
+    ("flappy", "Flappy"),
+    ("runner", "Runner"),
+    ("browser", "Browser"),
+    ("apps", "Apps"),
 ]
 
 def main():

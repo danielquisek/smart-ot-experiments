@@ -15,13 +15,13 @@ class TaxonomyTests(unittest.TestCase):
         self.entries = json.loads((ROOT / "experiments.json").read_text())
 
     def test_exact_taxonomy_and_unique_categories(self):
-        self.assertEqual(len(taxonomy.CATEGORY_NAMES), 166)
-        self.assertEqual(len(set(taxonomy.CATEGORY_NAMES)), 166)
+        self.assertEqual(len(taxonomy.CATEGORY_NAMES), 183)
+        self.assertEqual(len(set(taxonomy.CATEGORY_NAMES)), 183)
         self.assertEqual(len(set(e["name"] for e in self.entries)), len(self.entries))
         self.assertEqual(len(set(e["slug"] for e in self.entries)), len(self.entries))
         # During independent integrations the registry is the original 152
         # or contains a subset of the seven approved additions.
-        self.assertTrue(152 <= len(self.entries) <= 166)
+        self.assertTrue(152 <= len(self.entries) <= 183)
         for e in self.entries:
             self.assertEqual(e["group"], taxonomy.CATEGORY[e["name"]])
             self.assertIsInstance(e["tech"], str)

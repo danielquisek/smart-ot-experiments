@@ -1,4 +1,4 @@
-# Smart Fonts experiments
+# Smart OT experiments
 
 Fonts that react to what you type. No app, no parser — just OpenType
 contextual alternates (`calt`) and colour layers (COLR/CPAL) inside the font.
@@ -33,7 +33,7 @@ Each experiment is a copy of the base font plus:
 Where COLR is unsupported, most experiments fall back to monochrome twins —
 substitution still happens, colour flagging disappears.
 
-## Experiments (166)
+## Experiments (183)
 
 Stretching the technology: interpreters, automata, physics and materials in a font.
 
@@ -63,6 +63,11 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Echo** | Every letter carries two smaller, fainter copies of itself stacked above, so each word echoes twice above itself. | `Hello, hello. The canyon answers softly.` |
 | **Buoyancy** | Narrow letters float up, wide letters sink below the baseline — height by letter width, digits included. | `Little fish float, warm mammals sink below.` |
 | **Bounce** | Text rides a bouncing-ball baseline that settles flatter with every bounce, then a full stop drops a fresh ball. | `Boing, boing, lower, lower, still. Again, softer, softer.` |
+| **Weather** | rain: snow: wind: sun: — the forecast changes the following sentence. | `rain: the street shines.` |
+| **Tide** | high: low: rising: falling: — text rides the tide curve. | `high: boats float home.` |
+| **Dream** | Each sentence drifts, pales and melts as it lengthens; a full stop wakes it. | `The corridor kept stretching and the doors forgot their names. Awake.` |
+| **HeavyLight** | Heavy words sink dark and bold; light words float pale. | `lead stone debt, feather hope breeze` |
+| **TimeTravel** | 1450: 1890: 1960: 1984: — following text wears that era. | `1450: old words here.` |
 
 ### Math & computation
 
@@ -98,6 +103,8 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **PixelCanvas** | Draw an 8 × 8 image from 64 digits (four colours), with contextual glyphs rather than a pre-drawn image. | `pix[00033000/00333300/00333300/11033110/21111112/22211222/00233000/00033000]` |
 | **Turtle** | F/L/R commands propagate position and heading on a 7×7 grid, drawing one continuous path entirely in glyphs. | `turtle[FFLFRF]` |
 | **HashIdenticon** | Type a username and its deterministic 5×5 mirrored identicon appears above it, GitHub-avatar style. | `daniel daniek alice bob` |
+| **Browser** | Type a domain and a browser window mock draws above it. | `example.com wikipedia.org` |
+| **Apps** | Type word, excel, figma or .docx and that app window draws above. | `word excel figma terminal` |
 
 ### Typography & font technology
 
@@ -139,6 +146,9 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Tennis** | Log A/B point winners for a standard six-game set or shorter practice set. The font computes the game, deuce/advantage, tiebreak and set winner. | `tennis[AAAABBBBAB]` |
 | **Tetris** | Play a 4×4 falling-block game with seven tetrominoes, rotation, collisions, row clears and a six-line goal; entirely native glyph states. | `tetris[HH]` |
 | **WordSearch** | Any two- or three-letter term in a 4×4 grid; matches in all four straight directions highlighted using contextual comparisons. | `find[CAT]:CATX/ABCT/TAXA/XCAT` |
+| **Breakout** | Play Breakout: a/d move the paddle, s stays, bricks break. | `adasddaaaadsdaas` |
+| **Flappy** | Play Flappy: f flaps, s glides, thread the pipes. | `sssffssfffsssfsf` |
+| **Runner** | Play Runner: a/d change lane, w jumps, dodge the blocks. | `aaawdwwdadsswswa` |
 
 ### Numbers & conversions
 
@@ -164,6 +174,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **TemperatureWeight** | Temperatures step by heat: freezing light-condensed, cool regular, warm semibold, hot black-expanded. No colour. | `-5°C  8°C  21°C  36°C` |
 | **PricePerUnit** | Pack quantity and price show the unit price above: 500 g 89 Kč -> 178 Kč/kg. | `500 g 89 Kč, 750 ml 59 Kč` |
 | **ScaleBar** | Architectural scale plus a measurement on the drawing shows the real length above: 1:50 4 cm -> 2 m. | `1:50 4 cm, 1:100 7,5 cm` |
+| **RecipeScale** | for 8: or for a wedding: rescales a fixed recipe above. | `for 8: 200 g flour, 2 eggs, 1 cup milk` |
 
 ### Writing & proofing
 
@@ -181,6 +192,9 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Entities** | Dates, times, money, e-mails, URLs, phone numbers, percentages and capitalised names each get their own highlight band. | `Tuesday 15 January 2027, 9:30, Anna Novak, €1,250, 12.5%` |
 | **Icons** | A small drawn icon appears before recognised entities: envelope for e-mail, handset for phone, pin for an address, person for a name. | `Jane Smith · jane@mail.com · +420 777 123 456` |
 | **Rarity** | Illustrative English word-commonness bands: listed common words pale, unknown words magenta. | `the people of the city have a good house and time, serendipity, zephyr!` |
+| **LieDetector** | Hedging words shift, pale and sweat: maybe, honestly, trust me. | `Maybe honestly, trust me, it was probably fine.` |
+| **Memory** | Listed words repeated in a row grow bolder each return: home home home. | `home home home home` |
+| **ApologyMeter** | sorry scales with sincerity: sorry not sorry is tiny, truly sorry is huge. | `sorry not sorry` |
 
 ### Code & markup
 
@@ -235,6 +249,8 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Chords** | Chord names coloured by quality: major blue, minor purple, 7th orange, maj7 teal, dim/aug red, sus green. | `C Am F G7 Cmaj7` |
 | **ABCMusic** | Typed notes render on a treble staff above the text; rhythm ignored. | `C D E F G A B c` |
 | **Periodic** | Element symbol summons a mini periodic table above it, its cell highlighted. | `H He Fe Cu Au` |
+| **Heartbeat** | 72 bpm, resting, running, panic — ECG trace and zone above. | `62 bpm resting` |
+| **Fossil** | Species sink into strata with era and age above: trilobite, mammoth. | `trilobite stegosaurus mammoth` |
 
 ### Reading & languages
 
@@ -262,6 +278,7 @@ Stretching the technology: interpreters, automata, physics and materials in a fo
 | **Pinyin** | 74 supported tone-bearing or neutral Mandarin Pinyin letters coloured by tone, including syllabic n/m and ê forms. | `mā má mǎ mà ma — Nǐ hǎo!` |
 | **Phrasebook** | 148 exact English travel/conversation phrases receive Czech interlinear glosses. | `where is the station.` |
 | **LanguageID** | A flag chip — EN, CZ, DE, FR, ES, PL, IT, PT or NL — marks the first characteristic word from a 72,000-spelling discriminative vocabulary. | `Bonjour, merci beaucoup. Děkuji, dnes jsem velmi rád.` |
+| **Accent** | czech: french: texan: — following text respells itself by accent rules. | `czech: we think well.` |
 
 ## Building
 
@@ -316,7 +333,7 @@ Scheichelbauer for the pointers:
   typeset and computed through variable font axes.
 - [Shellvetica](https://eieio.games/shellvetica/) — a tiny operating system
   that runs inside a font.
-- [Smart Fonts](https://taylor.fyi/smartfonts/) by Taylor — fonts that do
+- [Smart Fonts](https://taylor.fyi/smartfonts/) by Taylor — a separate project with a similar name; fonts that do
   things when you type.
 - [TexFont](https://theblazehen.github.io/texfont/) — a font that typesets
   LaTeX.
